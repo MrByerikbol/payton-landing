@@ -4,7 +4,6 @@
             <hr>    
         </b-col>
         <b-col lg="12">
-            
             <b-row class="mt-2">
                 <b-col lg="4">
                     <datepicker format="yyyy-MM-dd"
@@ -23,7 +22,6 @@
                         <option value=2>--Миний хийсэн--</option>
                     </select>
                 </b-col>
-
             </b-row>    
         </b-col> 
         <b-col lg="8">
@@ -86,6 +84,7 @@
                             {{del.item.orderNumber +'-'+ del.item.userInfo}}
                             <b-badge variant="warning" class="ml-2 mt-1">
                                 {{del.item.listCount}}
+                               
                             </b-badge>
                             <b-badge variant="warning" class="ml-2 mt-1 float-right">
                                 {{del.item.orderDate}}
@@ -128,7 +127,7 @@
 
                             <div v-if="dStatus==1" class="float-left ml-1 margin-bottom-sm">
                                 <input type="number"
-                                    
+                                    style="width:60px"
                                     :max="Number(work.productCount)-Number(work.doneCount)"
                                     v-model=work.doingCount>
                                 <b-dropdown size="sm" class="ml-2" right
@@ -168,15 +167,22 @@
                                 </b-badge>
                             </div>
 
-                            <DelListWork :listWorks="work.listWorks" 
+                            <DelListWork v-if="work.listWorks 
+                                && work.listWorks.length>0" :listWorks="work.listWorks" 
                             :dStatus="dStatus" 
+                            :isPvh="false"
                             :showToast="showToast"
                             :tableRefresher="tableRefresher"></DelListWork>
                         </div>
                         <b-badge variant="danger">
-                            {{del.item.delStatus==0 
-                                ? 'Шинэ' : del.item.delStatus=='1' ? 'Зүсэгдэж байна' : 'Зүсэгдсэн'}}
+                            {{del.item.listStatus==0 
+                                ? 'Шинэ' : del.item.listStatus=='1' ? 'Зүсэгдэж байна' : 'Зүсэгдсэн'}}
                         </b-badge>
+
+                         <b-badge variant="warning" class="ml-1">
+                            {{del.item.pvhStatus==0 
+                                ? 'Наагдаагүй' : del.item.pvhStatus==1 ? 'Наагдаж байна' : 'Наагдсан'}}
+                         </b-badge>
                     </b-list-group-item>  
                 </b-list-group>
             </template>
@@ -321,16 +327,17 @@ export default {
                 axios.post(apiDomain+'/admin/work/slicer/confirmdonecount',{
                     'confirmId':confirmId,
                 },{headers:getHeader()})
-                .then((response)=>{
+                .then(()=>{
                     this.loading=false;
-                    let rText = response.data;
+                    //let rText = response.data;
                    
-                    let msg = rText =='success' ? 'Үйлдэл амжилттай боллоо.' : 'Алдаа үүслээ дахин оролдоно уу !!!';
-                    let variant =rText =='success' ? 'success' : 'danger';
-
-                    if(rText=='success')
-                            this.tableRefresher();
-                    this.showToast(msg,variant);
+                    // let msg = rText =='success' ? 'Үйлдэл амжилттай боллоо.' : 'Алдаа үүслээ дахин оролдоно уу !!!';
+                    // let variant =rText =='success' ? 'success' : 'danger';
+            
+                    // if(rText=='success')
+                    //         this.tableRefresher();
+                    // this.showToast(msg,variant);
+                    this.tableRefresher();
                 })
                 .catch(error => {
                     //console.log(error.message)

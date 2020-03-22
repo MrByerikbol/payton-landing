@@ -28,9 +28,9 @@
                 
             </div>
 
-            <div v-if="dStatus==1" class="float-left ml-1 margin-bottom-sm">
+            <div v-if="dStatus==1 && !isPvh" class="float-left ml-1 margin-bottom-sm">
                 <input type="number"
-                    style="width:80px"
+                    style="width:60px"
                     :max="Number(work.workCount)-Number(work.doneWorkCount)"
                     v-model=work.doingCount>
                 <b-dropdown size="sm" class="ml-2" right
@@ -83,7 +83,7 @@ import {apiDomain,getHeader} from "../config/config";
 import Loading from './Loading';
 export default {
     name :"DelListWork",
-    props:['listWorks','dStatus','tableRefresher','showToast'],
+    props:['listWorks','dStatus','tableRefresher','showToast','isPvh'],
     components:{
         Loading
     },
@@ -184,7 +184,7 @@ export default {
                this.loading=false;
                let rText = response.data;
                let msg = rText =='success' ? 'Үйлдэл амжилттай боллоо.' : " Та баталгаажуулаагүй "
-                    +" зүсэлтүүд эсвэл танд баталгаа хийлгээгүй зүсэлтүүд байна !!!";
+                    +" хйисэн ажлууд эсвэл танд баталгаа хийлгээгүй ажлууд байна !!!";
                let variant =rText =='success' ? 'success' : 'danger';
 
                if(rText=='success'){
