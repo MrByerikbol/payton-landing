@@ -6,35 +6,37 @@
              задаргаа
 
             <div class="mt-2 text-secondary">
-                Нэгж {{isList ? 'зүсэлтийн' : 'нэмэлт ажлын'}} үнэлгээ <input type="number" v-model="foundUser.unitCalculationCost">   
+                Нэгж {{isList ? 'зүсэлтийн' : 'нэмэлт ажлын'}} үнэлгээ 
+                <input type="number" @change="calculatePeriodSalary" v-model="foundUser.unitCalculationCost">   
 
             </div>    
         </div>
         <div class="mb-2 p-1 small-font w-100" :class=" !isList ? 'border-success' : 'border-secondary'" style="clear:left; border:1px dashed #6c757d"
              v-for="(workConfirm,confirmIndex) in workConfirms" :key="confirmIndex">
-                <div class="w-100">
-                    Огноо : <strong>{{workConfirm.createdDate}}</strong>    
-                </div>
-                <div class="w-100">
-                    Зүссэн тоо : <strong>{{ workConfirm.confirmedCount}}</strong>    
-                </div>
-               
-                <div class="w-100">
-                    Хамтарч зүсэгчид ({{workConfirm.workPeriods.length}}) : <br>
-                    <em class="small-font" v-for="(m,mIndex) in workConfirm.workPeriods" :key="mIndex">
-                        <strong>{{m.periodUser.relUserInfo}}</strong>
-                    </em> 
-                </div> 
-                
-                <div class="w-100">
-                    <em>Оноогдсон зүсэлтийн үнэлгээ</em> : <strong>
-                        {{foundUser.unitCalculationCost/(workConfirm.workPeriods.length+1)}}</strong>
-                </div>
-                <div class="w-100" style="text-decoration:underline">
-                    Нийт үнэлгээ : <strong>
-                        {{(foundUser.unitCalculationCost/(workConfirm.workPeriods.length+1))*workConfirm.confirmedCount}}
-                    </strong>
-                </div> 
+            <div class="w-100">
+                Огноо : <strong>{{workConfirm.createdDate}}</strong>    
+            </div>
+            
+            
+            <div class="w-100">
+                Хамтарч зүсэгчид ({{workConfirm.workPeriods.length}}) : <br>
+                <em class="small-font" v-for="(m,mIndex) in workConfirm.workPeriods" :key="mIndex">
+                    <strong>{{m.periodUser.relUserInfo}}</strong>
+                </em> 
+            </div> 
+            
+            <div class="w-100">
+                <em>Оноогдсон зүсэлтийн үнэлгээ</em> : <strong>
+                    {{foundUser.unitCalculationCost/(workConfirm.workPeriods.length+1)}}</strong>
+            </div>
+            <div class="w-100">
+                    {{isList ? 'Зүссэн' : 'Хийсэн'}}  : <strong>{{ workConfirm.confirmedCount}}</strong>    
+            </div>
+            <div class="w-100" style="text-decoration:underline">
+                Нийт үнэлгээ <em><strong>({{isList ? 'Зүссэн' : 'Хийсэн'}} тоо * Оноогдсон үэнэлгээ)</strong></em> = <strong>
+                    {{(foundUser.unitCalculationCost/(workConfirm.workPeriods.length+1))*workConfirm.confirmedCount}}
+                </strong>
+            </div> 
            
         </div>
     </b-row>  
@@ -44,8 +46,14 @@
 
 export default {
     name :"SlicerSalaryPeriod",
-    props:['listUsers','userId','isList'],
-    
+    props:[
+        'listUsers',
+        'userId',
+        'isList',
+      
+        'relId',
+        'workId',
+        'calcSalary'],
     data(){
         return {
             foundUser:{},
@@ -65,11 +73,7 @@ export default {
             this.workConfirms=foundUser.anyWorkConfirms;
             this.foundUser=foundUser;
         },
-        testFunction(){
-            alert("yes boy");
-        },
-        calculateSalary(){
-           
+        calculatePeriodSalary(){
             let salarySum = 
             this.workConfirms
             .reduce(
@@ -77,14 +81,22 @@ export default {
                 sum + 
                 Number(this.foundUser.unitCalculationCost/(currentSalary.workPeriods.length+1))
                 *currentSalary.confirmedCount,
-            0);
-
-            return salarySum;
-           
+            0);    
+        
+            
+            if(this.isList){
+                //console.info(`${this.deliveryIndex} ${this.listIndex} ${this.workIndex} `);
+                this.calcSalary(this.relId,salarySum,0);
+            }
+            if(!this.isList){
+                this.calcSalary(this.workId,salarySum,1);
+            }        
         }
+       
     },
     created(){
-        this.getCurrentBeingCalculatedUser();
+        this.getCurrentBeingCalculatedUser();    
+        this.calculatePeriodSalary();
     }
 }
 </script>
