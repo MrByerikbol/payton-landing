@@ -81,11 +81,14 @@
                                             && work.relDetails.length>0" 
                                     :relDetails="work.relDetails" 
                                     :dStatus="2" 
+                                    :isKusok="false"
                                     :showToast="showToast"
                                     :calcSalary="calculateSalary"
                                     :userId="userId"
                                     :updateSalaryBalance="updateSalaryBalance"
                                     :tableRefresher="tableRefresher"></DelPvh>
+
+                               
 
                             </div>
                         
@@ -98,6 +101,8 @@
                                 {{del.item.pvhStatus==0 
                                     ? 'Наагдаагүй' : del.item.pvhStatus==1 ? 'Наагдаж байна' : 'Наагдсан'}}
                             </b-badge>
+
+                            
                         </b-list-group-item>  
                     </b-list-group>
                 </template>
@@ -120,6 +125,7 @@ import Loading from './Loading';
 import DelListWork from './DelListWork';
 import DelPvh from './DelPvh';
 
+
 import {EventBus} from '@/EventBus.js';
 export default {
     name :"SlicerCalculation",
@@ -128,18 +134,15 @@ export default {
         Loading,
         DelListWork,
         DelPvh
-        
     },
     data(){
         return {
-           
             loading:false,
             isSmall:true,
             fields: [
-                
                 {
                     key: 'workInfo',
-                    label: 'Ажлын мэдээлэл'
+                    label: 'Наасан ажлын мэдээлэл'
                 }
             ],
             isBusy:false,
@@ -148,7 +151,6 @@ export default {
             perPage: 1000,
             tableVariant:'light',
             salaryInformation:[],
-            
         }
     },
     methods:{
@@ -213,6 +215,7 @@ export default {
                     this.isBusy = false
                     this.totalRows=result.gridData.recordCount;
                     this.salaryInformation = [];
+                    EventBus.$emit("mainSalaryRendered");
                     EventBus.$emit("salarySearchDone");
                     return result.gridData.items;
                 }).catch(error => {
@@ -226,11 +229,17 @@ export default {
                 });
             }
         }
+
     },
     created(){
       
         var vm = this;
-        EventBus.$on("gluerTableRefresher", ()=> vm.tableRefresher());
+        EventBus.$on("gluerTableRefresher", ()=> {
+            vm.tableRefresher();
+            EventBus.$emit("mainSalaryRendered");
+
+            EventBus.$emit("gluerKusokTableRefresher");
+        });
     }
 }
 </script>
