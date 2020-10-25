@@ -6,33 +6,33 @@
             v-if="gluerSalarySum>0 && gluerSalaryForm.calcId==0">
 
             <strong><em>
-                Бодогдсон  наалтын цалин:
+                Есептелген жабсырушы айлыгы:
             </em></strong> {{gluerSalarySum}}
         </b-col>
         <!-- herev zasch baival -->
         <b-col lg="12" v-if="dbGluerSalarySum>0 && gluerSalaryForm.calcId>0">
             <strong><em>
-                Бодогдсон  наалтын цалин:
+                 Есептелген жабсырушы айлыгы:
             </em></strong> {{dbGluerSalarySum}}
         </b-col>
         <b-col lg="12" v-if="gluerSalaryForm.calcId==0">
             <b-col lg="12" v-if="gluerSalaryForm.bonusSalary>0">
-                <strong><em>Бодогдсон Бонус цалин:</em></strong> {{gluerSalaryForm.bonusSalary}}
+                <strong><em>Есептелген Бонус айлык:</em></strong> {{gluerSalaryForm.bonusSalary}}
             </b-col>
             <b-col lg="12" v-if="gluerSalarySum>0">
-            <strong><em>Бодогдсон нийт цалин:</em></strong> 
+            <strong><em>Барлык есептелген айлык:</em></strong> 
                 {{(Number(gluerSalarySum)+Number(gluerSalaryForm.bonusSalary))}}
             </b-col>
          </b-col>
          <!-- herev zasch baival -->
          <b-col lg="12" v-if="gluerSalaryForm.calcId>0">
             <b-col lg="12" v-if="gluerSalaryForm.dbBonusSalary>0">
-                <strong><em>Бодогдсон Бонус цалин:</em></strong> 
+                <strong><em>Есептелген Бонус айлык:</em></strong> 
                 {{Number(gluerSalaryForm.dbBonusSalary)+Number(gluerSalaryForm.bonusSalary)}}
             </b-col>
            
             <b-col lg="12" v-if="dbGluerSalarySum>0">
-                <strong><em>Бодогдсон нийт цалин:</em></strong> 
+                <strong><em>Барлык есептелген айлык:</em></strong> 
                 {{Number(dbGluerSalarySum)
                     +Number(gluerSalaryForm.dbBonusSalary)+Number(gluerSalaryForm.bonusSalary)}}
             </b-col>
@@ -45,35 +45,35 @@
         
             <h5 class="text-center">
                 <span class="bd-content-title">
-                    Цалин өгөх
+                    Айлык беру
                 </span>
             </h5> 
             <b-col lg="12">
-                <strong>Картаар авсан</strong>
+                <strong>Картбен алган</strong>
                 {{
                 Number(gluerSalaryForm.byCard)
                 }}
             </b-col>
             <b-col lg="12">
-                <strong>Бэлнээр авсан</strong>
+                <strong>Дайын алган</strong>
                 {{
                 Number(gluerSalaryForm.byCash)
                 }}
             </b-col>
             <b-col lg="12" v-if="gluerSalaryForm.taxSalary>0">
-                <strong>Торгуулиар авсан</strong> 
+                <strong>Айыпбулмен алган</strong> 
                 {{Number(gluerSalaryForm.taxSalary)}}
             </b-col>
             <b-col lg="12">
                 <hr>
-                <strong>Авсан нийт цалин=</strong>
+                <strong>Алган барлык айлык=</strong>
                     {{
                         (Number(gluerSalaryForm.byCard)
                         +Number(gluerSalaryForm.byCash))+Number(gluerSalaryForm.taxSalary)
                     }}
             </b-col>
             <b-col lg="12" class="text-success">
-                <strong><em>Үлдэгдэл цалин=</em></strong>
+                <strong><em>Калган айлык=</em></strong>
                 {{
                     (Number(gluerSalarySum)+Number(gluerSalaryForm.bonusSalary))
                     -(Number(gluerSalaryForm.byCard)
@@ -87,37 +87,37 @@
     
         <h5 class="text-center">
             <span class="bd-content-title">
-                Цалин өгөх
+                Айлык беру
             </span>
          </h5> 
 
          <b-col lg="12">
-            <strong>Картаар авсан</strong>
+            <strong>Картбен алган</strong>
             {{
                Number(gluerSalaryForm.dbByCard)
             }}
         </b-col>
         <b-col lg="12">
-            <strong>Бэлнээр авсан</strong>
+            <strong>Дайын алган</strong>
             {{
                Number(gluerSalaryForm.dbByCash)
             }}
         </b-col>
         <b-col lg="12" v-if="gluerSalaryForm.dbTaxSalary>0">
-            <strong>Торгуулиар авсан</strong> 
+            <strong>Айыпбулмен алган</strong> 
             {{Number(gluerSalaryForm.dbTaxSalary)+Number(gluerSalaryForm.taxSalary)}}
         </b-col>
          
 
         <b-col lg="12">
             <hr>
-            <strong>Авсан нийт цалин=</strong>
+            <strong>Алган барлык айлык=</strong>
             {{
                Number(gluerSalaryForm.currentAssignedSalary)
             }}
         </b-col>
         <b-col lg="12" class="text-success">
-            <strong><em>Үлдэгдэл цалин</em></strong>
+            <strong><em>Калган айлык</em></strong>
             {{
                Number(gluerSalaryForm.currentBalance) -
                (Number(gluerSalaryForm.byCard)+Number(gluerSalaryForm.byCash)+Number(gluerSalaryForm.taxSalary)) 
@@ -126,21 +126,21 @@
 
         <!-- begining of the calculation information -->
         <b-col lg="12" class="pt-3 text-primary">
-            <strong><em>Тооцоо хийсэн:</em></strong>
+            <strong><em>Есеп iстеген:</em></strong>
             {{
                gluerSalaryForm.calcDate 
             }}
         </b-col>
          <b-col lg="12" class="pt-3 text-primary">
-            <strong><em>Сүүлд засалт хийсэн:</em></strong><br>
+            <strong><em>Сонгы реткi жөндеу уакыты:</em></strong><br>
             {{
                gluerSalaryForm.calcDate 
             }}
         </b-col>
         <b-col lg="12" class="text-primary">
-            <strong><em>Тооцооны интервал:</em></strong><br>
+            <strong><em>Есептелген айлык уакыты:</em></strong><br>
             {{
-               gluerSalaryForm.calcBeginDate + ' наас/нээс ' +gluerSalaryForm.calcEndDate
+               gluerSalaryForm.calcBeginDate + ' нан/нен ' +gluerSalaryForm.calcEndDate
             }}
         </b-col>
     </b-col>
@@ -148,57 +148,57 @@
         <b-form v-on:submit.prevent="postGluerSalaryCalculation">
             <b-form-row>
                 <b-col sm="auto" lg="12">
-                    <label for="bonusSalary">Бонус цалин</label>
+                    <label for="bonusSalary">Бонус айлык</label>
                     <b-form-input
                         id="bonusSalary"
                         v-model="gluerSalaryForm.bonusSalary"
                         type="number"
-                        placeholder="Бонус"
+                        placeholder="Бонус айлык"
                     ></b-form-input>
                 </b-col>
                 <b-col sm="auto" lg="12">
-                    <label for="bonusDescription">Бонус шалтгаан</label>
+                    <label for="bonusDescription">Бонус себебi</label>
                     <b-form-textarea
                         id="bonusDescription"
                         v-model="gluerSalaryForm.bonusDescription"
-                        placeholder="Бонус шалтгаан"
+                        placeholder="Бонус себебi"
                     ></b-form-textarea>
                 </b-col>
                  <b-col sm="auto" lg="12">
-                    <label for="byCard">Картаар</label>
+                    <label for="byCard">Картбен</label>
                     <b-form-input
                        
                         id="byCard"
                         v-model="gluerSalaryForm.byCard"
                         type="number"
-                        placeholder="Картаар"
+                        placeholder="Картбен"
                     ></b-form-input>
                 </b-col>
                 <b-col sm="auto" lg="12">
-                    <label for="byCash">Бэлнээр</label>
+                    <label for="byCash">Дайын</label>
                     <b-form-input
                         id="byCash"
                        
                         v-model="gluerSalaryForm.byCash"
                         type="number"
-                        placeholder="Бэлнээр"
+                        placeholder="Дайын"
                     ></b-form-input>
                 </b-col>    
                 <b-col sm="auto" lg="12">
-                        <label for="taxSalary">Торгууль</label>
+                        <label for="taxSalary">Айыпбул</label>
                         <b-form-input
                             id="taxSalary"
                             v-model="gluerSalaryForm.taxSalary"
                             type="number"
-                            placeholder="Торгууль"
+                            placeholder="Айыпбул"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" lg="12">
-                        <label for="taxDescription">Торгууль шалтгаан</label>
+                        <label for="taxDescription">Айыпбул себебi</label>
                         <b-form-textarea
                             id="taxDescription"
                             v-model="gluerSalaryForm.taxDescription"
-                            placeholder="Торгууль шалтгаан"
+                            placeholder="Айыпбул себебi"
                         ></b-form-textarea>
                     </b-col>
                 
@@ -206,7 +206,7 @@
                 <b-button 
                     v-if="(gluerSalaryForm.byCash >0 || gluerSalaryForm.byCard>0) && !isSalaryPosted"
                     type="submit" class="mt-3" block variant="outline-success">
-                    Цалингийн тооцоо хийх
+                    Айлык есептеу
                 </b-button>
                 <Loading v-if="isSalaryPosted" />
             </b-form>
@@ -305,8 +305,8 @@ export default {
                     this.isSalaryPosted=false;
                     let serverResult = response.data;
                     if(serverResult=='success'){
-                         this.$bvToast.toast('Тооцоо Жетістіктай засагдлаа.', {
-                            title: 'Мэдээлэл',
+                         this.$bvToast.toast('Саттi болды.', {
+                            title: 'Акпарат',
                             autoHideDelay: 5000,
                             variant:"success"
                         });
@@ -318,7 +318,7 @@ export default {
 
                     }
                     if(serverResult=='error'){
-                        this.$bvToast.toast('Системд алдаа үүслээ !', {
+                        this.$bvToast.toast('Кате шыкты !', {
                             title: 'Қате туралы ақпарат',
                             autoHideDelay: 5000,
                             variant:"danger"

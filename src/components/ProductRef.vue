@@ -3,7 +3,7 @@
          <b-modal 
             size="lg" 
             id="productRefModal" 
-            title="Барааны лавлах сангууд"
+            title="Өнім каталогтары"
             ref="productRefModal"
             @hide="onRefHide"
             hide-footer>
@@ -12,14 +12,14 @@
                 <b-col lg="6">
                     <b-col lg="12">
                         <h5>
-                            <span class="bd-content-title">Барааны өнгө</span>
+                            <span class="bd-content-title">Тауар Түсі</span>
                         </h5>
                     </b-col>
                     <b-col lg="12" class="my-3">
                     
-                        <b-button variant="success" size="sm" class="mr-2" v-b-modal.productColorModal>Шинэ</b-button>
-                        <b-button variant="info" v-if="selectedColorRows.length==1" size="sm" @click="updateColorRecord" class="mr-2">Засах</b-button>
-                        <b-button variant="danger" v-if="selectedColorRows.length>0" size="sm" class="mr-2" @click="deleteColorRecord">Устгах</b-button>
+                        <b-button variant="success" size="sm" class="mr-2" v-b-modal.productColorModal>Жана</b-button>
+                        <b-button variant="info" v-if="selectedColorRows.length==1" size="sm" @click="updateColorRecord" class="mr-2">Өңдеу</b-button>
+                        <b-button variant="danger" v-if="selectedColorRows.length>0" size="sm" class="mr-2" @click="deleteColorRecord">Жою</b-button>
                     </b-col>
                     <b-row>
                         <b-col lg="8">
@@ -28,11 +28,11 @@
                                 type="search"
                                 id="colorInput"
                                 size="sm"
-                                placeholder="Хайлт хийх утгаа оруулна уу"
+                                placeholder="Іздеу "
                             ></b-form-input>
                         </b-col>
                         <b-col lg="4" class="pt-3 text-right">
-                            <strong>тоо:</strong> {{totalColorRows}}  
+                            <strong>саны:</strong> {{totalColorRows}}  
                         </b-col>
                     </b-row>
                     <b-row>
@@ -74,23 +74,23 @@
                         </b-col>
                     </b-row>
 
-                    <b-modal id="productColorModal" title="Шинэ барааны өнгө нэмэх" hide-footer>
+                    <b-modal id="productColorModal" title="Жана Тауар Түсі қосу" hide-footer>
                         <b-form v-on:submit.prevent="submitProductColor">
                             <b-form-row class="mb-3">
                                 
                                 <b-col sm="auto" md="12">
-                                    <label for="colorName">Барааны өнгө</label>
+                                    <label for="colorName">Тауар Түсі</label>
                                     <b-form-input
                                         id="colorName"
                                         v-model="colorForm.refName"
                                         type="text"
                                         required
-                                        placeholder="Барааны өнгө"
+                                        placeholder="Тауар Түсі"
                                     ></b-form-input>
                                 </b-col>
                             </b-form-row>
-                            <b-button type="submit" variant="primary" class="mr-2">Шинэ өнгө үүсгэх</b-button>
-                            <b-button type="reset" variant="danger">Арилгах</b-button>
+                            <b-button type="submit" variant="primary" class="mr-2">Жана Түсі енгізу</b-button>
+                            <b-button type="reset" variant="danger">Жою</b-button>
                         </b-form>    
                     </b-modal>
                 </b-col> 
@@ -98,14 +98,14 @@
                 <b-col lg="6">
                     <b-col lg="12">
                         <h5>
-                            <span class="bd-content-title">Барааны хэмжээ</span>
+                            <span class="bd-content-title">Тауар Өлшемі</span>
                         </h5>
                     </b-col>
                     <b-col lg="12" class="my-3">
                     
-                        <b-button variant="success" size="sm" class="mr-2" @click="newMeasure">Шинэ</b-button>
-                        <b-button variant="info" v-if="selectedMeasureRows.length==1" size="sm" @click="updateMeasureRecord" class="mr-2">Засах</b-button>
-                        <b-button variant="danger" v-if="selectedMeasureRows.length>0" size="sm" class="mr-2" @click="deleteMeasureRecord">Устгах</b-button>
+                        <b-button variant="success" size="sm" class="mr-2" @click="newMeasure">Жана</b-button>
+                        <b-button variant="info" v-if="selectedMeasureRows.length==1" size="sm" @click="updateMeasureRecord" class="mr-2">Өңдеу</b-button>
+                        <b-button variant="danger" v-if="selectedMeasureRows.length>0" size="sm" class="mr-2" @click="deleteMeasureRecord">Жою</b-button>
                     </b-col>
                     <b-row>
                         <b-col lg="8">
@@ -114,11 +114,11 @@
                                 type="search"
                                 id="colorInput"
                                 size="sm"
-                                placeholder="Хайлт хийх утгаа оруулна уу"
+                                placeholder="Іздеу "
                             ></b-form-input>
                         </b-col>
                         <b-col lg="4" class="pt-3 text-right">
-                            <strong>тоо:</strong> {{totalMeasureRows}}  
+                            <strong>саны:</strong> {{totalMeasureRows}}  
                         </b-col>
                     </b-row>
                     <b-row>
@@ -160,11 +160,11 @@
                         </b-col>
                     </b-row>
 
-                    <b-modal id="productMeasureModal" title="Шинэ барааны хэмжээ нэмэх" hide-footer>
+                    <b-modal id="productMeasureModal" title="Жана Тауар Өлшемі қосу" hide-footer>
                         <b-form v-on:submit.prevent="submitProductMeasure">
                             <b-form-row class="mb-3">
                                 <b-col sm="auto" md="12">
-                                    <label for="catId">Төрөл</label>
+                                    <label for="catId">Түрі</label>
                                     <select class="form-control"
                                         id="catId"
                                         v-model="measureForm.catId"
@@ -176,18 +176,18 @@
                                     </select>
                                 </b-col>
                                 <b-col sm="auto" md="12">
-                                    <label for="measureName">Барааны хэмжээ</label>
+                                    <label for="measureName">Тауар Өлшемі</label>
                                     <b-form-input
                                         id="measureName"
                                         v-model="measureForm.refName"
                                         type="text"
                                         required
-                                        placeholder="Барааны хэмжээ"
+                                        placeholder="Тауар Өлшемі"
                                     ></b-form-input>
                                 </b-col>
                             </b-form-row>
-                            <b-button type="submit" variant="primary" class="mr-2">Шинэ хэмжээ үүсгэх</b-button>
-                            <b-button type="reset" variant="danger">Арилгах</b-button>
+                            <b-button type="submit" variant="primary" class="mr-2">Жана Өлшемі енгізу</b-button>
+                            <b-button type="reset" variant="danger">Жою</b-button>
                         </b-form>    
                     </b-modal>
                 </b-col> 
@@ -214,7 +214,7 @@ export default {
             colorFields: [
                 {
                     key: 'colorName',
-                    label: 'Барааны өнгө',
+                    label: 'Тауар Түсі',
                 }
             ],
             isSmall:true,
@@ -236,11 +236,11 @@ export default {
             measureFields: [
                 {
                     key: 'catName',
-                    label: 'Төрөл',
+                    label: 'Түрі',
                 },
                 {
                     key: 'measureName',
-                    label: 'Барааны хэмжээ',
+                    label: 'Тауар Өлшемі',
                 }
             ],
            
@@ -316,7 +316,7 @@ export default {
            
             axios.post(apiDomain+'/admin/delivery/addref/',this.colorForm,{headers:getHeader()})
             .then(()=>{
-                let alertMsg = "Шинээр барааны өнгө Жетістіктай үүслээ";
+                let alertMsg = "Сәтті аяқталды.";
                 this.$bvToast.toast(alertMsg, {
                     title: 'Жетістік',
                     autoHideDelay: 5000
@@ -416,7 +416,7 @@ export default {
             if(this.measureForm.catId && this.measureForm.catId>0){
                 axios.post(apiDomain+'/admin/delivery/addref/',this.measureForm,{headers:getHeader()})
                 .then(()=>{
-                    let alertMsg = "Шинээр барааны хэмжээ Жетістіктай үүслээ";
+                    let alertMsg = "Сәтті аяқталды.";
                     this.$bvToast.toast(alertMsg, {
                         title: 'Жетістік',
                         autoHideDelay: 5000,
@@ -442,7 +442,7 @@ export default {
                 ) 
             }
             else{
-                this.$bvToast.toast("Та төрөл заавал сонгоно уу.", {
+                this.$bvToast.toast("Сіз түрді таңдамадыңыз.", {
                     title: 'Қате туралы ақпарат',
                     autoHideDelay: 5000,
                     variant:"danger"

@@ -333,7 +333,7 @@
                         }
                     }
                     if(looped==='error'){
-                        this.$bvToast.toast('Та барааны бүх талбаруудыг бөглөнө үү', {
+                        this.$bvToast.toast('Та Тауар бүх талбаруудыг бөглөнө үү', {
                             title: 'Алдаа',
                             autoHideDelay: 5000,
                             variant:"danger"
@@ -366,7 +366,7 @@
                     
                 }
                 else{
-                    this.$bvToast.toast('Та хамгийн багадаа 1 бараа таңдау хэрэгтэй.', {
+                    this.$bvToast.toast('Та хамгийн багадаа 1 тауар таңдау хэрэгтэй.', {
                         title: 'Анхааруулга',
                         autoHideDelay: 5000,
                         variant:"danger"
@@ -398,7 +398,7 @@
             pvhTotalCalculation(c){
                 if(Number(c.productCount)<Number(c.doneCount)){
                     this.$bvToast.toast(
-                        "Та зүсэгдсэн ПВХ нуудыг хасах боломжгүй.",
+                        "Та кесiлген ПВХ нуудыг хасах боломжгүй.",
                         {
                             title:"Қате туралы ақпарат !!!",
                             variant:"danger"
@@ -503,7 +503,7 @@
                 if(this.relDetails[r].detailId 
                     && Number(this.relDetails[r].detailId>0)){
                     let warn = confirm("Сіз сенімдісіз бе ?");
-                    let dbWarn = confirm("Та үнэхээр итгэлтэй байна уу ?");
+                    let dbWarn = confirm("Та Бағасыхээр итгэлтэй байна уу ?");
                     if(warn && dbWarn){
                         let delIndexes = [];
                         let detailId = this.relDetails[r].detailId;

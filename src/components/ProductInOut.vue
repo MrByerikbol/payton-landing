@@ -3,7 +3,7 @@
          <b-modal 
             size="lg" 
             id="inOutModal" 
-            :title="productName=='' ? 'Барааны орлога зарлагын түүх' : productName + ' : орлога зарлагын түүх'"
+            :title="productName=='' ? 'Тауар уақыты және кіру тарих' : productName + ' : уақыты және кіру тарих'"
 
             ref="inOutModal"
             @hide="onInOutHide"
@@ -15,12 +15,12 @@
                     active-nav-item-class="font-weight-bold text-uppercase text-primary"
                    
                     >
-                    <b-tab title="Агуулхад орлогодосон түүх" active>
+                    <b-tab title="Қоймаға тауар кірген тарих" active>
                          <b-form-row>
                             <b-col lg="4">
                                 <select v-if="productName!=''" disabled class="form-control mt-2" v-model="wareHouseId">
                                     <option value=0>
-                                        ---Бүх склад---
+                                        ---Барлық қойма---
                                     </option>
                                     <option 
                                         v-for="(w,index) in wareHouses"
@@ -30,7 +30,7 @@
                                 </select>
                                 <select v-if="productName==''"  class="form-control mt-2" v-model="wareHouseId">
                                     <option value=0>
-                                        ---Бүх склад---
+                                        ---Барлық қойма---
                                     </option>
                                     <option 
                                         v-for="(w,index) in wareHouses"
@@ -39,7 +39,7 @@
                                     </option>
                                 </select>
                             </b-col> 
-                            <b-col lg="4" class="pt-2">
+                            <b-col lg="4" class="pt-2"> 
                                 <datepicker format="yyyy-MM-dd" 
                                     :clear-button="true" 
                                     @cleared="iBeginDate='';iEndDate=''" 
@@ -47,7 +47,7 @@
                                     v-model="iBeginDate"
                                     id="iBeginDate"
                                     :language="kk"
-                                    placeholder="Эхний өдөр">
+                                    placeholder="Басталу күні">
                                 </datepicker>
                             </b-col>
                             
@@ -59,7 +59,7 @@
                                     v-model="iEndDate"
                                     id="iEndDate"
                                     :language="kk"
-                                    placeholder="Сүүлийн өдөр">
+                                    placeholder="Аяқталу күні">
                                 </datepicker>
                             </b-col>
                             
@@ -70,20 +70,20 @@
                                     v-model="filterDetail"
                                     type="search"
                                     id="filterInputDetail"
-                                    placeholder="Хайлт хийх утгаа оруулна уу"
+                                    placeholder="Іздеу "
                                 ></b-form-input>
                             </b-col>
                             <b-col lg="2" class="pt-3 text-right">
-                                <strong>тоо:</strong> {{totalRowsDetail}}  
+                                <strong>саны:</strong> {{totalRowsDetail}}  
                             </b-col>
                             <b-col lg="4" class="pt-3 text-right">
-                                <strong>Зарлага хийсэн нийт үнэ:</strong> <br>{{sumOfchargeProductPrice}}   
+                                <strong>Сома:</strong> <br>{{sumOfchargeProductPrice}}   
                             </b-col>
                             <b-col lg="4" class="mt-2">
-                                <button v-if="iBeginDate!='' && iEndDate!=''" type="button" @click="getHistory(1)" class="btn btn-primary btn-sm mt-2">Шүүх</button>
+                                <button v-if="iBeginDate!='' && iEndDate!=''" type="button" @click="getHistory(1)" class="btn btn-primary btn-sm mt-2">Іздеу</button>
                             </b-col>
                             <b-col lg="8" class="text-right mt-2 text-primary">
-                                <strong>Нийт орлогодосон тоо:</strong> {{sumOfchargeProductCount}}
+                                <strong>Барлық енгiзiлген саны:</strong> {{sumOfchargeProductCount}}
                             </b-col>
                          </b-form-row>
                          <b-form-row>
@@ -122,13 +122,13 @@
                             ></b-pagination>    
                          </b-form-row>
                     </b-tab>
-                    <b-tab title="Агуулахаас зарлагадсан түүх">
+                    <b-tab title="Қоймадан уақыты тарихы">
                         <b-form-row>
                             <b-col lg="4">
                                 <select v-if="productName!=''"
                                     disabled class="form-control mt-2" v-model="wareHouseOffId">
                                     <option value=0>
-                                        ---Бүх склад---
+                                        ---Барлық қойма---
                                     </option>
                                     <option 
                                         v-for="(w,index) in wareHouses"
@@ -138,7 +138,7 @@
                                 </select>
                                 <select v-if="productName==''"  class="form-control mt-2" v-model="wareHouseOffId">
                                     <option value=0>
-                                        ---Бүх склад---
+                                        ---Барлық қойма---
                                     </option>
                                     <option 
                                         v-for="(w,index) in wareHouses"
@@ -155,7 +155,7 @@
                                     v-model="oBeginDate"
                                     id="oBeginDate"
                                     :language="kk"
-                                    placeholder="Эхний өдөр">
+                                    placeholder="Басталу күні">
                                 </datepicker>
                             </b-col>
                             
@@ -167,7 +167,7 @@
                                     v-model="oEndDate"
                                     id="oEndDate"
                                     :language="kk"
-                                    placeholder="Сүүлийн өдөр">
+                                    placeholder="Аяқталу күні">
                                 </datepicker>
                             </b-col>
                             
@@ -178,21 +178,21 @@
                                     v-model="filterOff"
                                     type="search"
                                     id="filterInputOff"
-                                    placeholder="Хайлт хийх утгаа оруулна уу"
+                                    placeholder="Іздеу "
                                 ></b-form-input>
                             </b-col>
 
                             <b-col lg="2" class="pt-3 text-right">
-                                <strong>тоо:</strong> {{totalRowsOff}}  
+                                <strong>саны:</strong> {{totalRowsOff}}  
                             </b-col>
                             <b-col lg="4" class="pt-3 text-right">
-                                <strong>Зарлага хийсэн нийт үнэ:</strong> <br>{{sumOfchargeOffProductPrice}}   
+                                <strong>Өнімдерді шығару сомасы:</strong> <br>{{sumOfchargeOffProductPrice}}   
                             </b-col>
                             <b-col lg="4" class="mt-2">
-                                <button v-if="oBeginDate!='' && oEndDate!=''" type="button" @click="getHistory(2)" class="btn btn-danger btn-sm mt-2">Шүүх</button>
+                                <button v-if="oBeginDate!='' && oEndDate!=''" type="button" @click="getHistory(2)" class="btn btn-danger btn-sm mt-2">Іздеу</button>
                             </b-col>
                             <b-col lg="8" class="text-right mt-2 text-danger">
-                                <strong>Нийт зарлагадсан тоо:</strong> {{sumOfchargeOffProductCount}}
+                                <strong>Өнімдерді шығару саны:</strong> {{sumOfchargeOffProductCount}}
                             </b-col>
                          </b-form-row>
                          <b-form-row>
@@ -267,35 +267,35 @@ require('moment/locale/es')
                 chargeInFields: [
                     {
                         key: 'catName',
-                        label: 'Төрөл',
+                        label: 'Түрі',
                     },
                     {
                         key: 'productName',
-                        label: 'Барааны нэр',
+                        label: 'Тауар атауы',
                     },
                     {
                         key: 'measureName',
-                        label: 'Хэмжээ',
+                        label: 'Өлшемі',
                     },
                     {
                         key: 'productPrice',
-                        label: 'Үнэ',
+                        label: 'Бағасы',
                     },
                     {
                         key: 'productCount',
-                        label: 'Барааны тоо',
+                        label: 'Тауар саны',
                     },
                     {
                         key: 'totalPrice',
-                        label: 'Нийт үнэ',
+                        label: 'барлық Бағасы',
                     },
                     {
                         key: 'chargeDate',
-                        label: 'Татсан огноо',
+                        label: 'кірген Уақыты',
                     },
                     {
                         key: 'createdDate',
-                        label: 'Үүссэн огноо',
+                        label: 'Жазба уақыты',
                     }
                 ],
                 isBusyDetail:false,
@@ -311,35 +311,35 @@ require('moment/locale/es')
                 chargeOutFields: [
                      {
                         key: 'catName',
-                        label: 'Төрөл',
+                        label: 'Түрі',
                     },
                     {
                         key: 'productName',
-                        label: 'Барааны нэр',
+                        label: 'Тауар атауы',
                     },
                     {
                         key: 'measureName',
-                        label: 'Хэмжээ',
+                        label: 'Өлшемі',
                     },
                     {
                         key: 'productPrice',
-                        label: 'Үнэ',
+                        label: 'Бағасы',
                     },
                     {
                         key: 'productCount',
-                        label: 'Барааны тоо',
+                        label: 'Тауар саны',
                     },
                     {
                         key: 'totalPrice',
-                        label: 'Нийт үнэ',
+                        label: 'барлық Бағасы',
                     },
                     {
                         key: 'chargeOffDate',
-                        label: 'Зарсан огноо',
+                        label: 'Зарсан Уақыты',
                     },
                     {
                         key: 'createdDate',
-                        label: 'Үүссэн огноо',
+                        label: 'Жазба уақыты',
                     }
                 ],
                 isBusyOff:false,

@@ -3,14 +3,14 @@
       <b-col lg="5">  
         <b-col lg="12">
             <h3>
-            <span class="bd-content-title">Агуулахын жагсаалт</span>
+            <span class="bd-content-title">Қоймалар тізімі.</span>
             </h3>
         </b-col>
         <b-col lg="12" class="mt-3">
         
-            <b-button variant="success" size="sm" class="mr-2" v-b-modal.wareHouseModal>Шинэ</b-button>
-            <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Засах</b-button>
-            <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Устгах</b-button>
+            <b-button variant="success" size="sm" class="mr-2" v-b-modal.wareHouseModal>Жана</b-button>
+            <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Өңдеу</b-button>
+            <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Жою</b-button>
 
         </b-col>
         <b-form-row>
@@ -28,14 +28,14 @@
                     v-model="filter"
                     type="search"
                     id="filterInput"
-                    placeholder="Хайлт хийх утгаа оруулна уу"
+                    placeholder="Іздеу "
                     ></b-form-input>
                     
                 </b-input-group>
                 </b-form-group>
             </b-col>
             <b-col lg="6" class="pt-3 text-right">
-                <strong>тоо:</strong> {{totalRows}}  
+                <strong>саны:</strong> {{totalRows}}  
             </b-col>
         </b-form-row>
         <b-table 
@@ -62,14 +62,14 @@
            <template v-slot:cell(getDetail)="row">
                 <!-- {{row.item}} -->
                 <b-button @click="chargeWareHouse(row.item.id,row.item.wareHouseName)" class="text-left mr-1 mt-1" variant="success" size="sm">
-                    Татах    
+                    Тауар енгізу    
                 </b-button>
             </template>    
 
            <template v-slot:cell(chargeOff)="row">
                 <!-- {{row.item}} -->
                 <b-button @click="chargeOffWareHouse(row.item.id,row.item.wareHouseName)" class="text-left mr-1 mt-1" variant="info" size="sm">
-                    Зарлагдах    
+                   Қоймадан шығару    
                 </b-button>
             </template>
         </b-table>
@@ -83,23 +83,23 @@
             
         ></b-pagination>
 
-        <b-modal id="wareHouseModal" title="Шинэ агуулах нэмэх" hide-footer>
+        <b-modal id="wareHouseModal" title="Жаңа қойма енгізу" hide-footer>
             <b-form v-on:submit.prevent="submitWareHouse">
                 <b-form-row class="mb-3">
 
                     <b-col sm="auto" md="12">
-                        <label for="wareHouseName">Агуулахын нэр</label>
+                        <label for="wareHouseName">Қойманың атауы</label>
                         <b-form-input
                             id="name"
                             v-model="wareHouseForm.wareHouseName"
                             type="text"
                             required
-                            placeholder="Агуулахын нэр"
+                            placeholder="Қойманың атауы"
                         ></b-form-input>
                     </b-col>
                 </b-form-row>
-                <b-button type="submit" variant="primary" class="mr-2">Шинэ агуулах үүсгэх</b-button>
-                <b-button type="reset" variant="danger">Арилгах</b-button>
+                <b-button type="submit" variant="primary" class="mr-2">Енгізу</b-button>
+                <b-button type="reset" variant="danger">Жою</b-button>
             </b-form>    
         </b-modal>
 
@@ -107,14 +107,14 @@
         <b-modal 
             size="lg" 
             id="productListModal" 
-            :title="'Агуулхад бараа таталт хийх { '+ chargingWareHouse +' }'"
+            :title="'Өнімді қоймаға енгізу { '+ chargingWareHouse +' }'"
             ref="detailModal"
             @hide="onDetailModalClose"
             hide-footer>
             <b-form v-on:submit.prevent="addProductToWareHouse1" v-if="hasRole('ADMIN')">
                     <b-form-row class="mb-3">
                         <b-col lg="4" sm="auto" md="3">
-                            <label for="productCat">Төрөл</label>
+                            <label for="productCat">Түрі</label>
                             <select v-model="catId" @change="catChange" class="form-control">
                                 <option value=0>--таңдау--</option>
                                 <option v-for="(c ,i) in productCats" :value=c.catId :key="i">
@@ -123,20 +123,20 @@
                             </select>
                         </b-col>
                         <b-col lg="4" sm="auto" md="4">
-                            <label class="mr-sm-2" >Өнгө таңдау</label>
+                            <label class="mr-sm-2" >Түсі таңдау</label>
                             <model-list-select
                                 :list="productColors"
                                 option-value="id"
                                 option-text="name"
                                 v-model="selectedColor"
-                                placeholder="Өнгө таңдау"
+                                placeholder="Түсі таңдау"
                                 @searchchange="searchColor"
                                 :isDisabled="catId==0 ? true : false"
                             >
                             </model-list-select>
                         </b-col>
                         <b-col lg="4" sm="auto" md="3">
-                            <label for="productCat">Хэмжээ</label>
+                            <label for="productCat">Өлшемі</label>
                             <select @change="findProduct" :disabled=" !selectedColor.id ? true : false " v-model="measureId" class="form-control">
                                 <option value=0>--таңдау--</option>
                                 <option v-for="(c ,i) in productFilteredMeasures" :value=c.id :key="i">
@@ -148,7 +148,7 @@
                     </b-form-row>
                     <b-form-row class="mb-3" >
                         <b-col sm="auto" md="4">
-                            <label class="mr-sm-2" for="productChargePrice">Барааны үнэ</label>
+                            <label class="mr-sm-2" for="productChargePrice">Тауар Бағасы</label>
                             <b-form-input
                                 id="productChargePrice"
                                 v-model="selectedProduct.productPrice"
@@ -157,7 +157,7 @@
                             ></b-form-input>
                         </b-col>
                         <b-col sm="auto" md="4">
-                            <label class="mr-sm-2" for="productCount">Барааны тоо</label>
+                            <label class="mr-sm-2" for="productCount">Тауар саны</label>
                             <b-form-input
                                 id="productCount"
                                 v-model="productCount"
@@ -166,7 +166,7 @@
                             ></b-form-input>
                         </b-col>
                         <b-col sm="auto" md="4">
-                            <label class="mr-sm-2" for="chargeTotalPrice1">Нийт үнэ</label>
+                            <label class="mr-sm-2" for="chargeTotalPrice1">барлық сомасы</label>
                             <input type="number"
                                 id="chargeTotalPrice1"
                                 v-model="chargeTotalPrice"
@@ -185,13 +185,13 @@
                                 v-model="chargeDate"
                                 id="datePickerInput"
                                 :language="kk"
-                                placeholder="Бараа татсан огноог оруулна уу"></datepicker>
+                                placeholder="Өнімнің енгізілген күнін енгізіңіз"></datepicker>
                         </b-col>
                         
                         <b-col lg="6" md="3" class="pt-2">
                             <b-button  v-if="selectedProduct.id && selectedProduct.id>0"
                                 @click="addProduct" class="btn-block" variant="info">
-                                Барааг агуулхад бүртгэх 
+                                Қоймаға енгізу
                             </b-button>
                         </b-col>
                     </b-form-row>
@@ -211,21 +211,21 @@
                                 v-model="filterDetail"
                                 type="search"
                                 id="filterInputDetail"
-                                placeholder="Хайлт хийх утгаа оруулна уу"
+                                placeholder="Іздеу "
                                 ></b-form-input>
                                 
                             </b-input-group>
                             </b-form-group>
                         </b-col>
                         <b-col lg="2" class="pt-3 text-right">
-                            <strong>Барааны тоо:</strong>  {{recentSumOfProductCount}}  
+                            <strong>Тауар саны:</strong>  {{recentSumOfProductCount}}  
                         </b-col>
                         <b-col lg="2" class="pt-3 text-right">
-                            <strong>Нийт үнэ:</strong> {{recentSumOfProductPrice}}  
+                            <strong>барлық Бағасы:</strong> {{recentSumOfProductPrice}}  
                         </b-col>
 
                         <b-col lg="2" class="pt-3 text-right">
-                            <strong>Бичлэг:</strong> {{totalRowsDetail}}  
+                            <strong>Жазба:</strong> {{totalRowsDetail}}  
                         </b-col>
 
                         <b-table 
@@ -285,18 +285,18 @@
         <b-col lg="7">
             <b-col lg="12">
                 <h3>
-                    <span class="bd-content-title">Агуулахын барааны задаргаа</span>
+                    <span class="bd-content-title">Кірістер мен шығыстар туралы ақпарат</span>
                 </h3>
             </b-col>
             <b-form-row>
                 <b-col lg="12" class="mt-1">
-                    <b-button  size="sm" variant="secondary" @click="getGeneralInOut">Орлого, зарлагын нэгдсэн задаргаа</b-button>
+                    <b-button  size="sm" variant="secondary" @click="getGeneralInOut">Кірістер мен шығыстар туралы ақпарат</b-button>
                 </b-col>
             </b-form-row>
             <b-form-row>
                 <b-col lg="6">
                     <select class="form-control-sm mt-3" v-model="wId" @change="getWareHouseProduct">
-                        <option value=0>---Агуулах таңдау---</option>
+                        <option value=0>---Қойма таңдау---</option>
                         <option v-for="(w,index) in wareHouses" :value="w.wareHouseId" :key="index">
                             {{w.wareHouseName}}
                         </option>
@@ -315,7 +315,7 @@
                             v-model="filterWareHouseProduct"
                             type="search"
                             id="filterInput"
-                            placeholder="Хайлт хийх утгаа оруулна уу"
+                            placeholder="Іздеу "
                             ></b-form-input>
                             
                         </b-input-group>
@@ -339,9 +339,9 @@
                     </b-form-row>    
                 </b-col> 
                 <b-col lg="12" class="py-3 text-right text-info">
-                    Барааны нийт тоо:<strong>{{sumOfProductCount}}</strong>
-                    Нийлбэр үнэ:<strong>{{sumOfProductPrice}}</strong>
-                    бичлэгийн тоо:<strong> {{totalRowsWareHouseProduct}}</strong>
+                    Тауар барлық саны:<strong>{{sumOfProductCount}}</strong>
+                    Нийлбэр Бағасы:<strong>{{sumOfProductPrice}}</strong>
+                    бичлэгийн саны:<strong> {{totalRowsWareHouseProduct}}</strong>
                     
                 </b-col>
                 <b-table 
@@ -432,7 +432,7 @@ export default {
           },
           {
             key: 'wareHouseName',
-            label: 'Агуулахын нэр',
+            label: 'Агуулахын атауы',
           },
           {
             key: 'getDetail',
@@ -457,19 +457,19 @@ export default {
          
           {
               key:'catName',
-              label:'Төрөл'
+              label:'Түрі'
           },
           {
             key: 'productName',
-            label: 'Нэр',
+            label: 'атауы',
           },
           {
             key: 'measureName',
-            label: 'Хэмжээ',
+            label: 'Өлшемі',
           },
           {
               key:'productCount',
-              label:'Тоо'
+              label:'саны'
           },
           {
               key:'future',
@@ -495,35 +495,35 @@ export default {
       fieldsDetail: [
           {
             key: 'catName',
-            label: 'Төрөл',
+            label: 'Түрі',
           },
           {
             key: 'productName',
-            label: 'Барааны нэр',
+            label: 'Тауар атауы',
           },
           {
             key: 'measureName',
-            label: 'Хэмжээ',
+            label: 'Өлшемі',
           },
           {
             key: 'productPrice',
-            label: 'Үнэ',
+            label: 'Бағасы',
           },
           {
             key: 'productCount',
-            label: 'Барааны тоо',
+            label: 'Тауар саны',
           },
           {
             key: 'totalPrice',
-            label: 'Нийт үнэ',
+            label: 'барлық Бағасы',
           },
           {
             key: 'chargeDate',
-            label: 'Татсан огноо',
+            label: 'кірген Уақыты',
           },
           {
             key: 'createdDate',
-            label: 'Үүссэн огноо',
+            label: 'Енгізiлген уақыты',
           }
       ],
       isBusyDetail:false,
@@ -813,7 +813,7 @@ export default {
                     })     
                 }
                 else{
-                    this.$bvToast.toast('Та бүх талбаруудыг бөглөнө үү', {
+                    this.$bvToast.toast('Барлық өрістерді толтырыңыз', {
                         title: 'алдаа',
                         autoHideDelay: 5000
                     })
@@ -821,8 +821,8 @@ export default {
 
             }
             else{
-                this.$bvToast.toast('Таны таталт хийх бараа өгөгдөлийн санд бүртгэгдээгүй байна .', {
-                    title: 'Бараа олох !!!',
+                this.$bvToast.toast('Таны таталт хийх тауар өгөгдөлийн санд бүртгэгдээгүй байна .', {
+                    title: 'тауар олох !!!',
                     autoHideDelay: 5000,
                     variant:'danger'
                 })    
@@ -899,7 +899,7 @@ export default {
           evt.preventDefault();
           axios.post(apiDomain+'/admin/delivery/addwarehouse/',this.wareHouseForm,{headers:getHeader()})
             .then(()=>{
-                let alertMsg = "Шинээр агуулах Жетістіктай үүслээ";
+                let alertMsg = "Жанаэр агуулах Жетістіктай үүслээ";
                 this.$bvToast.toast(alertMsg, {
                     title: 'Жетістік',
                     autoHideDelay: 5000

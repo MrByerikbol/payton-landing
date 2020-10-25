@@ -27,7 +27,7 @@
         </b-col> 
         <b-col lg="8">
         <b-form-group
-            label="Хайлт"
+            label="Іздеу"
             label-cols-sm="1"
             label-align-sm="left"
             label-size="sm"
@@ -321,7 +321,7 @@ export default {
         },
         completePvhKusok(kusokId){
             let warn = confirm("Та итглэтэй байна уу . Та бүх ПВХ нуудыг шууд дуусгах гэж байна .");
-            let dblWarn = confirm("Та үнэхээр итгэлтэй байна уу ?");
+            let dblWarn = confirm("Та Бағасыхээр итгэлтэй байна уу ?");
             if(warn && dblWarn){
                 axios.post(apiDomain+'/admin/order/completepvhkusok',{'kusokId':kusokId},{headers:getHeader()})
                 .then(response=>{

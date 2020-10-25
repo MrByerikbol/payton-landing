@@ -2,7 +2,7 @@
     <b-col lg="12">
         <b-row>
             <b-col lg="12" class="pt-3 text-right">
-                <strong>тоо:</strong> {{totalRows}}  
+                <strong>саны:</strong> {{totalRows}}  
             </b-col>
             <b-table 
                 
@@ -55,7 +55,7 @@
                             </div>
                             <b-badge variant="warning" class="ml-1">
                                 {{del.item.kusokStatus==0 
-                                    ? 'Наагдаагүй' : del.item.kusokStatus==1 ? 'Наагдаж байна' : 'Наагдсан'}}
+                                    ? 'жабсырылмаган' : del.item.kusokStatus==1 ? 'Наагдаж байна' : 'жабсырылган'}}
                             </b-badge>
                         </b-list-group-item>  
                     </b-list-group>
@@ -96,7 +96,7 @@ export default {
                 
                 {
                     key: 'workInfo',
-                    label: 'Наасан куосок ажлын мэдээлэл'
+                    label: 'Наасан куосок Жұмыс туралы ақпарат'
                 }
             ],
             isBusy:false,

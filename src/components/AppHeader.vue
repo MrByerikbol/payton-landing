@@ -49,7 +49,7 @@
           <b-dropdown-item v-if="hasRole('GLUER')" href="/#/kusokgluer">Бөлшек Жабсыру</b-dropdown-item>
           
           <b-dropdown-item href="javascript:void(0)">Құпия сөз</b-dropdown-item>
-          <b-dropdown-item href="javascript:void(0)" @click="logOut">Жүйеден шығу</b-dropdown-item>
+          <b-dropdown-item href="javascript:void(0)" @click="logOut">Жүйеден уақыты</b-dropdown-item>
         </b-nav-item-dropdown>
       </b-navbar-nav>
     </b-collapse>

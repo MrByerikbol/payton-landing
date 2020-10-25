@@ -3,7 +3,7 @@
          <b-modal 
             size="lg" 
             id="workPriceRefModal" 
-            title="Пвх наалтын ажлын хөлс"
+            title="Жұмыс бағаcы"
             ref="workPriceRefModal"
             hide-footer>
 
@@ -12,9 +12,9 @@
                    
                     <b-col lg="12" class="my-3">
                     
-                        <b-button variant="success" size="sm" class="mr-2" v-b-modal.workPriceModal>Шинэ</b-button>
-                        <b-button variant="info" v-if="selectedWorkPriceRows.length==1" size="sm" @click="updateWorkPriceRecord" class="mr-2">Засах</b-button>
-                        <b-button variant="danger" v-if="selectedWorkPriceRows.length>0" size="sm" class="mr-2" @click="deleteWorkPriceRecord">Устгах</b-button>
+                        <b-button variant="success" size="sm" class="mr-2" v-b-modal.workPriceModal>Жана</b-button>
+                        <b-button variant="info" v-if="selectedWorkPriceRows.length==1" size="sm" @click="updateWorkPriceRecord" class="mr-2">Өңдеу</b-button>
+                        <b-button variant="danger" v-if="selectedWorkPriceRows.length>0" size="sm" class="mr-2" @click="deleteWorkPriceRecord">Жою</b-button>
                     </b-col>
                     <b-row>
                         <b-col lg="8">
@@ -23,11 +23,11 @@
                                 type="search"
                                 id="colorInput"
                                 size="sm"
-                                placeholder="Хайлт хийх утгаа оруулна уу"
+                                placeholder="Іздеу "
                             ></b-form-input>
                         </b-col>
                         <b-col lg="4" class="pt-3 text-right">
-                            <strong>тоо:</strong> {{totalWorkPriceRows}}  
+                            <strong>саны:</strong> {{totalWorkPriceRows}}  
                         </b-col>
                     </b-row>
                     <b-row>
@@ -72,46 +72,46 @@
                         </b-col>
                     </b-row>
 
-                    <b-modal id="workPriceModal" title="Шинэ ажлын хөлс нэмэх" hide-footer>
+                    <b-modal id="workPriceModal" title="Жана Жұмыс бағаcын қосу" hide-footer>
                         <b-form v-on:submit.prevent="submitWorkPrice">
                             <b-form-row class="mb-3">
                                 
                                 <b-col sm="auto" lg="12" md="12">
-                                    <label for="workTypeId">Наалтын төрөл</label>
+                                    <label for="workTypeId">Жұмыс түрі.</label>
                                     <select class="form-control"
                                         id="workTypeId"
                                         v-model="workPriceForm.workTypeId"
                                     >
                                         <option value=-1>--таңдау--</option>
 
-                                        <option value=1>Прямая</option>
-                                        <option value=0>Овальная</option>
+                                        <option value=1>Тура</option>
+                                        <option value=0>Догал</option>
                                     </select>
                                 </b-col>
                                 <b-col sm="auto" lg="12" md="12">
-                                    <label for="workName">Ажлын нэр</label>
+                                    <label for="workName">Жұмыс атауы</label>
                                     <input type="text" required class="form-control"
                                         id="workName"
                                         v-model="workPriceForm.workName"
                                     /> 
                                 </b-col>
                                 <b-col sm="auto" lg="12" md="12">
-                                    <label for="workPrice">Ажлын хөлс</label>
+                                    <label for="workPrice">Жұмыс бағаcы</label>
                                     <input type="number" required class="form-control"
                                         id="workPrice"
                                         v-model="workPriceForm.workPrice"
                                     /> 
                                 </b-col>
                                 <b-col sm="auto" lg="12" md="12">
-                                    <label for="workerPrice">Ажилтаны хөлс</label>
+                                    <label for="workerPrice">Жұмысшы бағаcы</label>
                                     <input type="number" required class="form-control"
                                         id="workerPrice"
                                         v-model="workPriceForm.workerPrice"
                                     /> 
                                 </b-col>
                             </b-form-row>
-                            <b-button type="submit" variant="primary" class="mr-2">Шинэ ажлын үүсгэх</b-button>
-                            <b-button type="reset" variant="danger">Арилгах</b-button>
+                            <b-button type="submit" variant="primary" class="mr-2">Енгізу</b-button>
+                            <b-button type="reset" variant="danger">Жою</b-button>
                         </b-form>    
                     </b-modal>
                 </b-col> 
@@ -140,19 +140,19 @@ export default {
             workPriceFields: [
                 {
                     key: 'workName',
-                    label: 'Ажлын нэр',
+                    label: 'Жұмыс атауы',
                 },
                 {
                     key: 'workTypeId',
-                    label: 'Ажлын төрөл',
+                    label: 'Жұмыс Түрі',
                 },
                 {
                     key: 'workPrice',
-                    label: 'Ажлын хөлс',
+                    label: 'Жұмыс бағаcы',
                 },
                 {
                     key: 'workerPrice',
-                    label: 'Ажилтаны хөлс',
+                    label: 'Жұмысшы бағаcы',
                 }
 
             ],
@@ -215,7 +215,7 @@ export default {
         submitWorkPrice(evt){
             evt.preventDefault();
             if(this.workPriceForm.workTypeId==-1){
-                    this.$bvToast.toast("Та ажлын төрөл сонгоно уу!!!", {
+                    this.$bvToast.toast("Жұмыс түрін таңдаңыз", {
                     title: 'Қате туралы ақпарат',
                     autoHideDelay: 5000,
                     variant:'danger'
@@ -225,7 +225,7 @@ export default {
             axios.post(apiDomain+'/admin/delivery/addworkprice/',this.workPriceForm,{headers:getHeader()})
             .then(()=>{
                 
-                let alertMsg = "Шинээр ажлын хөлс Жетістіктай үүслээ";
+                let alertMsg = "Сәтті аяқталды.";
                 this.$bvToast.toast(alertMsg, {
                     title: 'Жетістік',
                     autoHideDelay: 5000,

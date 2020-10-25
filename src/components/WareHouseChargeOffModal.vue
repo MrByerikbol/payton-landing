@@ -4,14 +4,14 @@
             size="lg" 
             
             id="chargeOffModal" 
-            :title="''+wareHouseName+' агуулахаас бараа зарлагдах'"
+            :title="''+wareHouseName+' қоймадан тауар шығару'"
             ref="chargeOffModal"
             @hide="onChargeOffModalHide"
             hide-footer>
             <b-form v-on:submit.prevent="chargeOffWareHouseProduct" >
                 <b-form-row class="mb-3">
                     <b-col lg="4" sm="auto" md="3">
-                        <label for="productCat">Төрөл</label>
+                        <label for="productCat">Түрі</label>
                         <select v-model="catId" @change="catChange" class="form-control">
                             <option value=0>--таңдау--</option>
                             <option v-for="(c ,i) in comProductCats" :value=c.catId :key="i">
@@ -20,20 +20,20 @@
                         </select>
                     </b-col>
                     <b-col lg="4" sm="auto" md="4">
-                        <label class="mr-sm-2" >Өнгө таңдау</label>
+                        <label class="mr-sm-2" >Түсі таңдау</label>
                         <model-list-select
                             :list="productColors"
                             option-value="id"
                             option-text="name"
                             v-model="selectedColor"
-                            placeholder="Өнгө таңдау"
+                            placeholder="Түсі таңдау"
                             @searchchange="searchColor"
                             :isDisabled="catId==0 ? true : false"
                         >
                         </model-list-select>
                     </b-col>
                     <b-col lg="4" sm="auto" md="3">
-                        <label for="productCat">Хэмжээ</label>
+                        <label for="productCat">Өлшемі</label>
                         <select @change="findProduct" :disabled=" !selectedColor.id ? true : false " v-model="measureId" class="form-control">
                             <option value=0>--таңдау--</option>
                             <option v-for="(c ,i) in productFilteredMeasures" :value=c.id :key="i">
@@ -45,7 +45,7 @@
                 </b-form-row>
                 <b-form-row class="mb-3" >
                     <b-col sm="auto" lg="4" md="4">
-                        <label class="mr-sm-2" for="productChargePrice">Барааны үнэ</label>
+                        <label class="mr-sm-2" for="productChargePrice">Тауар Бағасы</label>
                         <b-form-input
                             id="productChargePrice"
                             v-model="selectedProduct.productOutPrice"
@@ -54,7 +54,7 @@
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" lg="4" md="4">
-                        <label class="mr-sm-2" for="productCount">Барааны тоо</label>
+                        <label class="mr-sm-2" for="productCount">Тауар саны</label>
                         <b-form-input
                             id="productCount"
                             v-model="chargeOff.productCount"
@@ -63,7 +63,7 @@
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" lg="4" md="4">
-                        <label class="mr-sm-2" for="chargeOffTotalPrice1">Нийт үнэ</label>
+                        <label class="mr-sm-2" for="chargeOffTotalPrice1">барлық Бағасы</label>
                         <input type="number"
                             id="chargeOffTotalPrice1"
                             v-model="chargeOffTotalPrice"
@@ -82,14 +82,14 @@
                             v-model="chargeOff.chargeOffDate"
                             id="datePickerInput"
                             :language="kk"
-                            placeholder="Бараа зарлагадсан огноог оруулна уу"></datepicker>
+                            placeholder="Қоймадан шыққан күн"></datepicker>
                     </b-col>
                     
                     <b-col lg="6" md="3" class="pt-2">
                         <b-button @click="chargeOffProduct" v-if="selectedProduct.id && 
                             selectedProduct.id>0"
                             class="btn-block" variant="danger">
-                            Барааг агуулахаас зарлагдах 
+                            Өнімді қоймадан шығару 
                         </b-button>
                     </b-col>
                 </b-form-row>
@@ -101,7 +101,7 @@
                             v-model="filterDetail"
                             type="search"
                             id="filterInputDetail"
-                            placeholder="Хайлт хийх утгаа оруулна уу"
+                            placeholder="Іздеу "
                             class="form-control" size="sm">
                         
                     </b-col>
@@ -109,13 +109,13 @@
                     <b-col lg="12" class="pb-3 text-right text-info">
                         <b-form-row>
                             <b-col lg="5" class="pt-3 text-right">
-                                <strong>Зарлага хийсэн нийт үнэ:</strong> {{recentSumOfProductPrice}}  
+                                <strong>Қоймадан шыққан сомасы:</strong> {{recentSumOfProductPrice}}  
                             </b-col>  
                             <b-col lg="4" class="pt-3 text-right">
-                                <strong>Нийт тоо:</strong>  {{recentSumOfProductCount}}  
+                                <strong>Барлық саны:</strong>  {{recentSumOfProductCount}}  
                             </b-col>
                             <b-col lg="3" class="pt-3 text-right">
-                                <strong>Бичлэг:</strong>{{totalRowsDetail}}
+                                <strong>Жазба:</strong>{{totalRowsDetail}}
                             </b-col>
                         </b-form-row>    
                       
@@ -198,35 +198,35 @@
                 chargeOffFields: [
                     {
                         key: 'catName',
-                        label: 'Төрөл',
+                        label: 'Түрі',
                     },
                     {
                         key: 'productName',
-                        label: 'Барааны нэр',
+                        label: 'Тауар атауы',
                     },
                     {
                         key: 'measureName',
-                        label: 'Хэмжээ',
+                        label: 'Өлшемі',
                     },
                     {
                         key: 'productPrice',
-                        label: 'Үнэ',
+                        label: 'Бағасы',
                     },
                     {
                         key: 'productCount',
-                        label: 'Барааны тоо',
+                        label: 'Тауар саны',
                     },
                     {
                         key: 'totalPrice',
-                        label: 'Нийт үнэ',
+                        label: 'барлық Бағасы',
                     },
                     {
                         key: 'chargeOffDate',
-                        label: 'Татсан огноо',
+                        label: 'кірген Уақыты',
                     },
                     {
                         key: 'createdDate',
-                        label: 'Үүссэн огноо',
+                        label: 'Енгізiлген уақыты',
                     }
                 ],
                 isBusyDetail:false,
@@ -385,7 +385,7 @@
 
                         }
                         else{
-                            this.$bvToast.toast('Та бүх талбаруудыг бөглөнө үү', {
+                            this.$bvToast.toast('Барлық өрістерді толтырыңыз', {
                                 title: 'алдаа',
                                 autoHideDelay: 5000,
                                 variant:'danger'
@@ -394,7 +394,7 @@
 
                     }
                     else{
-                        this.$bvToast.toast('Та таталт хийх барааг хайж олно уу', {
+                        this.$bvToast.toast('Шығатын өнімді табыңыз', {
                             title: 'алдаа',
                             autoHideDelay: 5000
                         })    

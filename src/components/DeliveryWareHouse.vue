@@ -4,12 +4,12 @@
 
         <b-col lg="12">
           <h3>
-            <span class="bd-content-title">Барааны жагсаалт хураангуй</span>
+            <span class="bd-content-title">Өнімдер тізімі хураангуй</span>
           </h3>
         </b-col>
         <b-col lg="10">
           <b-form-group
-            label="Хайлт"
+            label="Іздеу"
             label-cols-sm="1"
             label-align-sm="left"
             label-size="sm"
@@ -21,14 +21,14 @@
                 v-model="filterMain"
                 type="search"
                 id="filterInput"
-                placeholder="Хайлт хийх утгаа оруулна уу"
+                placeholder="Іздеу "
               ></b-form-input>
               
             </b-input-group>
           </b-form-group>
         </b-col>
         <b-col lg="2" class="pt-3 text-right">
-            <strong>тоо:</strong> {{totalRowsMain}}  
+            <strong>саны:</strong> {{totalRowsMain}}  
         </b-col>
         <b-table 
           ref="productMainTable"
@@ -76,12 +76,12 @@
       <b-col lg="6">
         <b-col lg="12">
           <h3>
-            <span class="bd-content-title">Барааны жагсаалт дэлгэрэнгүй</span>
+            <span class="bd-content-title">Өнімдер тізімі дэлгэрэнгүй</span>
           </h3>
         </b-col>
         <b-col lg="12">
           <b-form-group
-            label="Хайлт"
+            label="Іздеу"
             label-cols-sm="1"
             label-align-sm="left"
             label-size="sm"
@@ -93,7 +93,7 @@
                 v-model="filter"
                 type="search"
                 id="filterInput"
-                placeholder="Хайлт хийх утгаа оруулна уу"
+                placeholder="Іздеу "
               ></b-form-input>
               
             </b-input-group>
@@ -102,17 +102,17 @@
         <b-row>
           <b-col lg="7" class="pt-3">
                 <datepicker format="yyyy-MM-dd" 
-                    :clear-button="true" @cleared="clearDate" v-model="beginDate" placeholder="Огноо оруулна уу"></datepicker>
+                    :clear-button="true" @cleared="clearDate" v-model="beginDate" placeholder="Уақыты оруулна уу"></datepicker>
           </b-col>
 
           <b-col lg="3" class="pt-3">
                     <b-button  
                     v-if="beginDate!=''" size="sm" @click="searchBydate">
-                    Шүүх    
+                    Іздеу    
                 </b-button>
             </b-col>
           <b-col lg="2" class="pt-3 text-right">
-            <strong>тоо:</strong> {{totalRows}}  
+            <strong>саны:</strong> {{totalRows}}  
           </b-col>
         </b-row>
         <b-table 
@@ -190,15 +190,15 @@ export default {
           },
           {
             key: 'productName',
-            label: 'Барааны нэр',
+            label: 'Тауар атауы',
           },
           {
             key: 'productCount',
-            label: 'Барааын тоо',
+            label: 'тауарын саны',
           },
           {
             key: 'createdDate',
-            label: 'Огноо',
+            label: 'Уақыты',
           },
 
           {
@@ -226,11 +226,11 @@ export default {
           },
           {
             key: 'productName',
-            label: 'Барааны нэр',
+            label: 'Тауар атауы',
           },
           {
             key: 'productCount',
-            label: 'Барааын тоо',
+            label: 'тауарын саны',
           }
       ],
       isBusyMain:false,

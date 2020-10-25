@@ -7,30 +7,30 @@
             lg="12" 
             v-if="listSalarySum>0 && slicerSalaryForm.calcId==0">
             <strong><em>
-                Бодогдсон  зүсэлтийн цалин:
+                Есептелген кесушi жалақыcы:
             </em></strong> {{listSalarySum}}
         </b-col>
         <b-col lg="12" v-if="workSalarySum>0 && slicerSalaryForm.calcId==0">
-            <strong><em>Бодогдсон нэмэлт ажлын цалин:</em></strong> {{workSalarySum}}
+            <strong><em>Есептелген косымша жумыс жалақыcы:</em></strong> {{workSalarySum}}
         </b-col>
         <!-- herev zasch baival -->
         <b-col lg="12" v-if="dbListSalarySum>0 && slicerSalaryForm.calcId>0">
             <strong><em>
-                Бодогдсон  зүсэлтийн цалин:
+                Есептелген кесушi жалақыcы:
             </em></strong> {{dbListSalarySum}}
         </b-col>
         <b-col lg="12" v-if="dbWorkSalarySum>0 && slicerSalaryForm.calcId>0">
-            <strong><em>Бодогдсон нэмэлт ажлын цалин:</em></strong> {{dbWorkSalarySum}}
+            <strong><em>Есептелген косымша жумыс жалақыcы:</em></strong> {{dbWorkSalarySum}}
         </b-col>
 
         <b-col lg="12" v-if="slicerSalaryForm.calcId==0">
             <b-col lg="12" v-if="slicerSalaryForm.bonusSalary>0">
-                <strong><em>Бодогдсон Бонус цалин:</em></strong> {{slicerSalaryForm.bonusSalary}}
+                <strong><em>Есептелген Бонус жалақы:</em></strong> {{slicerSalaryForm.bonusSalary}}
             </b-col>
             
 
             <b-col lg="12" v-if="workSalarySum>0 || listSalarySum>0">
-                <strong><em>Бодогдсон нийт цалин:</em></strong> 
+                <strong><em>Есептелген барлык айлык:</em></strong> 
                 {{Number(workSalarySum)+Number(listSalarySum)
                     +Number(slicerSalaryForm.bonusSalary)}}
             </b-col>
@@ -39,12 +39,12 @@
 
         <b-col lg="12" v-if="slicerSalaryForm.calcId>0">
             <b-col lg="12" v-if="slicerSalaryForm.dbBonusSalary>0">
-                <strong><em>Бодогдсон Бонус цалин:</em></strong> 
+                <strong><em>Есептелген Бонус жалақы:</em></strong> 
                 {{Number(slicerSalaryForm.dbBonusSalary)+Number(slicerSalaryForm.bonusSalary)}}
             </b-col>
            
             <b-col lg="12" v-if="dbWorkSalarySum>0 || dbListSalarySum>0">
-                <strong><em>Бодогдсон нийт цалин:</em></strong> 
+                <strong><em>Есептелген барлык айлык:</em></strong> 
                 {{Number(dbWorkSalarySum)+Number(dbListSalarySum)
                     +Number(slicerSalaryForm.dbBonusSalary)+Number(slicerSalaryForm.bonusSalary)}}
             </b-col>
@@ -56,35 +56,35 @@
     
         <h5 class="text-center">
             <span class="bd-content-title">
-                Цалин өгөх
+                Айлык беру
             </span>
         </h5> 
          <b-col lg="12">
-            <strong>Картаар авсан</strong>
+            <strong>Картбен</strong>
             {{
                Number(slicerSalaryForm.byCard)
             }}
         </b-col>
         <b-col lg="12">
-            <strong>Бэлнээр авсан</strong>
+            <strong>Дайын алган</strong>
             {{
                Number(slicerSalaryForm.byCash)
             }}
         </b-col>
         <b-col lg="12" v-if="slicerSalaryForm.taxSalary>0">
-            <strong>Торгуулиар авсан</strong> 
+            <strong>Айыпбулмен</strong> 
             {{Number(slicerSalaryForm.taxSalary)}}
         </b-col>
         <b-col lg="12">
             <hr>
-            <strong>Авсан нийт цалин=</strong>
+            <strong>Алган барлык айлык=</strong>
                 {{
                     (Number(slicerSalaryForm.byCard)
                     +Number(slicerSalaryForm.byCash))+Number(slicerSalaryForm.taxSalary)
                 }}
         </b-col>
         <b-col lg="12" class="text-success">
-            <strong><em>Үлдэгдэл цалин=</em></strong>
+            <strong><em>Калган айлык=</em></strong>
             {{
                 (Number(workSalarySum)+Number(listSalarySum)+Number(slicerSalaryForm.bonusSalary))
                 -(Number(slicerSalaryForm.byCard)
@@ -97,37 +97,37 @@
     
         <h5 class="text-center">
             <span class="bd-content-title">
-                Цалин өгөх
+                Айлык беру
             </span>
          </h5> 
 
          <b-col lg="12">
-            <strong>Картаар авсан</strong>
+            <strong>Картбен алган</strong>
             {{
                Number(slicerSalaryForm.dbByCard)
             }}
         </b-col>
         <b-col lg="12">
-            <strong>Бэлнээр авсан</strong>
+            <strong>Дайын алган</strong>
             {{
                Number(slicerSalaryForm.dbByCash)
             }}
         </b-col>
         <b-col lg="12" v-if="slicerSalaryForm.dbTaxSalary>0">
-            <strong>Торгуулиар авсан</strong> 
+            <strong>Айыпбулмен алган</strong> 
             {{Number(slicerSalaryForm.dbTaxSalary)+Number(slicerSalaryForm.taxSalary)}}
         </b-col>
          
 
         <b-col lg="12">
             <hr>
-            <strong>Авсан нийт цалин=</strong>
+            <strong>Алган барлык айлык=</strong>
             {{
                Number(slicerSalaryForm.currentAssignedSalary)
             }}
         </b-col>
         <b-col lg="12" class="text-success">
-            <strong><em>Үлдэгдэл цалин</em></strong>
+            <strong><em>Калган айлык</em></strong>
             {{
                Number(slicerSalaryForm.currentBalance) -
                (Number(slicerSalaryForm.byCard)+Number(slicerSalaryForm.byCash)+Number(slicerSalaryForm.taxSalary)) 
@@ -136,22 +136,22 @@
 
         <!-- begining of the calculation information -->
         <b-col lg="12" class="pt-3 text-primary">
-            <strong><em>Тооцоо хийсэн:</em></strong>
+            <strong><em>Есеп iстеген уакыт:</em></strong>
             {{
                slicerSalaryForm.calcDate 
             }}
         </b-col>
          <b-col lg="12" class="pt-3 text-primary">
-            <strong><em>Сүүлд засалт хийсэн:</em></strong><br>
+            <strong><em>Сонгы реткi жөндеу:</em></strong><br>
             {{
                slicerSalaryForm.calcDate 
             }}
         </b-col>
         <b-col lg="12" class="text-primary">
-            <strong><em>Тооцооны интервал:</em></strong><br>
+            <strong><em>Есептелген айлык уакыты:</em></strong><br>
             
             {{
-               slicerSalaryForm.calcBeginDate + ' наас/нээс ' +slicerSalaryForm.calcEndDate
+               slicerSalaryForm.calcBeginDate + ' нан/нен ' +slicerSalaryForm.calcEndDate
             }}
             
         </b-col>
@@ -161,7 +161,7 @@
         <b-form v-on:submit.prevent="postSlicerSalaryCalculation">
             <b-form-row>
                     <b-col sm="auto" lg="12">
-                        <label for="bonusSalary">Бонус цалин</label>
+                        <label for="bonusSalary">Бонус айлык</label>
                         <b-form-input
                             id="bonusSalary"
                             v-model="slicerSalaryForm.bonusSalary"
@@ -170,51 +170,51 @@
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" lg="12">
-                        <label for="bonusDescription">Бонус шалтгаан</label>
+                        <label for="bonusDescription">Бонус себебi</label>
                         <b-form-textarea
                             id="bonusDescription"
                             v-model="slicerSalaryForm.bonusDescription"
-                            placeholder="Бонус шалтгаан"
+                            placeholder="Бонус себебi"
                         ></b-form-textarea>
                     </b-col>
                    
                 
                     <b-col sm="auto" lg="12">
-                        <label for="byCard">Картаар</label>
+                        <label for="byCard">Картбен</label>
                         <b-form-input
                             :min=0
                             id="byCard"
                             v-model="slicerSalaryForm.byCard"
                             type="number"
-                            placeholder="Картаар"
+                            placeholder="Картбен"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" lg="12">
-                        <label for="byCash">Бэлнээр</label>
+                        <label for="byCash">Дайын</label>
                         <b-form-input
                             id="byCash"
                             min=0
                             v-model="slicerSalaryForm.byCash"
                             type="number"
-                            placeholder="Бэлнээр"
+                            placeholder="Дайын"
                         ></b-form-input>
                     </b-col>
 
                      <b-col sm="auto" lg="12">
-                        <label for="taxSalary">Торгууль</label>
+                        <label for="taxSalary">Айыпбул</label>
                         <b-form-input
                             id="taxSalary"
                             v-model="slicerSalaryForm.taxSalary"
                             type="number"
-                            placeholder="Торгууль"
+                            placeholder="Айыпбул"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" lg="12">
-                        <label for="taxDescription">Торгууль шалтгаан</label>
+                        <label for="taxDescription">Айыпбулдын себебi</label>
                         <b-form-textarea
                             id="taxDescription"
                             v-model="slicerSalaryForm.taxDescription"
-                            placeholder="Торгууль шалтгаан"
+                            placeholder="Айыпбулдын себебi"
                         ></b-form-textarea>
                     </b-col>
                     
@@ -224,7 +224,7 @@
                     v-if="!isSalaryPosted
                      && (slicerSalaryForm.byCash >0 || slicerSalaryForm.byCard>0)"
                     type="submit" class="mt-3" block variant="outline-success">
-                    Цалингийн тооцоо хийх
+                    Есеп iстеу
                 </b-button>
                 <Loading v-if="isSalaryPosted" />
             </b-form>
@@ -322,8 +322,8 @@ export default {
                     this.isSalaryPosted=false;
                     let serverResult = response.data;
                     if(serverResult=='success'){
-                         this.$bvToast.toast('Тооцоо Жетістіктай засагдлаа.', {
-                            title: 'Мэдээлэл',
+                         this.$bvToast.toast('Есеп iстелдi.', {
+                            title: 'Акбарат',
                             autoHideDelay: 5000,
                             variant:"success"
                         });
@@ -335,7 +335,7 @@ export default {
 
                     }
                     if(serverResult=='error'){
-                        this.$bvToast.toast('Системд алдаа үүслээ !', {
+                        this.$bvToast.toast('Системде кате шыкты !', {
                             title: 'Қате туралы ақпарат',
                             autoHideDelay: 5000,
                             variant:"danger"

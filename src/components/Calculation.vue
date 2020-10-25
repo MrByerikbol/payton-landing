@@ -3,16 +3,16 @@
       <b-col lg="8">
         <b-row>
           <h4>
-            <span class="bd-content-title">{{userPosition=='GLUER'  ? 'Наагчын наасан ажил' : 'Зүсэгчийн зүссэн ажил'}}</span>
+            <span class="bd-content-title">{{userPosition=='GLUER'  ? 'Наасан ажил' : 'Жабсырылган жұмыс'}}</span>
           </h4>
         </b-row>
 
         <b-row>
           <b-col lg="12" class="mb-3">
             <select @change="setPosition" v-model="userId">
-              <option value="0">--сонго--</option>
+              <option value="0">--таңдаңыз--</option>
               <option v-for="(dUser,index) in dUsers" :value="dUser.userId" :key="index">
-                {{dUser.firstName}} - {{dUser.phoneNumber}} - {{dUser.position=='GLUER' ? 'Наагч' : 'Зүсэгч'}}
+                {{dUser.firstName}} - {{dUser.phoneNumber}} - {{dUser.position=='GLUER' ? 'Жабсырушы' : 'Кесушi'}}
               </option>
             </select> 
           </b-col>
@@ -27,7 +27,7 @@
                 placeholder="Бiту уақыты"></datepicker>
           </b-col>
           <b-col lg="2" >
-            <b-button v-if="cBeginDate!='' && cEndDate!='' && userId>0" size="sm" @click="doFilter">Шүүх</b-button>
+            <b-button v-if="cBeginDate!='' && cEndDate!='' && userId>0" size="sm" @click="doFilter">Іздеу</b-button>
           </b-col>
           <b-col lg="12">
             <SlicerCalculation 
@@ -57,7 +57,7 @@
         <b-row>
           <h4>
             <span class="bd-content-title">
-              {{userPosition=='GLUER' ? 'Наагчын ' + `цалингийн задаргаа` : 'Зүсэгчийн ' + `цалингийн задаргаа`}}
+              Жалақы беру
             </span>
           </h4>
         </b-row>

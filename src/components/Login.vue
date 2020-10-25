@@ -9,7 +9,7 @@
           </div>
           <h1 class="h3"> Кіру </h1>
         </div>
-        <!-- <p class="text-left mb-4"> Шинэ хэрэглэгч бүртгүүлэх <a href="auth-signup.html">Бүртгүүлэх</a></p> -->
+        <!-- <p class="text-left mb-4"> Жана хэрэглэгч бүртгүүлэх <a href="auth-signup.html">Бүртгүүлэх</a></p> -->
         <!-- .form-group -->
         <div class="form-group mb-4">
           <label class="d-block text-left" for="inputUser">Тұтнушы аты</label> 

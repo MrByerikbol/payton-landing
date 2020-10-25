@@ -4,7 +4,7 @@
         
     
         <b-col lg="12" class="pt-3 text-right">
-            <strong>тоо:</strong> {{totalRows}}  
+            <strong>саны:</strong> {{totalRows}}  
         </b-col>
         <b-table 
             
@@ -55,10 +55,10 @@
                                         {{work.catName+'-'+work.colorName+'-'+work.measureName}}
                                     </b-badge>
                                     <b-badge  class="ml-1">
-                                        {{'Тоо : '+work.productCount}}
+                                        {{'саны : '+work.productCount}}
                                     </b-badge>
                                     <b-badge  class="ml-1">
-                                        {{'Зүссэн : '+work.doneCount}}
+                                        {{'кескен : '+work.doneCount}}
                                     </b-badge>
                                 </b-button>
                                
@@ -97,12 +97,12 @@
                         </div>
                         <b-badge variant="danger">
                             {{del.item.listStatus==0 
-                                ? 'Зүсэгдээгүй' : del.item.listStatus=='1' ? 'Зүсэгдэж байна' : 'Зүсэгдсэн'}}
+                                ? 'кесiлмеген' : del.item.listStatus=='1' ? 'Зүсэгдэж байна' : 'кесiлген'}}
                         </b-badge>
 
                          <b-badge variant="warning" class="ml-1">
                             {{del.item.pvhStatus==0 
-                                ? 'Наагдаагүй' : del.item.pvhStatus==1 ? 'Наагдаж байна' : 'Наагдсан'}}
+                                ? 'жабсырылмаган' : del.item.pvhStatus==1 ? 'Наагдаж байна' : 'жабсырылган'}}
                          </b-badge>
 
                          <b-badge variant="info" class="ml-1" v-if="del.item.isWaiting==1">
@@ -152,7 +152,7 @@ export default {
                 
                 {
                     key: 'workInfo',
-                    label: 'Ажлын мэдээлэл'
+                    label: 'Жұмыс туралы ақпарат'
                 }
             ],
             isBusy:false,

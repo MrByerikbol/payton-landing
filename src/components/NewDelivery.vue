@@ -3,7 +3,7 @@
        <b-col lg="6">
         <h3>
           <span class="bd-content-title">
-              <!-- Шинэ захиалага бүртгэх -->
+              <!-- Жана захиалага бүртгэх -->
               <!-- {{deliveryFormObject}} -->
               Жаңа тапсырысты тіркеу
           </span>

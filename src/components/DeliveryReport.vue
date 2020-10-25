@@ -12,7 +12,7 @@
             <select v-model="reportType" class="form-control">
                 <option value="1">Хүргэлтийн нэгдсэн тайлан</option>
                 <option value="3">Оператор болон хүргэгчийн тайлан</option>
-                <option value="2">Барааны тайлан</option>
+                <option value="2">Тауар тайлан</option>
             </select>
           </b-col>
           <b-col lg="4" v-if="reportType==3">
@@ -33,7 +33,7 @@
         </b-col>
 
         <b-col lg="2" >
-            <b-button v-if="beginDate!=''" size="sm" @click="doFilter">Шүүх</b-button>
+            <b-button v-if="beginDate!=''" size="sm" @click="doFilter">Іздеу</b-button>
         </b-col>
             
       </b-form-row>  
@@ -45,11 +45,11 @@
                 v-model="filter"
                 type="search"
                 id="filterInput"
-                placeholder="Хайлт хийх утгаа оруулна уу"
+                placeholder="Іздеу "
             />
         </b-col>
         <b-col lg="4" class="pt-3 text-right">
-            <strong>тоо:</strong> {{totalRows}}  
+            <strong>саны:</strong> {{totalRows}}  
         </b-col>
        
       </b-form-row>  
@@ -106,14 +106,14 @@
                 v-model="filterProduct"
                 type="search"
                 id="filterInput"
-                placeholder="Хайлт хийх утгаа оруулна уу"
+                placeholder="Іздеу "
             />
         </b-col>
         <b-col lg="3" class="pt-3 text-right">
-            <strong>тоо:</strong> {{totalRowsProduct}}  
+            <strong>саны:</strong> {{totalRowsProduct}}  
         </b-col>
          <b-col lg="3" class="pt-3 text-right">
-            <strong>Нийт:</strong> {{totalPrice}}₮  
+            <strong>барлық:</strong> {{totalPrice}}₮  
         </b-col>
         
       </b-form-row>  
@@ -170,11 +170,11 @@
                 v-model="filterProduct"
                 type="search"
                 id="filterInput"
-                placeholder="Хайлт хийх утгаа оруулна уу"
+                placeholder="Іздеу "
             /> -->
         </b-col>
         <b-col lg="6" class="pt-3 text-right">
-            <strong>тоо:</strong>{{totalRowsUser}}  
+            <strong>саны:</strong>{{totalRowsUser}}  
         </b-col>
         <b-col lg="6" class="pt-3 text-right">
             <strong>Хүргэсэн:</strong> {{succCount}}  
@@ -249,7 +249,7 @@ export default {
       fields: [
           {
             key: 'all',
-            label: 'Нийт',
+            label: 'барлық',
           },
           {
             key: 'success',
@@ -272,19 +272,19 @@ export default {
       fieldsProduct: [
           {
             key: 'productName',
-            label: 'Барааны нэр',
+            label: 'Тауар атауы',
           },
           {
             key: 'productPrice',
-            label: 'Нэгжийн үнэ',
+            label: 'Нэгжийн Бағасы',
           },
           {
             key: 'totalCount',
-            label: 'Нийт тоо',
+            label: 'барлық саны',
           },
           {
             key: 'totalPrice',
-            label: 'Нийт дүн',
+            label: 'барлық дүн',
           }
       ],
       isBusyProduct:false,
@@ -298,7 +298,7 @@ export default {
       fieldsUser: [
           {
             key: 'firstName',
-            label: 'Нэр',
+            label: 'атауы',
           },
           {
             key: 'phoneNumber',
@@ -306,7 +306,7 @@ export default {
           },
           {
             key: 'all',
-            label: 'Нийт тоо',
+            label: 'барлық саны',
           },
           {
             key: 'success',

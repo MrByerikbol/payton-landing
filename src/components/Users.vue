@@ -4,19 +4,19 @@
     <b-row>
       <b-col lg="12">
         <h3>
-          <span class="bd-content-title">Хэрэлэгчийн жагсаалт</span>
+          <span class="bd-content-title">Тұтынушылар тізімі</span>
         </h3>
       </b-col>
       <b-col lg="12" class="mt-3">
       
-          <b-button variant="success" size="sm" class="mr-2" v-b-modal.userModal>Шинэ</b-button>
-          <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Засах</b-button>
-          <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Устгах</b-button>
+          <b-button variant="success" size="sm" class="mr-2" v-b-modal.userModal>Жана</b-button>
+          <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Өңдеу</b-button>
+          <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Жою</b-button>
 
       </b-col>
       <b-col lg="6">
         <b-form-group
-          label="Хайлт"
+          label="Іздеу"
           label-cols-sm="1"
           label-align-sm="left"
           label-size="sm"
@@ -28,14 +28,14 @@
               v-model="filter"
               type="search"
               id="filterInput"
-              placeholder="Хайлт хийх утгаа оруулна уу"
+              placeholder="Іздеу "
             ></b-form-input>
             
           </b-input-group>
         </b-form-group>
       </b-col>
       <b-col lg="6" class="pt-3 text-right">
-        <strong>тоо:</strong> {{totalRows}}  
+        <strong>саны:</strong> {{totalRows}}  
       </b-col>
       <b-table 
         ref="userTable"
@@ -81,11 +81,11 @@
           
       ></b-pagination>
 
-      <b-modal id="userModal" title="Шинэ хэрэглэгч нэмэх" hide-footer>
+      <b-modal id="userModal" title="Жана Тұтынушы қосу" hide-footer>
           <b-form v-on:submit.prevent="submitUser">
                 <b-form-row class="mb-3">
                     <b-col sm="auto" md="12">
-                        <label for="userType">Хэрэглэгчийн төрөл</label>
+                        <label for="userType">Тұтынушы түрі</label>
                         <select class="form-control"
                             id="userType"
                             v-model="userForm.userType"  
@@ -95,7 +95,7 @@
                         </select>
                     </b-col>
                     <b-col sm="auto" md="12" v-if="userForm.userType==1">
-                        <label for="loanLimit">Зээлийн хэмжээ</label>
+                        <label for="loanLimit">Несие сомасы</label>
                         <input type="number" class="form-control"
                             id="loanLimit"
                             v-model="userForm.loanLimit"  
@@ -103,23 +103,23 @@
                          
                     </b-col>
                     <b-col sm="auto" md="12">
-                        <label for="lastName">Овог</label>
+                        <label for="lastName">Тек</label>
                         <b-form-input
                             id="lastName"
                             v-model="userForm.lastName"
                            
                             required
-                            placeholder="Овог"
+                            placeholder="Тек"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" md="12">
-                        <label  for="firstName">Нэр</label>
+                        <label  for="firstName">Аты</label>
                         <b-form-input
                             id="firstName"
                             v-model="userForm.firstName"
                           
                             required
-                            placeholder="Нэр"
+                            placeholder="Аты"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" md="12">
@@ -134,39 +134,39 @@
                         />
                     </b-col>
                     <b-col sm="auto" md="12">
-                        <label  for="userEmail">Утас</label>
+                        <label  for="userEmail">Телефон</label>
                         <b-form-input
                             id="userPhone"
                             v-model="userForm.userPhone"
                             type="Text"
                             required
-                            placeholder="Утас"
+                            placeholder="Телефон"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" md="12">
-                        <label  for="userPassword">Нууц үг</label>
+                        <label  for="userPassword">Пароль</label>
                         <b-form-input
                             id="userPassword"
                             v-model="userForm.userPassword"
                             type="password"
                             required
-                            placeholder="Нууц үг"
+                            placeholder="Пароль"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" md="12">
-                        <label  for="userRoleId">Хэрэглэгчийн эрх</label>
+                        <label  for="userRoleId">Тұтынушылардың құқықтары</label>
                         <b-form-select
                             id="userRoleId"
                             v-model="userForm.userRoleId"
                             :options="userRoles"
                             required
-                            placeholder="Хэрэглэгчийн эрх"
+                            placeholder="Тұтынушылардың құқықтары"
                         ></b-form-select>
                     </b-col>
                     
                 </b-form-row>
-                <b-button type="submit" variant="primary" class="mr-2">Шинэ хэрэглэгч үүсгэх</b-button>
-                <b-button type="reset" variant="danger">Арилгах</b-button>
+                <b-button type="submit" variant="primary" class="mr-2">Жана тұтынушы енгізу</b-button>
+                <b-button type="reset" variant="danger">Жою</b-button>
             </b-form>    
         </b-modal>
     </b-row>
@@ -189,23 +189,23 @@ export default {
           },
           {
             key: 'lastName',
-            label: 'Овог',
+            label: 'Тек',
           },
           {
             key: 'firstName',
-            label: 'Нэр',
+            label: 'Аты',
           },
           {
             key: 'userEmail',
-            label: 'Нэвтрэх нэр',
+            label: 'Логин аты',
           },
           {
             key: 'phoneNumber',
-            label: 'Утас',
+            label: 'Телефон нөмірі',
           },
           {
             key: 'roleName',
-            label: 'Эрх',
+            label: 'Системге кіру рөлі',
           }
       ],
       isBusy:false,
@@ -230,7 +230,7 @@ export default {
         loanLimit:0
       },
 
-      userRoles:[{value:null,text:'Хэрэглэгчийн эрх'}]
+      userRoles:[{value:null,text:'Кіру рөлі'}]
     }
   },
   methods:{
@@ -245,7 +245,7 @@ export default {
             .catch(error => {
                 //console.log(error.message)
                 this.$bvToast.toast(error.message, {
-                    title: 'алдаа',
+                    title: 'Кате',
                     autoHideDelay: 5000
                 })
             }) 
@@ -277,9 +277,9 @@ export default {
           evt.preventDefault();
           axios.post(apiDomain+'/admin/core/postuser/',this.userForm,{headers:getHeader()})
             .then(response=>{
-                let alertMsg = "Хэрэглэгч Жетістіктай үүслээ";
+                let alertMsg = "Сәтті аяқталды";
                 if(response.data==='dublicated'){
-                  alertMsg='Хэрэглэгчийн и-мэйл давхардсан байна.'
+                  alertMsg='Пайдаланушының электрондық поштасы бұрын тіркелген.'
                 }
                 else{
                   this.$bvModal.hide('userModal')

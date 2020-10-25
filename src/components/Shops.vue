@@ -7,14 +7,14 @@
       </b-col>
       <b-col lg="12" class="mt-3">
       
-          <b-button variant="success" size="sm" class="mr-2" v-b-modal.shopModal>Шинэ</b-button>
-          <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Засах</b-button>
-          <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Устгах</b-button>
+          <b-button variant="success" size="sm" class="mr-2" v-b-modal.shopModal>Жана</b-button>
+          <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Өңдеу</b-button>
+          <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Жою</b-button>
 
       </b-col>
       <b-col lg="6">
         <b-form-group
-          label="Хайлт"
+          label="Іздеу"
           label-cols-sm="1"
           label-align-sm="left"
           label-size="sm"
@@ -26,14 +26,14 @@
               v-model="filter"
               type="search"
               id="filterInput"
-              placeholder="Хайлт хийх утгаа оруулна уу"
+              placeholder="Іздеу "
             ></b-form-input>
             
           </b-input-group>
         </b-form-group>
       </b-col>
       <b-col lg="6" class="pt-3 text-right">
-        <strong>тоо:</strong> {{totalRows}}  
+        <strong>саны:</strong> {{totalRows}}  
       </b-col>
       <b-table 
         ref="shopTable"
@@ -79,18 +79,18 @@
           
       ></b-pagination>
 
-      <b-modal id="shopModal" title="Шинэ дэлгүүр нэмэх" hide-footer>
+      <b-modal id="shopModal" title="Жана дэлгүүр қосу" hide-footer>
           <b-form v-on:submit.prevent="submitShop">
                 <b-form-row class="mb-3">
 
                     <b-col sm="auto" md="12">
-                        <label for="name">Дэлгүүрийн нэр</label>
+                        <label for="name">Дэлгүүрийн атауы</label>
                         <b-form-input
                             id="name"
                             v-model="shopForm.name"
                             type="text"
                             required
-                            placeholder="Дэлгүүрийн нэр"
+                            placeholder="Дэлгүүрийн атауы"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" md="12">
@@ -115,8 +115,8 @@
                     
                     
                 </b-form-row>
-                <b-button type="submit" variant="primary" class="mr-2">Шинэ дэлгүүр үүсгэх</b-button>
-                <b-button type="reset" variant="danger">Арилгах</b-button>
+                <b-button type="submit" variant="primary" class="mr-2">Жана дэлгүүр енгізу</b-button>
+                <b-button type="reset" variant="danger">Жою</b-button>
             </b-form>    
         </b-modal>
     </b-row>
@@ -139,7 +139,7 @@ export default {
           },
           {
             key: 'name',
-            label: 'Дэлгүүрийн нэр',
+            label: 'Дэлгүүрийн атауы',
           },
           {
             key: 'phone',
@@ -216,7 +216,7 @@ export default {
           evt.preventDefault();
           axios.post(apiDomain+'/admin/delivery/addshop/',this.shopForm,{headers:getHeader()})
             .then(response=>{
-                let alertMsg = "Шинээр дэлгүүр Жетістіктай үүслээ";
+                let alertMsg = "Жанаэр дэлгүүр Жетістіктай үүслээ";
                 this.$bvToast.toast(alertMsg, {
                     title: 'Жетістік',
                     autoHideDelay: 5000
