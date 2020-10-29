@@ -3,7 +3,7 @@
       <b-col lg="8">
         <b-row>
           <h4>
-            <span class="bd-content-title">{{userPosition=='GLUER'  ? 'Наасан ажил' : 'Жабсырылган жұмыс'}}</span>
+            <span class="bd-content-title">{{userPosition=='GLUER'  ? 'Жұмыс' : 'Жабсырылган жұмыс'}}</span>
           </h4>
         </b-row>
 

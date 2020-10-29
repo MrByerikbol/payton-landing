@@ -285,7 +285,7 @@
         <b-col lg="7">
             <b-col lg="12">
                 <h3>
-                    <span class="bd-content-title">Кірістер мен шығыстар туралы ақпарат</span>
+                    <span class="bd-content-title">Қоймадағы тауар ақпараты</span>
                 </h3>
             </b-col>
             <b-form-row>
@@ -338,52 +338,77 @@
                         </b-col>    
                     </b-form-row>    
                 </b-col> 
+                <b-col lg="12" class="text-info pt-2" v-if="wId>0">
+                   <b-row>
+                       <b-col lg="5">
+                           <span class="text-info">
+                               Бір параққа элементтің саны :
+                           </span>
+                       </b-col>
+                        <b-col lg="3">
+                           <span class="text-info">
+                               <select v-model="perPageWareHouseProduct" @change="getWareHouseProduct" class="form-control-sm">
+                                   <option  v-for="(n,i) in perPageOptions" :key="i"
+                                     :value="n">
+                                       {{n}}
+                                   </option>
+                               </select>
+                           </span>
+                       </b-col>
+                       <b-col lg="4">
+                           <b-button block variant="info" md @click="printWareHouseProduct">Басып шығару</b-button>
+                       </b-col>
+                   </b-row>
+
+                </b-col>
                 <b-col lg="12" class="py-3 text-right text-info">
                     Тауар барлық саны:<strong>{{sumOfProductCount}}</strong>
-                    Нийлбэр Бағасы:<strong>{{sumOfProductPrice}}</strong>
-                    бичлэгийн саны:<strong> {{totalRowsWareHouseProduct}}</strong>
+                    Cомасы:<strong>{{sumOfProductPrice}}</strong>
+                    Жазба саны:<strong> {{totalRowsWareHouseProduct}}</strong>
                     
                 </b-col>
-                <b-table 
-                    ref="wareHouseProductTable"
-                    striped hover selectable
-                    responsive
-                    small
-                    :items="wareHouseProductProvider" 
-                    :fields="wareHouseProductFields"
-                    :busy.sync="isBusyWareHouseProduct"
-                    :current-page="currentPageWareHouseProduct"
-                    :per-page="perPageWareHouseProduct"
-                    :table-variant="'warning'"
-                    :filter="filterWareHouseProduct"
-                    :select-mode="selectMode"
-                    selected-variant="danger"
-                    @row-dblclicked="inOutDblClick"
-                    @row-selected="onWareHouseProductSelected"
-                    >
-                    <template v-slot:cell(id)="{ selectedRowWareHouseProduct }">
-                        <template v-if="rowSelected">
-                            <span aria-hidden="true">&check;</span>
-                            <span class="sr-only">Selected</span>
+                <b-col lg="12" id="tableContainer">
+                    <b-table 
+                        ref="wareHouseProductTable"
+                        striped hover selectable
+                        responsive
+                        small
+                        :items="wareHouseProductProvider" 
+                        :fields="wareHouseProductFields"
+                        :busy.sync="isBusyWareHouseProduct"
+                        :current-page="currentPageWareHouseProduct"
+                        :per-page="perPageWareHouseProduct"
+                        :table-variant="'warning'"
+                        :filter="filterWareHouseProduct"
+                        :select-mode="selectMode"
+                        selected-variant="danger"
+                        @row-dblclicked="inOutDblClick"
+                        @row-selected="onWareHouseProductSelected"
+                        >
+                        <template v-slot:cell(id)="{ selectedRowWareHouseProduct }">
+                            <template v-if="rowSelected">
+                                <span aria-hidden="true">&check;</span>
+                                <span class="sr-only">Selected</span>
+                            </template>
+                            <template v-else>
+                                <span aria-hidden="true">&nbsp;</span>
+                                <span class="sr-only">Not selected</span>
+                            </template>
                         </template>
-                        <template v-else>
-                            <span aria-hidden="true">&nbsp;</span>
-                            <span class="sr-only">Not selected</span>
+                        <template v-slot:cell(future)="row">
+                        <span class="text-danger text-center d-block">
+                            {{row.item.future=='future' ? 'захиалаггүй' : row.item.future}} 
+                            </span>
+                        </template>   
+                        <template v-slot:table-busy>
+                            <div class="text-center text-info my-2">
+                                <b-spinner class="align-middle"></b-spinner>
+                                <strong>Жүктелуде...</strong>
+                            </div>
                         </template>
-                    </template>
-                    <template v-slot:cell(future)="row">
-                       <span class="text-danger text-center d-block">
-                          {{row.item.future=='future' ? 'захиалаггүй' : row.item.future}} 
-                        </span>
-                    </template>   
-                    <template v-slot:table-busy>
-                        <div class="text-center text-info my-2">
-                            <b-spinner class="align-middle"></b-spinner>
-                            <strong>Жүктелуде...</strong>
-                        </div>
-                    </template>
-                   
-                </b-table>
+                    
+                    </b-table>
+                </b-col>
                 <b-pagination
                     v-model="currentPageWareHouseProduct"
                     :total-rows="totalRowsWareHouseProduct"
@@ -394,6 +419,7 @@
                     class="my-0"
                     
                 ></b-pagination>
+                
                 <ProductInOut 
                     :pChoosenWareHouseId="wId"
                     :pChoosenOffWareHouseId="wId" 
@@ -473,12 +499,12 @@ export default {
           },
           {
               key:'future',
-              label:'Үлдэх'
+              label:'Табсырыстан кейiн'
           },
           
           {
               key:'lastChargeDate',
-              label:'Cүүлийн таталт'
+              label:'Cонгы өзгерис'
           }
          
       ],
@@ -575,10 +601,15 @@ export default {
       productFilteredMeasures:[],
       productCats : [],
       balanceBegin:0,
-      balanceEnd:0
+      balanceEnd:0,
+      perPageOptions : []
     }
   },
   methods:{
+    printWareHouseProduct(){
+       
+        this.$htmlToPaper('tableContainer');
+    },
     balanceKeyChange(){
         this.$refs.wareHouseProductTable.refresh();
     },
@@ -1020,6 +1051,9 @@ export default {
       this.getRef(7);
       this.getRef(12);
       this.getLoginedUser();
+      for (let p=20;p<=1000; p=p+20){
+          this.perPageOptions.push(p);
+      }
   },
   components: {
     ModelListSelect,

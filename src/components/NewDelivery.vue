@@ -30,6 +30,8 @@
                                     <select
                                         v-model="deliveryObject.userId"
                                         class="form-control"
+                                        @change="getLoanInfo(deliveryObject.userId)"
+                                        
                                     >
                                         <option value=0>--- Тұтынушы таңдау ---</option>
                                         <option v-for="(u,index) in users" :key="index" :value="u.value">
@@ -46,6 +48,17 @@
                                 <b-col v-if="deliveryObject.userId>0"  md="2" sm="12" lg="2" class="text-right">
                                     <b-button type="button" @click="addProductField" variant="info">ЛИСТ +</b-button>
                                 </b-col>
+                            </b-form-row>
+                            <b-form-row v-if="userLoanInfo!=null">
+                                <div class="pt-3 w-100">
+                                    <b-alert show variant="primary">
+                                        {{'Клиент: ' + userLoanInfo.kuserInfo}} <br>
+                                        {{'Несие шегi: ' + userLoanInfo.loanLimit}} <br>
+                                        {{'Несие сумасы: ' +userLoanInfo.sumOfLoan}} <br>
+                                        {{'Казiргi алуға мүмкін несие: ' +userLoanInfo.possLoan}}
+                                    </b-alert>
+                                </div>
+                                
                             </b-form-row>
                         </b-col>
                     </b-form-row>
@@ -134,7 +147,7 @@
                                 v-model="choosenProducts[index].productPrice"
                                 type="number"
                                 required
-                                disabled
+                                
                             >
                         </b-col>
                         <b-col sm="auto"  md="1" lg="1">
@@ -275,7 +288,7 @@
                                     <input 
                                     type="number" 
                                     class="w-100 small-font text-primary" 
-                                    disabled 
+                                     
                                     v-model="work.totalWorkPrice">
                                 </b-col>
                                 <b-col class="text-right" lg="2" sm="auto" md="2">
@@ -395,7 +408,7 @@
                                                     Түзу
                                                 </option>
                                                 <option value=0>
-                                                    Обалный
+                                                    Доғал
                                                 </option>
                                             ></select>
                                         </b-col>
@@ -576,11 +589,23 @@
                 },
 
                 prematureList : [],
-                prematurePvh:[]
+                prematurePvh:[],
+                userLoanInfo:null
                 
             }
         },
         methods: {
+            getLoanInfo(userId){
+                axios.post(apiDomain+'/admin/order/currentloaninfo',{
+                    'userId':userId,
+                },{headers:getHeader()})
+                .then((response)=>{
+                    this.userLoanInfo=response.data;
+                })
+                .catch(error => {
+                    alert(error.message);
+                });
+            },
             showPrivatePvhModal(){
                 this.showPrivatePvh=true;
                 this.$bvModal.show("privatePvhModal");

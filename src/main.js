@@ -1,7 +1,9 @@
 import Vue from 'vue'
 import App from './App.vue'
+import VueHtmlToPaper from 'vue-html-to-paper';
+Vue.use(VueHtmlToPaper);
 
-Vue.config.productionTip = false
+Vue.config.productionTip = true
 
 //for the bootstrap vue
 import 'bootstrap/dist/css/bootstrap.css'

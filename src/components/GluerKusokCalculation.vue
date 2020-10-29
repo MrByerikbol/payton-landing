@@ -96,7 +96,7 @@ export default {
                 
                 {
                     key: 'workInfo',
-                    label: 'Наасан куосок Жұмыс туралы ақпарат'
+                    label: 'Жұмыс туралы ақпарат'
                 }
             ],
             isBusy:false,

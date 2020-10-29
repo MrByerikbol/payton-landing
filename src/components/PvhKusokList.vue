@@ -106,7 +106,7 @@
                     <b-table striped hover :fields="pvhFields" table-variant="primary" 
                         :items="row.item.relDetails">
                         <template v-slot:cell(workInfo)="work">
-                            {{ work.item.isDirect==1 ? 'Прямой': 'Обалный' + '-' +work.item.workName}}
+                            {{ work.item.isDirect==1 ? 'Түзу': 'Доғал' + '-' +work.item.workName}}
                         </template>
                         <template v-slot:cell(isDone)="pvh">
                             {{pvh.item.isDone==2 ? 'Iстелген' : (pvh.item.isDone==1 ? 

@@ -5,7 +5,7 @@
             ПВХ-ны Терең мәліметтер 
 
             <div class="mt-2 text-secondary">
-                Нэгж Бағасылгээ 
+                Жалакы мөлшерi
                 <input type="number" @change="calculatePeriodSalary" v-model="foundUser.unitCalculationCost">   
 
             </div>    
@@ -13,7 +13,7 @@
         <div class="mb-2 p-1 small-font w-100 border-success"  style="clear:left; border:1px dashed #6c757d"
              v-for="(workConfirm,confirmIndex) in workConfirms" :key="confirmIndex">
             <div class="w-100">
-                Наасан Уақыты : <strong>{{workConfirm.createdDate}}</strong>    
+                Жабсырган Уақыты : <strong>{{workConfirm.createdDate}}</strong>    
             </div>
             <div class="w-100" style="position:relative;" v-if="workConfirm.isCalculationConfirmed==1">
                 <b-icon icon="check" id="salaryOk"
@@ -25,30 +25,30 @@
                     style="position:absolute;right:0;top:-25px;" 
                     variant="success" font-scale="4"></b-icon>
                 <div class="w-100">
-                    саныцоо хийсэн : <strong>{{workConfirm.calcDate}}</strong>    
+                    Есеп уакыты : <strong>{{workConfirm.calcDate}}</strong>    
                 </div>
                 <div class="w-100">
-                    саныцооны интервал : 
+                    Жалакы интервалы : 
                         <strong>{{workConfirm.calcBeginDate+' наас/нөөс '+workConfirm.calcEndDate}}</strong>    
                 </div>
             </div>
             
             <div class="w-100">
-                Хамтарч наагчид ({{workConfirm.workPeriods.length}}) : <br>
+                Бiрге жабсыргандар ({{workConfirm.workPeriods.length}}) : <br>
                 <em class="small-font" v-for="(m,mIndex) in workConfirm.workPeriods" :key="mIndex">
                     <strong>{{m.periodUser.relUserInfo}}</strong>
                 </em> 
             </div> 
             
             <div class="w-100">
-                <em>Оноогдсон наалтын Бағасылгээ</em> : <strong>
+                <em>1 адамга тиеслi жалакы</em> : <strong>
                     {{foundUser.unitCalculationCost/(workConfirm.workPeriods.length+1)}}</strong>
             </div>
             <div class="w-100">
-                    наасан : <strong>{{ workConfirm.confirmedCount}}</strong>    
+                    Жабсырган саны : <strong>{{ workConfirm.confirmedCount}}</strong>    
             </div>
             <div class="w-100" style="text-decoration:underline">
-                барлық Бағасылгээ <em><strong>(наасан саны * Оноогдсон үэнэлгээ)</strong></em> = <strong>
+                Барлык есептелген <em><strong>(Жабсырган сан * 1 адамга тиеслi жалакы)</strong></em> = <strong>
                     {{(foundUser.unitCalculationCost/(workConfirm.workPeriods.length+1))*workConfirm.confirmedCount}}
                 </strong>
             </div> 

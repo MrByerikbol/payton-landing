@@ -142,7 +142,7 @@ export default {
             fields: [
                 {
                     key: 'workInfo',
-                    label: 'Наасан Жұмыс туралы ақпарат'
+                    label: 'Жұмыс туралы ақпарат'
                 }
             ],
             isBusy:false,

@@ -13,12 +13,21 @@
                         <select
                             v-model="orderLoanForm.userId"
                             class="form-control"
+                            @change="getLoanInfo(orderLoanForm.userId)"
                         >
                             <option value=0>--Тұтынушы таңдау--</option>
                             <option v-for="(u,index) in users" :key="index" :value="u.value">
                                 {{u.text + '-'+u.lastName+' Тел : ' + u.phoneNumber}}
                             </option>
                         </select>
+                        <div v-if="userLoanInfo!=null && orderLoanForm.userId>0" class="pt-3 w-100">
+                            <b-alert show variant="primary">
+                                {{'Клиент: ' + userLoanInfo.kuserInfo}} <br>
+                                {{'Несие шегi: ' + userLoanInfo.loanLimit}} <br>
+                                {{'Несие сумасы: ' +userLoanInfo.sumOfLoan}} <br>
+                                {{'Казiргi алуға мүмкін несие: ' +userLoanInfo.possLoan}}
+                            </b-alert>
+                        </div>
                     </b-col>
                     <b-col sm="auto" md="12">
                         <label  for="takenLoanByCard">Картбен алган несие</label>
@@ -198,11 +207,23 @@ export default {
         loanDesc:""
       },
       beginDate:"",
-      endDate:""
+      endDate:"",
+      userLoanInfo:null
     }
   },
   
   methods:{
+    getLoanInfo(userId){
+        axios.post(apiDomain+'/admin/order/currentloaninfo',{
+            'userId':userId,
+        },{headers:getHeader()})
+        .then((response)=>{
+            this.userLoanInfo=response.data;
+        })
+        .catch(error => {
+            alert(error.message);
+        });
+    },
     doSearch(){
         this.$refs.orderLoanTable.refresh();
     },
