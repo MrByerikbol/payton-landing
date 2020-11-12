@@ -18,7 +18,7 @@
                     <select v-model="dStatus" @change="tableRefresher" class="d-block w-100 small-font" style="height:29px !important;">
                         <option value=0>--Жұмыс тандау--</option>
                         <option value=1>--Өз жұмысым--</option>
-                        <option value=-1>--Күтiуде--</option>
+                        <option value=-1>--Күтiлуде--</option>
                         <option value=2>--Істегенiм--</option>
                     </select>
                 </b-col>

@@ -232,7 +232,7 @@
                             ref="detailTableRef"
                             striped hover selectable
                             :items="detailProvider" 
-
+                            responsive
                             :fields="fieldsDetail"
                             :busy.sync="isBusyDetail"
                             :current-page="currentPageDetail"

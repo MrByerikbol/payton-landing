@@ -126,7 +126,7 @@
                         ref="chargeOffTable"
                         striped hover selectable
                         :items="detailProvider" 
-
+                        responsive
                         :fields="chargeOffFields"
                         :busy.sync="isBusyDetail"
                         :current-page="currentPageDetail"
