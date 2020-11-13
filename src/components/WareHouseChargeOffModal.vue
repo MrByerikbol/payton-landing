@@ -7,6 +7,7 @@
             :title="''+wareHouseName+' қоймадан тауар шығару'"
             ref="chargeOffModal"
             @hide="onChargeOffModalHide"
+            @shown="getCurrentDate"
             hide-footer>
             <b-form v-on:submit.prevent="chargeOffWareHouseProduct" >
                 <b-form-row class="mb-3">
@@ -277,6 +278,21 @@
                 }
                 
             },
+            getCurrentDate(){
+                //alert("i called");
+                axios.get(apiDomain+'/admin/bay_warehouse/getcurrentdate',{headers:getHeader()})
+                .then(response=>{
+                    this.chargeOff.chargeOffDate=response.data;
+                    
+                })
+                .catch(error => {
+                    //console.log(error.message)
+                    this.$bvToast.toast(error.message, {
+                        title: 'алдаа',
+                        autoHideDelay: 5000
+                    })
+                })         
+            },
             findProduct(){
                 //alert("came here");
                 if(this.catId > 0 && this.selectedColor.id>0 && this.measureId>0){
@@ -350,16 +366,16 @@
                                         productPrice:0   
                                     }
                                     this.$bvToast.toast(responseText, {
-                                        title: 'Мэдээлэл',
+                                        title: 'ақпарат',
                                         autoHideDelay: 5000,
                                         variant:"success"
                                     })
                                     this.$refs.chargeOffTable.refresh();
                                 }
                                 else{
-                                    responseText="Алдаа үүслээ дахиж оролдоно уу."
+                                    responseText="Қате пайда болды, қайталап көріңіз."
                                     this.$bvToast.toast(responseText, {
-                                        title: 'Мэдээлэл',
+                                        title: 'ақпарат',
                                         autoHideDelay: 5000,
                                         variant:"danger"
                                     })

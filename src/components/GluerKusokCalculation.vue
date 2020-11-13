@@ -149,7 +149,7 @@ export default {
             this.$bvToast.toast(
                 msg,
                 {
-                    title:"Мэдээлэл",
+                    title:"ақпарат",
                     variant:variant,
                     toaster:'b-toaster-bottom-left'
                 }

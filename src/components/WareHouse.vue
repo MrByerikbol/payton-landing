@@ -110,8 +110,9 @@
             :title="'Өнімді қоймаға енгізу { '+ chargingWareHouse +' }'"
             ref="detailModal"
             @hide="onDetailModalClose"
+            @shown="getCurrentDate"
             hide-footer>
-            <b-form v-on:submit.prevent="addProductToWareHouse1" v-if="hasRole('ADMIN')">
+            <b-form v-on:submit.prevent="addProductToWareHouse1" v-if="hasRole('ADMIN') || hasRole('OPERATOR')">
                     <b-form-row class="mb-3">
                         <b-col lg="4" sm="auto" md="3">
                             <label for="productCat">Түрі</label>
@@ -274,7 +275,7 @@
                     </b-form-row>
                 </b-form>    
             </b-modal>
-            <WareHouseChargeOffModal v-if="hasRole('ADMIN')" v-on:refreshTrigger="listRefresher"
+            <WareHouseChargeOffModal v-if="hasRole('ADMIN') || hasRole('OPERATOR')" v-on:refreshTrigger="listRefresher"
                 :choosenWareHouseId="chargeOffWareHouseId" 
                 :choosenWareHouseName="chargeOffWareHouseName"
                 :productCats = "productCats"
@@ -426,7 +427,7 @@
                     :pWareHouses="wareHouses" 
                     :pProductName="choosenProductName"
 
-                    v-if="hasRole('ADMIN')"></ProductInOut>
+                    v-if="hasRole('ADMIN') || hasRole('OPERATOR')"></ProductInOut>
             </b-form-row>    
         </b-col>
     </b-row>
@@ -824,11 +825,11 @@ export default {
                             this.$refs.detailTableRef.refresh();
                         }
                         else{
-                            responseText="Алдаа үүслээ дахиж оролдоно уу."
+                            responseText="Қате пайда болды, қайталап көріңіз."
                         }
                         if(responseText!=null){
                             this.$bvToast.toast(responseText, {
-                                title: 'Мэдээлэл',
+                                title: 'ақпарат',
                                 autoHideDelay: 5000
                             })
                         }
@@ -852,8 +853,8 @@ export default {
 
             }
             else{
-                this.$bvToast.toast('Таны таталт хийх тауар өгөгдөлийн санд бүртгэгдээгүй байна .', {
-                    title: 'тауар олох !!!',
+                this.$bvToast.toast('Сіз таңдаған өнім дерекқорда жоқ. .', {
+                    title: 'тауар табу !!!',
                     autoHideDelay: 5000,
                     variant:'danger'
                 })    
@@ -880,6 +881,21 @@ export default {
             })     
         }
         
+    },
+    getCurrentDate(){
+         //alert("i called");
+         axios.get(apiDomain+'/admin/bay_warehouse/getcurrentdate',{headers:getHeader()})
+        .then(response=>{
+            this.chargeDate=response.data;
+            
+        })
+        .catch(error => {
+            //console.log(error.message)
+            this.$bvToast.toast(error.message, {
+                title: 'алдаа',
+                autoHideDelay: 5000
+            })
+        })         
     },
     deleteRecord(){
       let warn = confirm("Сіз сенімдісіз бе ?");
@@ -930,7 +946,7 @@ export default {
           evt.preventDefault();
           axios.post(apiDomain+'/admin/delivery/addwarehouse/',this.wareHouseForm,{headers:getHeader()})
             .then(()=>{
-                let alertMsg = "Жанаэр агуулах Жетістіктай үүслээ";
+                let alertMsg = "Қойма сәтті құрылды.";
                 this.$bvToast.toast(alertMsg, {
                     title: 'Жетістік',
                     autoHideDelay: 5000
