@@ -58,7 +58,6 @@
                                         {{'Казiргi алуға мүмкін несие: ' +userLoanInfo.possLoan}}
                                     </b-alert>
                                 </div>
-                                
                             </b-form-row>
                         </b-col>
                     </b-form-row>

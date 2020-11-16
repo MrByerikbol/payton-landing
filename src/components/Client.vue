@@ -24,7 +24,16 @@
                     
                     </select>
                 </b-col>
-            </b-row>    
+            </b-row> 
+            <b-row v-if="userLoanInfo!=null">
+                <div class="pt-3 w-100">
+                    <b-alert show variant="primary">
+                        {{'Несие шегi: ' + userLoanInfo.loanLimit}} <br>
+                        {{'Несие сумасы: ' +userLoanInfo.sumOfLoan}} <br>
+                        {{'Казiргi алуға мүмкін несие: ' +userLoanInfo.possLoan}}
+                    </b-alert>
+                </div>
+            </b-row>   
         </b-col> 
         <b-col lg="6" class="pt-3">
             <input 
@@ -215,11 +224,21 @@ export default {
             filter:"",
             beginDate :"",
             endDate: "",
-            
+            userLoanInfo:null,
             dStatus:0
         }
     },
     methods:{
+        getLoanInfo(userId){
+            axios.post(apiDomain+'/admin/order/loginedloaninfo',{},
+            {headers:getHeader()})
+            .then((response)=>{
+                this.userLoanInfo=response.data;
+            })
+            .catch(error => {
+                alert(error.message);
+            });
+        },
         showToast(msg,variant){
             this.$bvToast.toast(
                 msg,
@@ -289,6 +308,7 @@ export default {
                     }
                 });
                 //alert(JSON.stringify(result.gridData.items));
+                this.getLoanInfo();
                 return result.gridData.items;
             }).catch(error => {
                 this.$bvToast.toast(error.message, {

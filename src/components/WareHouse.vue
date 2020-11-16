@@ -398,7 +398,7 @@
                         </template>
                         <template v-slot:cell(future)="row">
                         <span class="text-danger text-center d-block">
-                            {{row.item.future=='future' ? 'захиалаггүй' : row.item.future}} 
+                            {{row.item.future=='future' ? 'Тапсырыссыз' : row.item.future}} 
                             </span>
                         </template>   
                         <template v-slot:table-busy>
@@ -459,15 +459,15 @@ export default {
           },
           {
             key: 'wareHouseName',
-            label: 'Агуулахын атауы',
+            label: 'Қойма атауы',
           },
           {
             key: 'getDetail',
-            label: 'Татах',
+            label: 'Қоймаға енгізу',
           },
           {
             key: 'chargeOff',
-            label: 'Зарлагдах',
+            label: 'Қоймадан шығару',
           }
       ],
       isBusy:false,
@@ -1090,8 +1090,5 @@ export default {
 }
 </script>
 <style lang="css" scoped>
-    
-    
     .extraInputClass{width:90% !important;}
-     
 </style>
