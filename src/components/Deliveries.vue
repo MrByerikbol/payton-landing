@@ -1,24 +1,24 @@
 <template>
   <div>
-    <b-card title="Тапсырыс тізімі" bg-variant="light">
+    <b-card :title="$t('deliveryList.deliveryListTitle')" bg-variant="light">
       <b-tabs pills card  v-model="tabIndex"  @input="dateFilter">
         <b-row class="mt-2">
           <b-col lg="3">
             <datepicker format="yyyy-MM-dd"
-              :clear-button="true" @cleared="clearBegin" v-model="beginDate" placeholder="Басталу уақыты"></datepicker>
+              :clear-button="true" @cleared="clearBegin" v-model="beginDate" :placeholder="$t('system.beginDate')"></datepicker>
           </b-col>
           <b-col lg="3">
             <datepicker format="yyyy-MM-dd" 
-             :clear-button="true" @cleared="clearEnd" v-model="endDate" placeholder="Бiту уақыты"></datepicker>
+             :clear-button="true" @cleared="clearEnd" v-model="endDate" :placeholder="$t('system.endDate')"></datepicker>
           </b-col>
         </b-row>
-        <b-tab title="Жаңа"
+        <b-tab :title="$t('deliveryList.newDelivery')"
            active>
           <b-card-text>
             <b-row>
-              <b-col lg="6">
+              <b-col lg="7">
                 <b-form-group
-                  label="Іздеу"
+                  :label="$t('system.search')"
                   label-cols-sm="1"
                   label-align-sm="left"
                   label-size="sm"
@@ -30,26 +30,26 @@
                       v-model="filter"
                      
                       id="filterInput1"
-                      placeholder="Іздеу"
+                      :placeholder="$t('system.search')"
                       @keyup="filterChange"
                       @change="filterChange"
                     ></b-form-input>
-                    <b-button size="sm" class="ml-3"  @click="doSearch"> Ізде </b-button>
+                    <b-button size="sm" class="ml-3"  @click="doSearch"> {{$t('system.search')}} </b-button>
                   </b-input-group>
                  
                 </b-form-group>
                 
               </b-col>
-              <b-col lg="4" class="pt-3">
+              <b-col lg="3" class="pt-3">
                 <select class="form-sm-control float-right" v-model="sortType"
                    @change="sortChange">
-                  <option value="asc">Тапсырыс номерi бойынша</option>
-                  <option value="desc">Жаңа тапсырыс бойынша</option>
+                  <option value="asc">{{$t('deliveryList.byOrderNumber')}}</option>
+                  <option value="desc">{{$t('deliveryList.byNewOrder')}}</option>
                 </select>
               </b-col>
               
               <b-col lg="2" class="pt-3 text-right">
-                <strong>саны:</strong> {{totalRows}}  
+                <strong>{{$t('system.recordCountText')}}:</strong> {{totalRows}}  
               </b-col>
               <b-table 
                 ref="newOrderTable"
@@ -68,8 +68,56 @@
                 <template v-slot:table-busy>
                   <div class="text-center text-info my-2">
                     <b-spinner class="align-middle"></b-spinner>
-                    <strong>Жүктелуде...</strong>
+                    <strong>{{$t('system.loading')}}...</strong>
                   </div>
+                </template>
+                <!-- order number -->
+                <template #head(orderNumber)="data">
+                    <span class="text-info">
+                        {{$t(data.label)}}
+                    </span>
+                </template>
+                <!-- user info -->
+                <template #head(userInfo)="data">
+                    <span class="text-info">
+                        {{$t(data.label)}}
+                    </span>
+                </template>
+                <!-- total product price -->
+                <template #head(totalProductPrice)="data">
+                    <span class="text-info">
+                        {{$t(data.label)}}
+                    </span>
+                </template>
+                <!-- taken cost by cash-->
+                <template #head(takenCostByCash)="data">
+                    <span class="text-info">
+                        {{$t(data.label)}}
+                    </span>
+                </template>
+                <!-- taken cost by card-->
+                <template #head(takenCostByCard)="data">
+                    <span class="text-info">
+                        {{$t(data.label)}}
+                    </span>
+                </template>
+                <!-- loan Delivery-->
+                <template #head(deliveryLoan)="data">
+                    <span class="text-info">
+                        {{$t(data.label)}}
+                    </span>
+                </template>
+                 <!-- order Actions-->
+                <template #head(orderActions)="data">
+                    <span class="text-info">
+                        {{$t(data.label)}}
+                    </span>
+                </template>
+                <!-- order date -->
+                <template #head(orderDate)="data">
+                    <span class="text-info">
+                        {{$t(data.label)}}
+                    </span>
                 </template>
                 <template v-slot:cell(orderDate)='regInfo'>
                     <div class="text-center">
@@ -77,6 +125,8 @@
                       <small><strong>{{regInfo.item.regUserInfo}}</strong></small>  
                     </div>
                 </template>
+
+
                 <template v-slot:cell(orderActions)="row">
                     <b-button @click="row.toggleDetails" 
                       variant="outline-success" class="mr-1" size="sm"   >
@@ -544,42 +594,42 @@ export default {
       fieldsNew: [
           {
             key: 'orderNumber',
-            label: 'Тапсырыс саны',
+            label: 'orderNumber',
           },
           {
             key: 'userInfo',
-            label: 'Тұтынушы',
+            label: 'userInfo',
             variant: 'danger'
           },
           {
             key: 'totalProductPrice',
-            label: 'Тапсырыс сомасы',
+            label: 'totalProductPrice',
             variant: 'success'
           },
           {
             key: 'takenCostByCash',
-            label: 'Дайын',
+            label: 'takenCostByCash',
             variant: 'warning'
           },
           {
             key: 'takenCostByCard',
-            label: 'Картбен',
+            label: 'takenCostByCard',
             variant: 'primary'
           },
           {
             key: 'deliveryLoan',
-            label: 'Несие',
+            label: 'deliveryLoan',
             variant: 'danger'
           },
           {
             key: 'orderDate',
-            label: 'Уақыт,Тiркеушi',
+            label: 'orderDate',
             variant: 'info'
           },
            
           {
             key: 'orderActions',
-            label: 'Әрекеттер',
+            label: 'orderActions',
             align:'center'
           }
 

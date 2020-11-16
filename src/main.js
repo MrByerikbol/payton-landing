@@ -1,6 +1,8 @@
 import Vue from 'vue'
 import App from './App.vue'
 import VueHtmlToPaper from 'vue-html-to-paper';
+import axios from 'axios';
+import {apiDomain,getHeader} from "./config/config";
 const options = {
   name: "_blank",
   specs: ["fullscreen=yes", "titlebar=yes", "scrollbars=yes"],
@@ -61,7 +63,36 @@ Vue.use(DropdownPlugin)
 Vue.use(TablePlugin)
 import store from './store'
 import router from './router'
+import vuexI18n from 'vuex-i18n';
+Vue.use(vuexI18n.plugin, store, {
+	moduleName: 'i18n',
+	onTranslationNotFound (locale, key) {
 
+		return new Promise((resolve, reject) => {
+      axios.post(apiDomain+'/login/translations'
+      ,{locale: locale, key:key},{headers:getHeader()})
+			.then((result) => {
+
+				resolve(result.data);
+      })
+      .catch(()=>{
+        reject();
+      })
+		});
+
+	}}
+);
+// import predefined localizations
+import translationsKz from './i18n/kz.js';
+import translationsRu from './i18n/ru.js';
+// add translations
+Vue.i18n.add('kz', translationsKz);
+Vue.i18n.add('ru', translationsRu);
+// default locale is english
+Vue.i18n.set('kz');
+// synchronize the router with vuex
+import {sync} from 'vuex-router-sync';
+sync(store, router);
 
 new Vue({
   router,
