@@ -53,7 +53,7 @@
               </b-col>
               <b-table 
                 ref="newOrderTable"
-                responsive="sm"
+                responsive
                 small 
                 striped hover selectable
                 :items="newOrderProvider" 
@@ -130,40 +130,96 @@
                 <template v-slot:cell(orderActions)="row">
                     <b-button @click="row.toggleDetails" 
                       variant="outline-success" class="mr-1" size="sm"   >
-                      <font-awesome-icon icon="list" title="ЛДСП көру"/>
+                      <font-awesome-icon icon="list" :title="$t('showDetails')"/>
                     </b-button>
                     
                     <b-button  
                       variant="outline-primary" @click="editOrder(row.item.deliveryId)" class="mr-1" size="sm" >
-                      <font-awesome-icon icon="pen"  title="Тапсырыс жөндеу"/>
+                      <font-awesome-icon icon="pen"  :title="$t('updateOrder')"/>
                     </b-button>
                     <b-button @click="deleteOrder(row.item.deliveryId)" variant="outline-danger" class="mr-1" size="sm" >
-                      <font-awesome-icon icon="window-close"  title="Тапсырыс жою"/>
+                      <font-awesome-icon icon="window-close"  :title="$t('deleteOrder')"/>
                     </b-button>
                 </template>
                 <template v-slot:row-details="row">
                   <b-card>
                     <b-row>
                       <b-col lg="6">
-                        <h6>ЛДСП лер</h6>
+                        <h6>ЛДСП</h6>
                       </b-col>
                     </b-row>
-                    <b-table striped :fields="listFields" hover table-variant="warning" :items="row.item.deliveryProducts">
+                    <b-table striped :fields="listFields" responsive
+                      hover table-variant="warning" :items="row.item.deliveryProducts">
                       <template v-slot:cell(listActions)="row">
                           <b-button 
                             @click="row.toggleDetails"
                             :disabled="row.item.relDetails.length>0 ? false : true " 
                             variant="outline-success" class="mr-1" size="sm"   >
-                            <font-awesome-icon icon="list" title="Пвх көру"/>
+                            <font-awesome-icon icon="list" :title="$t('showDetails')"/>
                           </b-button>
                          
+                      </template>
+                      <template #head(listActions)="data">
+                        <span class="text-info">
+                            {{$t('orderActions')}}
+                        </span>
                       </template>
                       <template v-slot:cell(pvhCount)="row">
                           {{row.item.relDetails.length}}
                       </template>
+                      <template #head(catName)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
+                      <template #head(colorName)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
+                      <template #head(measureName)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
+                      <template #head(productCount)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
+                      <template #head(doneCount)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
+                      <template #head(leftCount)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
+                      <template #head(productPrice)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
+                       <template #head(totalPrice)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
+                      <template #head(wareHouseName)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
+                      <template #head(listSlicers)="data">
+                        <span class="text-info">
+                            {{$t(data.label)}}
+                        </span>
+                      </template>
                       <template v-slot:cell(listSlicers)="row">
                         <span class="text-danger" v-if="row.item.listUsers.length==0">
-                          Кесушiлер тандамаган
+                          {{$t('noSlicers')}}
                         </span>
                         <div style="clear:left;" class="w-100 ">
                             <b-badge :variant="user.isActive==1 ? 'primary' : 'danger' " class="ml-1" style="cursor:pointer;" 
@@ -174,7 +230,7 @@
                         </div>
                       </template>
                       <template v-slot:cell(isDone)="row">
-                        {{row.item.isDone==0 ? 'Iстелмеген' : 'Iстелген'}}
+                        {{row.item.isDone==0 ? $t('completed') : $t('unCompleted')}}
                       </template>
                       <!-- pvh jagaaslt -->
                       <template v-slot:row-details="row">
@@ -183,7 +239,7 @@
                             <b-table striped hover :fields="pvhFields" table-variant="danger" 
                               :items="row.item.relDetails">
                               <template v-slot:cell(isDone)="pvh">
-                                {{pvh.item.isDone==0 ? 'Iстелмеген' : 'Iстелген'}}
+                                {{pvh.item.isDone==0 ? $t('completed') : $t('unCompleted')}}
                               </template>
                               <template v-slot:cell(totalPrice)="t">
                                 {{t.item.totalPrice+(t.item.productCount*t.item.workPrice)}}
@@ -230,7 +286,7 @@
              </b-row>              
           </b-card-text>
         </b-tab>
-        <b-tab title="Iстелуде">
+        <b-tab :title="$t('deliveryList.inProgress')">
           <b-card-text>
               <b-row>
                 <b-col lg="6">
@@ -269,7 +325,7 @@
                   <strong>саны:</strong> {{totalRowsProgress}}  
                 </b-col>
                 <b-table 
-                  responsive="sm"
+                  responsive
                   small 
                   ref="progressOrderTable"
                   striped hover 
@@ -289,21 +345,72 @@
                       <strong>Жүктелуде...</strong>
                     </div>
                   </template>
+
+                    <!-- order number -->
+                  <template #head(orderNumber)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- user info -->
+                  <template #head(userInfo)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- total product price -->
+                  <template #head(totalProductPrice)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- taken cost by cash-->
+                  <template #head(takenCostByCash)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- taken cost by card-->
+                  <template #head(takenCostByCard)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- loan Delivery-->
+                  <template #head(deliveryLoan)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- order Actions-->
+                  <template #head(orderActions)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- order date -->
+                  <template #head(orderDate)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
                   <template v-slot:cell(orderDate)='regInfo'>
-                    <div class="text-center">
-                      {{regInfo.item.orderDate}}<br>  
-                      <small><strong>{{regInfo.item.regUserInfo}}</strong></small>  
-                    </div>
+                      <div class="text-center">
+                        {{regInfo.item.orderDate}}<br>  
+                        <small><strong>{{regInfo.item.regUserInfo}}</strong></small>  
+                      </div>
                   </template>
                   <template v-slot:cell(orderActions)="row">
                       <b-button @click="row.toggleDetails" 
                         variant="outline-success" class="mr-1" size="sm"   >
-                        <font-awesome-icon icon="list" title="ЛДСП көру"/>
+                        <font-awesome-icon icon="list" 
+                        :title="$t('showDetails')"/>
                       </b-button>
                      
                       <b-button  
                         variant="outline-primary" class="mr-1" size="sm" >
-                        <font-awesome-icon icon="pen" @click="editOrder(row.item.deliveryId)" title="Тапсырыс жөндеу"/>
+                        <font-awesome-icon icon="pen" @click="editOrder(row.item.deliveryId)"
+                         :title="$t('updateOrder')"/>
                       </b-button>
                      
                   </template>
@@ -311,10 +418,12 @@
                     <b-card>
                       <b-row>
                         <b-col lg="6">
-                          <h6>ЛДСП лер</h6>
+                          <h6>ЛДСП</h6>
                         </b-col>
                       </b-row>
-                      <b-table striped :fields="listFields" hover table-variant="warning" :items="row.item.deliveryProducts">
+                      <b-table striped :fields="listFields" 
+                        responsive
+                        hover table-variant="warning" :items="row.item.deliveryProducts">
                         <template v-slot:cell(listActions)="row">
                             <b-button 
                               @click="row.toggleDetails"
@@ -332,7 +441,7 @@
                         </template>
                         <template v-slot:cell(listSlicers)="row">
                           <span class="text-danger" v-if="row.item.listUsers.length==0">
-                            Кесушiлер тандамаган
+                            {{$t('noSlicers')}}
                           </span>
                           <div style="clear:left;" class="w-100 ">
                               <b-badge :variant="user.isActive==1 ? 'primary' : 'danger' " class="ml-1" style="cursor:pointer;" 
@@ -342,10 +451,66 @@
                               </b-badge>
                           </div>
                         </template>
+                        <template #head(listActions)="data">
+                          <span class="text-info">
+                              {{$t('orderActions')}}
+                          </span>
+                        </template>
+                       
+                        <template #head(catName)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(colorName)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(measureName)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(productCount)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(doneCount)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(leftCount)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(productPrice)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(totalPrice)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(wareHouseName)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(listSlicers)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
                         <!-- pvh jagaaslt -->
                         <template v-slot:row-details="row">
                             <b-card>
-                              <h6>пвх - лар</h6>
+                              <h6>пвх</h6>
                               <b-table striped hover :fields="pvhFields" table-variant="danger" 
                                 :items="row.item.relDetails">
                                  <template v-slot:cell(totalPrice)="t">
@@ -397,7 +562,7 @@
           </b-card-text>
         </b-tab>
         
-        <b-tab title="Iстелген">
+        <b-tab :title="$t('deliveryList.done')">
           <b-card-text>
             <b-row>
                 <b-col lg="8">
@@ -430,7 +595,7 @@
                   <strong>саны:</strong> {{totalRowsDone}}  
                 </b-col>
                 <b-table 
-                  responsive="sm"
+                  responsive
                   small 
                   ref="doneOrderTable"
                   striped hover 
@@ -449,6 +614,54 @@
                       <b-spinner class="align-middle"></b-spinner>
                       <strong>Жүктелуде...</strong>
                     </div>
+                  </template>
+                  <!-- order number -->
+                  <template #head(orderNumber)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- user info -->
+                  <template #head(userInfo)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- total product price -->
+                  <template #head(totalProductPrice)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- taken cost by cash-->
+                  <template #head(takenCostByCash)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- taken cost by card-->
+                  <template #head(takenCostByCard)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- loan Delivery-->
+                  <template #head(deliveryLoan)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- order Actions-->
+                  <template #head(orderActions)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
+                  </template>
+                  <!-- order date -->
+                  <template #head(orderDate)="data">
+                      <span class="text-info">
+                          {{$t(data.label)}}
+                      </span>
                   </template>
                   <template v-slot:cell(orderActions)="row">
                       <center>
@@ -469,10 +682,12 @@
                     <b-card>
                       <b-row>
                         <b-col lg="6">
-                          <h6>ЛДСП лер</h6>
+                          <h6>ЛДСП</h6>
                         </b-col>
                       </b-row>
-                      <b-table striped :fields="listFields" hover table-variant="warning" :items="row.item.deliveryProducts">
+                      <b-table striped 
+                      responsive
+                      :fields="listFields" hover table-variant="warning" :items="row.item.deliveryProducts">
                          <template v-slot:cell(listActions)="row">
                             <center>
                               <b-button 
@@ -491,7 +706,7 @@
                         </template>
                         <template v-slot:cell(listSlicers)="row">
                           <span class="text-danger" v-if="row.item.listUsers.length==0">
-                            Кесушiлер тандамаган
+                            {{$('noSlicers')}}
                           </span>
                           <div style="clear:left;" class="w-100 ">
                               <b-badge :variant="user.isActive==1 ? 'primary' : 'danger' " class="ml-1" style="cursor:pointer;" 
@@ -500,6 +715,62 @@
                                   {{user.relUserInfo + ' ('+user.confirmedDoneCount+')'}}    
                               </b-badge>
                           </div>
+                        </template>
+                        <template #head(listActions)="data">
+                          <span class="text-info">
+                              {{$t('orderActions')}}
+                          </span>
+                        </template>
+                       
+                        <template #head(catName)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(colorName)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(measureName)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(productCount)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(doneCount)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(leftCount)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(productPrice)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(totalPrice)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(wareHouseName)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
+                        </template>
+                        <template #head(listSlicers)="data">
+                          <span class="text-info">
+                              {{$t(data.label)}}
+                          </span>
                         </template>
                         <!-- pvh jagaaslt -->
                         <template v-slot:row-details="row">
@@ -637,39 +908,39 @@ export default {
       listFields: [
           {
             key: 'catName',
-            label: 'Түрi'
+            label: 'catName'
           },
           {
             key: 'colorName',
-            label: 'Түсi'
+            label: 'colorName'
           },
           {
             key: 'measureName',
-            label: 'Көлемi'
+            label: 'measureName'
           },
           {
             key: 'productCount',
-            label: 'Саны'
+            label: 'productCount'
           },
           {
             key: 'doneCount',
-            label: 'Iстегенi'
+            label: 'doneCount'
           },
-           {
+          {
             key: 'leftCount',
-            label: 'Қалғаны'
+            label: 'leftCount'
           },
           {
             key: 'productPrice',
-            label: 'Бағасы'
+            label: 'productPrice'
           },
           {
             key: 'totalPrice',
-            label: 'Барлығы'
+            label: 'totalPrice'
           },
           {
             key: 'wareHouseName',
-            label: 'Қойма'
+            label: 'wareHouseName'
           },
           {
             key: 'pvhCount',
@@ -682,11 +953,11 @@ export default {
           },
           {
             key: 'listSlicers',
-            label: 'Кесушiлер'
+            label: 'listSlicers'
           },
           {
               key: 'listActions',
-              label: 'Әрекеттер'
+              label: 'listActions'
           }
       ],
      

@@ -276,7 +276,7 @@
                                 </b-alert>
                             </b-col>
                             <b-col lg="8" class="text-right">
-                                <b-button type="submit"  v-if="mainValidation"
+                                <b-button type="submit"  v-if="mainValidation && parseInt(totalLoanOfKusokPvh)==0"
                                     variant="primary" class="mr-2">Тіркеу</b-button>
                                 <b-button v-if="kusokObject.kusokId==0" type="reset" variant="danger">Жою</b-button>
                             </b-col>

@@ -63,9 +63,9 @@
                 </b-col> 
                 <b-col lg="12" class="text-right"><strong>Жалпы Есеп: #</strong> 
                     {{
-                        Number(calcInfo.deliveryCalc.sumLoan)
-                        +Number(calcInfo.loanCalc.sumLoan)
-                        +Number(calcInfo.kusokCalc.sumLoan)
+                        //Number(calcInfo.deliveryCalc.sumLoan)
+                        Number(calcInfo.loanCalc.sumLoan)
+                        //Number(calcInfo.kusokCalc.sumLoan)
 
                         +Number(calcInfo.deliveryCalc.sumByCard)
                         +Number(calcInfo.loanCalc.sumByCard)

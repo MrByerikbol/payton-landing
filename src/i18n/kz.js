@@ -33,7 +33,8 @@ export default {
 		password:"Пароль",
 		currentLang:'Каз',
 		documentCategoryList:'Құжат',
-		fillDocument : 'Құжатты толтыру'
+		fillDocument : 'Құжатты толтыру',
+		salary:'Жалақы'
 	},
 	deliveryList:{
 		deliveryListTitle:"Тапсырыстар тізімі",
@@ -54,7 +55,23 @@ export default {
 	takenCostByCash:"Қолма-қол ақшамен",
 	takenCostByCard:"Карта арқылы",
 	deliveryLoan:"Тапсырыс несиесі",
+	showDetails:"Мәліметтерді көрсету",
+	updateOrder:"Тапсырысты жаңарту",
+	deleteOrder:"Тапсырысты жою",
+	noSlicers:"Кесушiлер тандамаган",
+	catName:"Өнім санаты",
+	colorName:"Өнімнің түсі",
+	measureName:"Өлшемі",
+	productCount:"Өнім саны",
+	doneCount:"Аяқталған саны",
+	leftCount:"Аяқталмаған саны",
+	productPrice:'Өнімнің бағасы',
+	totalPrice:"Жалпы бағасы",
+	wareHouseName:"Қойма",
 	
+	listSlicers:"Кесушілер",
+	completed:"Аяқталды",
+	unCompleted:"Аяқталмаған",
 	orderActions:"Әрекеттер",
 	teacherModule:{
 		myDocuments : 'Менің құжаттарым',

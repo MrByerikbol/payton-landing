@@ -461,9 +461,14 @@
                                  
                             </b-form-row>
                         </b-col>
-                        
+                             
                     </b-form-row>
-                    
+                    <b-form-row>
+                        <b-col v-if="deliveryObject.userId>0"  md="12" sm="12" lg="12" class="text-right mb-3">
+                            <b-button type="button" block @click="addProductField" variant="info">ЛИСТ +</b-button>
+                        </b-col>   
+                    </b-form-row>
+                    <hr>
                     <b-form-row>
                         <b-col lg="6" v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && deliveryObject.userId>0">
                             <label class="mr-sm-2" for="byCash">

@@ -24,8 +24,12 @@
                             <b-alert show variant="primary">
                                 {{'Клиент: ' + userLoanInfo.kuserInfo}} <br>
                                 {{'Несие шегi: ' + userLoanInfo.loanLimit}} <br>
-                                {{'Несие сумасы: ' +userLoanInfo.sumOfLoan}} <br>
+                                {{'Казiргi несие сумасы: ' +userLoanInfo.sumOfLoan}} <br>
                                 {{'Казiргi алуға мүмкін несие: ' +userLoanInfo.possLoan}}
+
+                                <hr>
+                                {{'Жалпы несие сумасы: ' +userLoanInfo.sumLoan}} <br>
+                                {{'Жалпы төленген несие: ' +userLoanInfo.sumLoanBack}}
                             </b-alert>
                         </div>
                     </b-col>
@@ -83,7 +87,7 @@
             </b-col>
           </b-row>
         </b-col>
-        <b-col lg="12" class="py-2">
+        <b-col lg="12" class="py-2" v-if="hasRole('ADMIN')">
             <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Өңдеу</b-button>
             <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Жою</b-button>
         </b-col>
@@ -214,8 +218,15 @@ export default {
   
   methods:{
     getLoanInfo(userId){
+        let lBeginDate = "no-date";
+        let lEndDate = "no-date";
+
+        if(this.beginDate!="" && this.endDate!=""){
+            lBeginDate = moment(this.beginDate).format('YYYY-MM-DD');
+            lEndDate = moment(this.endDate).format('YYYY-MM-DD');
+        }
         axios.post(apiDomain+'/admin/order/currentloaninfo',{
-            'userId':userId,
+            'userId':userId,'beginDate':lBeginDate , 'endDate':lEndDate
         },{headers:getHeader()})
         .then((response)=>{
             this.userLoanInfo=response.data;
@@ -324,7 +335,27 @@ export default {
             }
         ) 
     },
-
+    hasRole(roleName){
+        
+      let roleNames = this.loginedUser.roles;
+     
+      if(roleNames.length>0){
+        //alert(JSON.stringify(roleNames));
+        for(let r=0;r<roleNames.length;r++){
+          
+          if(roleNames[r].roleName===roleName){
+            this.roleResult=true;
+            return true;
+            
+          }
+        }
+      }
+      else{
+        this.roleResult=false;
+        return false;
+      }
+      
+    },
     onShopSelected(items){
       this.selectedRows=items;
     },
@@ -369,7 +400,8 @@ export default {
   },
   computed:{
     ...mapState([
-        'users'
+        'users',
+        'loginedUser'
     ])
   }
  

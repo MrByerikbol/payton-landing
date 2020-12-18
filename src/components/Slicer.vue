@@ -12,7 +12,7 @@
                 <b-col lg="4">
                     <datepicker 
                         format="yyyy-MM-dd" 
-                    :clear-button="true" @cleared="clearEnd" v-model="endDate" placeholder="Аяқталу уақыты"></datepicker>
+                        :clear-button="true" @cleared="clearEnd" v-model="endDate" placeholder="Аяқталу уақыты"></datepicker>
                 </b-col>
                 <b-col lg="4">
                     <select v-model="dStatus" @change="tableRefresher" class="d-block w-100 small-font" style="height:29px !important;">

@@ -68,7 +68,8 @@
 
            <template v-slot:cell(chargeOff)="row">
                 <!-- {{row.item}} -->
-                <b-button @click="chargeOffWareHouse(row.item.id,row.item.wareHouseName)" class="text-left mr-1 mt-1" variant="info" size="sm">
+                <b-button v-if="hasRole('ADMIN')"
+                   @click="chargeOffWareHouse(row.item.id,row.item.wareHouseName)" class="text-left mr-1 mt-1" variant="info" size="sm">
                    Қоймадан шығару    
                 </b-button>
             </template>
@@ -178,7 +179,7 @@
                         
                     </b-form-row>
                     <b-form-row>
-                        <b-col lg="6" class="pt-2">
+                        <!-- <b-col lg="6" class="pt-2">
                             <datepicker format="yyyy-MM-dd" 
                                 :clear-button="true" 
                                 @cleared="chargeDate=''" 
@@ -187,7 +188,7 @@
                                 id="datePickerInput"
                                 :language="kk"
                                 placeholder="Өнімнің енгізілген күнін енгізіңіз"></datepicker>
-                        </b-col>
+                        </b-col> -->
                         
                         <b-col lg="6" md="3" class="pt-2">
                             <b-button  v-if="selectedProduct.id && selectedProduct.id>0"
@@ -788,17 +789,19 @@ export default {
         if(confirm("Сіз сенімдісіз бе ?")){
             if(this.selectedProduct.id 
                     && this.selectedProduct.id>0){
-                let dbChargeDate = null;
-                if(this.chargeDate!=""){
-                    dbChargeDate=moment(this.chargeDate).format('YYYY-MM-DD');
-                }
-                if(this.wareHouseId>0 && dbChargeDate!=null && this.chargeTotalPrice && this.chargeTotalPrice>0){
+                //let dbChargeDate = null;
+                // if(this.chargeDate!=""){
+
+                //     dbChargeDate=moment(new Date()).format('YYYY-MM-DD');
+                // }
+                //dbChargeDate=moment(new Date()).format('YYYY-MM-DD');
+                if(this.wareHouseId>0 && this.chargeTotalPrice && this.chargeTotalPrice>0){
                     let newProduct=
                     {
                         productId:this.selectedProduct.id,
                         productCount:this.productCount,
                         wareHouseId:this.wareHouseId,
-                        chargeDate :dbChargeDate,
+                        //chargeDate :dbChargeDate,
                         productPrice:this.selectedProduct.productPrice
 
                     };

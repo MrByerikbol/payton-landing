@@ -38,6 +38,10 @@
 
       <!-- Right aligned nav items -->
       <b-navbar-nav class="ml-auto">
+         <b-nav-item v-if="hasRole('ADMIN')"
+             href="javasript:void(0)" @click="showSalaryModal">
+            {{$t('mainMenu.salary')}}
+          </b-nav-item>
           <b-nav-item v-if="hasRole('ADMIN') || hasRole('OPERATOR')"
              href="javasript:void(0)" @click="showLoanModal">
             {{$t('mainMenu.loanRegister')}}
@@ -77,6 +81,7 @@
     </b-collapse>
   </b-navbar>
   <OrderLoan v-if="showOrderLoanModal"></OrderLoan>
+  <SalaryModal :salaryInfo="salaryInfo"></SalaryModal>
 </div>  
 </template>
 
@@ -85,21 +90,35 @@ import {mapActions,mapState} from 'vuex';
 import axios from 'axios';
 import {apiDomain,getHeader} from "../config/config";
 import OrderLoan from "./OrderLoan.vue";
+import SalaryModal from "./SalaryModal.vue";
 export default {
   name: 'AppHeader',
   data(){
     return {
       statisticData:null,
-      showOrderLoanModal : false
+      showOrderLoanModal : false,
+      salaryInfo:[],
     }
   },
   components:{
-    OrderLoan
+    OrderLoan,
+    SalaryModal
   },
   methods:{
     showLoanModal(){
       this.showOrderLoanModal=true;
       this.$bvModal.show("orderLoanModal");
+    },
+    showSalaryModal(){
+      axios.post(apiDomain+'/admin/calculation/getconstsalary',{},{headers:getHeader()})
+      .then((response)=>{
+          this.salaryInfo=response.data;
+          this.$bvModal.show("salaryModal");
+      })
+      .catch(error => {
+          alert(error.message);    
+      })
+      
     },
     getStatistic(){
       this.statisticData=null;

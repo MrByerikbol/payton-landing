@@ -33,7 +33,8 @@ export default {
 		password:"Пароль",
 		currentLang:'Рус',
 		documentCategoryList:'Документ',
-		fillDocument : "Заполнение документа"
+		fillDocument : "Заполнение документа",
+		salary:"Зарплата"
 	},
 	deliveryList:{
 		deliveryListTitle:"Список заказов",
@@ -54,6 +55,22 @@ export default {
 	takenCostByCard:"По карте",
 	deliveryLoan:"Ссуда заказа",
 	orderActions:"Действия",
+	showDetails:"Показать детали",
+	updateOrder:"Порядок обновления",
+	deleteOrder:"Удалить заказ",
+	noSlicers:"Слайсеры не выбирал",
+	catName:"Слайсеры не выбирал",
+	measureName:"Размер",
+	productCount:"Количество продуктов",
+	doneCount:"Количество завершенных",
+	leftCount:"Количество незавершенных",
+	productPrice:'Цена продукта',
+	totalPrice:"Итоговая цена",
+	wareHouseName:"Склад",
+	listSlicers:"Резаки",
+	completed:"Завершено",
+	unCompleted:"Незавершенный",
+	colorName:"Цвет товара",
 	teacherModule:{
 		myDocuments : 'Мои документы',
 		newDocument : 'Заполнение нового документа'
