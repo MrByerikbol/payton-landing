@@ -209,12 +209,16 @@
                                                     choosenProducts[index].wareHouseId, 
                                                     choosenProducts[index].deliveryProductId
                                                     ))<=0}">
-                                                     {{lastBalance(
+                                                     {{
+                                                         lastBalance(
                                                         
-                                                         choosenProducts[index].wareHouseId ,
-                                                         choosenProducts[index].deliveryProductId
-                                                    )}}
+                                                            choosenProducts[index].wareHouseId ,
+                                                            choosenProducts[index].deliveryProductId
+                                                        )
+                                                       
+                                                    }}
                                         </span>
+                                       
                                     </strong>
                                  </b-col>
                                  <b-col lg="7"  class="text-right pt-2">
@@ -572,7 +576,7 @@
     import axios from 'axios';
     import {apiDomain,getHeader} from "../config/config";
     import {mapState ,mapGetters} from 'vuex';
-
+  
     import PrivatePvh from './PrivatePvh';
     export default{
         name:'NewDelivery',
@@ -1217,9 +1221,15 @@
                 }
                 
             }
+            
         },
-        
+       
         computed: {
+            lastBalance:function(){
+                return  (wareHouseId,productId) => {
+                    return parseInt(this.getWareHouseProductBalance(wareHouseId,productId))-this.getGivenProductCount(wareHouseId,productId);  
+                }
+            },
             loanOfCurrentOrder :function(){
                 return this.totalPriceOfOrder
                     -this.deliveryObject.takenCostByCash-this.deliveryObject.takenCostByCard;
@@ -1305,12 +1315,7 @@
                 return totalPrice;
             },
            
-            lastBalance:function(){
-                
-                return (wareHouseId,productId) => {
-                    return this.getWareHouseProductBalance(wareHouseId,productId)-this.getGivenProductCount(wareHouseId,productId);  
-                }
-            },
+            
             mainOrderFormChecker : function(){
                 let theResult = true;
                 try {

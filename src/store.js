@@ -30,6 +30,7 @@ export default new Vuex.Store({
     getDeliveryFormObject(state){
       return state.deliveryObject;
     },
+    
     getWareHouseProductBalance(state){
       // alert(wareHouseId + " " +productId);
       return (wareHouseId,productId)=>{
@@ -37,7 +38,8 @@ export default new Vuex.Store({
           let obj = state.wareHouseProducts[i];
           if(obj.wareHouseId===wareHouseId && obj.productId===productId){
             //alert(JSON.stringify(obj));
-            return obj.productCount;
+            
+            return obj.future ? obj.future : obj.productCount;
           }
         }
         return 0;
@@ -66,7 +68,12 @@ export default new Vuex.Store({
       }) 
     },
     SET_DELIVERY_REFS(state,refType){
-      axios.get(apiDomain+'/admin/delivery/refs/'+refType,{headers:getHeader()})
+      if(refType==10){
+        axios.get(apiDomain+'/admin/delivery/getfuturecount',{headers:getHeader()})
+          .then(response=>{state.wareHouseProducts=response.data;});
+      }
+      else{
+        axios.get(apiDomain+'/admin/delivery/refs/'+refType,{headers:getHeader()})
           .then(response=>{
               if(refType==1){
                   state.shops=response.data;
@@ -84,10 +91,7 @@ export default new Vuex.Store({
                 //alert(JSON.stringify(response.data));
                 state.wareHouses=response.data;
               }
-              if(refType==10){
-                //alert(JSON.stringify(response.data));
-                state.wareHouseProducts=response.data;
-              }
+              
               if(refType==7){
                 state.productCats=response.data;
               }
@@ -107,8 +111,9 @@ export default new Vuex.Store({
           .catch(() => {
               //console.log(error.message)
               
-          }
-      ) 
+          }) 
+      }
+      
     },
     SET_LOGINED_USER(state){
       //alert("yess");
@@ -121,6 +126,7 @@ export default new Vuex.Store({
       //alert("ref type "+refType);
       context.commit("SET_DELIVERY_REFS",refType);
     },
+    
     setDeliveryFormObject:(context,reqData)=>{
       context.commit("SET_DELIVERY_FORM_OBJECT",reqData);
     },

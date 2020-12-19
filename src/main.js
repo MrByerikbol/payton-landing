@@ -11,6 +11,7 @@ const options = {
     "https://unpkg.com/kidlat-css/css/kidlat.css"
   ]
 };
+
 Vue.use(VueHtmlToPaper, options);
 
 Vue.config.productionTip = true
@@ -22,7 +23,6 @@ import 'vue-search-select/dist/VueSearchSelect.css'
 import {BootstrapVue,IconsPlugin} from 'bootstrap-vue'
 Vue.use(IconsPlugin)
 Vue.use(BootstrapVue)
-
 
 
 // This imports all the layout components such as <b-container>, <b-row>, <b-col>:

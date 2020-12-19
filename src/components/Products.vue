@@ -50,6 +50,7 @@
           :small="isSmall"
           selected-variant="danger"
           isSmall=true
+          @row-dblclicked="rowDoubleClick"
           @row-selected="onCatSelected"
           >
           <template v-slot:table-busy>
@@ -241,7 +242,28 @@
                   <b-button type="reset" variant="danger">Жою</b-button>
               </b-form>    
           </b-modal>
+          <b-modal id="updatePriceModal" title="Бағаны жаңарту" hide-footer>
+            <b-form v-on:submit.prevent="submitNewPrice">
+                  <b-form-row class="mb-3">
 
+                      <b-col sm="auto" md="12">
+                          <label for="productName">Тауар түрі</label>
+                          <select class="form-control" v-model="updatePrice.actionType">
+                            <option value=1>---Арттыру---</option>
+                            <option value=0>---Төмендеу---</option>
+                          </select>
+                      </b-col>
+                      <b-col sm="auto" md="12">
+                          <label for="productName">Жаңартылатын баға</label>
+                          <input type="number" v-model="updatePrice.price" class="form-control">
+                      </b-col>
+                      
+                      
+                  </b-form-row>
+                  <b-button type="submit" variant="primary" class="mr-2">Бағаны жаңарту</b-button>
+                  <b-button type="reset" variant="danger">Жою</b-button>
+              </b-form>    
+          </b-modal>
           <ProductRef v-if="showRef" :parentRefs="getRefs"></ProductRef>
           <WorkPriceRef v-if="showPrice"></WorkPriceRef>
           <ListWorkPriceRef v-if="showListWorkPriceRef" :productCats="productCats"></ListWorkPriceRef>
@@ -343,11 +365,44 @@ export default {
       showPrice : false,
       showListWorkPriceRef:false,
 
-      isSmall:true 
+      isSmall:true,
+      updatePrice:{
+        actionType:1,
+        price:0
+      } 
      
     }
   },
   methods:{
+    rowDoubleClick(row){
+        this.updatePrice.catId=row.id;
+        this.$bvModal.show("updatePriceModal")
+    },
+    submitNewPrice(){
+      axios.post(apiDomain+'/admin/pcat/updateprice',this.updatePrice,{headers:getHeader()})
+      .then((res)=>{
+        if(res.data=='success'){
+          let alertMsg = "Сәтті аяқталды.";
+          this.$bvToast.toast(alertMsg, {
+              title: 'Жетістік',
+              variant:"success",
+              autoHideDelay: 5000
+          })
+
+          this.$refs.productTable.refresh();  
+          this.$bvModal.hide("updatePriceModal")
+        }
+        
+      })
+      .catch(error => {
+          //console.log(error.message)
+          this.$bvToast.toast(error.message, {
+              title: 'алдаа',
+              autoHideDelay: 5000
+          })
+      }) 
+        
+    },
     onProductModalHide(){
       this.productForm={
         id:0,
