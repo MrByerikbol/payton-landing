@@ -27,7 +27,7 @@
                             <label class="mr-sm-2" for="delshop">Тұтынушы</label>
                             <b-form-row>
                                 <b-col md="8" sm="8" lg="8">
-                                    <select
+                                    <!-- <select
                                         v-model="deliveryObject.userId"
                                         class="form-control"
                                         @change="getLoanInfo(deliveryObject.userId)"
@@ -37,15 +37,30 @@
                                         <option v-for="(u,index) in users" :key="index" :value="u.value">
                                             {{u.text + '-'+u.lastName+' Тел : ' + u.phoneNumber}}
                                         </option>
-                                    </select>
+                                    </select> -->
+                                    <div class="d-none">{{deliveryObject}}</div>
+                                    <div class="w-100 text-info mb-3" v-if="Number(deliveryObject.deliveryId)>0">
+                                        {{this.oldUser.userInfo}}
+                                    </div>
+                                    
+                                    <model-list-select
+                                        :list="clients"
+                                        option-value="userId"
+                                        option-text="userInfo"
+
+                                        v-model="selectedUser"
+                                        placeholder="--- Тұтынушы таңдау ---"
+                                        @searchchange="searchUser"
+                                    >
+                                    </model-list-select>
                                 </b-col>
-                                <b-col v-if="deliveryObject.userId>0"  md="2" sm="12" lg="2" class="text-right pt-2">
+                                <b-col v-if="cUser.userId>0"  md="2" sm="12" lg="2" class="text-right pt-2">
                                     <span class="text-secondary"> ЛИСТ :  <strong>
                                        {{choosenProducts.length}}</strong></span>
                                     <span class="text-secondary pl-2"> ПВХ :  <strong>
                                        {{getTotalPvh()}}</strong></span>       
                                 </b-col>
-                                <b-col v-if="deliveryObject.userId>0"  md="2" sm="12" lg="2" class="text-right">
+                                <b-col v-if="cUser.userId>0"  md="2" sm="12" lg="2" class="text-right">
                                     <b-button type="button" @click="addProductField" variant="info">ЛИСТ +</b-button>
                                 </b-col>
                             </b-form-row>
@@ -468,13 +483,13 @@
                              
                     </b-form-row>
                     <b-form-row>
-                        <b-col v-if="deliveryObject.userId>0"  md="12" sm="12" lg="12" class="text-right mb-3">
+                        <b-col v-if="cUser.userId>0"  md="12" sm="12" lg="12" class="text-right mb-3">
                             <b-button type="button" block @click="addProductField" variant="info">ЛИСТ +</b-button>
                         </b-col>   
                     </b-form-row>
                     <hr>
                     <b-form-row>
-                        <b-col lg="6" v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && deliveryObject.userId>0">
+                        <b-col lg="6" v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && cUser.userId>0">
                             <label class="mr-sm-2" for="byCash">
                                 <small>Дайын берген</small>
                             </label>
@@ -494,7 +509,7 @@
                                 "
                             />    
                         </b-col>
-                        <b-col lg="6" v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && deliveryObject.userId>0">
+                        <b-col lg="6" v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && cUser.userId>0">
                             <label class="mr-sm-2" for="byCard">
                                 <small>Картбен берген</small>
                             </label>
@@ -515,7 +530,7 @@
                             />    
                         </b-col>
                     </b-form-row>
-                    <b-form-row class="py-3 " v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && deliveryObject.userId>0">
+                    <b-form-row class="py-3 " v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && cUser.userId>0">
                          <b-col lg="12" class="text-right text-info font-weight-bold" style="text-decoration:underline !important;">
                             Тапсырыстың жалпы сомасы : {{totalPriceOfOrder}}
                             <br>
@@ -556,7 +571,7 @@
                         <b-col lg="12" class="text-right">
                             <b-button type="submit" 
                                 v-if="totalPriceOfOrder>0 && choosenProducts.length>0
-                                    && deliveryObject.userId>0
+                                    && cUser.userId>0
                                     && mainOrderFormChecker && !submitted" 
                                 variant="primary" class="mr-2">Тапсырыс жасау</b-button>
 
@@ -576,12 +591,13 @@
     import axios from 'axios';
     import {apiDomain,getHeader} from "../config/config";
     import {mapState ,mapGetters} from 'vuex';
-  
+    import { ModelListSelect } from 'vue-search-select'
     import PrivatePvh from './PrivatePvh';
     export default{
         name:'NewDelivery',
         components:{
-            PrivatePvh
+            PrivatePvh,
+            ModelListSelect
         },
         data() {
             return {
@@ -598,11 +614,34 @@
 
                 prematureList : [],
                 prematurePvh:[],
-                userLoanInfo:null
-                
+                userLoanInfo:null,
+                selectedUser:{},
+                clients:[],
+                oldUser:{}
             }
         },
         methods: {
+            searchUser(searchText){
+                if(searchText.trim().length>0){
+                    this.selectedUser={};
+                    axios.get(apiDomain+'/admin/order/searchuser/'+searchText,{headers:getHeader()})
+                    .then(response=>{
+                        //this.$refs.wareHouseTable.refresh();  
+                        this.clients=response.data;
+                        this.deliveryObject.userId = this.selectedUser.userId;
+
+                        
+                    })
+                    .catch(error => {
+                        //console.log(error.message)
+                        this.$bvToast.toast(error.message, {
+                            title: 'алдаа',
+                            autoHideDelay: 5000
+                        })
+                    })     
+                }
+                
+            },
             getLoanInfo(userId){
                 axios.post(apiDomain+'/admin/order/currentloaninfo',{
                     'userId':userId,
@@ -1049,10 +1088,13 @@
                         }
                         //this.deliveryObject.totalProductPrice=this.totalPriceOfOrder;
                         //this.deliveryObject.totalCash=this.totalPriceOfOrder;
+                        this.deliveryObject.userId = this.selectedUser.userId;
 
                         axios.post(apiDomain+'/admin/order/postorder',this.deliveryObject,{headers:getHeader()})
                         .then(()=>{
                             //alert(response.data);
+                            this.selectedUser={};
+                            this.oldUser = {};
                             this.$bvToast.toast('Операция сәтті аяқталды.', {
                                 title: 'Жетістік',
                                 autoHideDelay: 5000
@@ -1225,6 +1267,9 @@
         },
        
         computed: {
+            cUser : function(){
+                return this.selectedUser;
+            },
             lastBalance:function(){
                 return  (wareHouseId,productId) => {
                     return parseInt(this.getWareHouseProductBalance(wareHouseId,productId))-this.getGivenProductCount(wareHouseId,productId);  
@@ -1283,9 +1328,26 @@
             },
             deliveryObject:{
                 get:function(){
+                    //alert(JSON.stringify());
                     this.choosenProducts=[]; 
                     if(this.deliveryFormObject.deliveryProducts){
                         this.choosenProducts=this.deliveryFormObject.deliveryProducts;
+                        let uId = this.deliveryFormObject.userId;
+                        
+                        this.users.forEach(u=>{
+                            if(parseInt(uId)==parseInt(u.value)){
+                                //alert("this condition");
+                                this.selectedUser={
+                                    userId:uId,
+                                    userInfo:u.text + ' - '+u.lastName+' - ' + u.phoneNumber
+                                }
+                                this.oldUser={
+                                    userId:uId,
+                                    userInfo:u.text + ' - '+u.lastName+' - ' + u.phoneNumber    
+                                }
+                                //alert(JSON.stringify(this.selectedUser));
+                            }
+                        });
                     }
                     
                     

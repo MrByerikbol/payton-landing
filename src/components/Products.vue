@@ -376,6 +376,9 @@ export default {
   methods:{
     rowDoubleClick(row){
         this.updatePrice.catId=row.id;
+        this.updatePrice.price=0;
+        this.updatePrice.actionType=1;
+        
         this.$bvModal.show("updatePriceModal")
     },
     submitNewPrice(){
