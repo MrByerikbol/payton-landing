@@ -8,9 +8,9 @@
         </b-col>
         <b-col lg="12" class="mt-3">
         
-            <b-button variant="success" size="sm" class="mr-2" v-b-modal.wareHouseModal>Жана</b-button>
+            <!-- <b-button variant="success" size="sm" class="mr-2" v-b-modal.wareHouseModal>Жана</b-button>
             <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Өңдеу</b-button>
-            <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Жою</b-button>
+            <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Жою</b-button> -->
 
         </b-col>
         <b-form-row>
@@ -438,13 +438,13 @@
 import axios from 'axios';
 import {mapActions,mapState} from 'vuex';
 import {apiDomain,getHeader} from "../config/config";
-import { ModelListSelect } from 'vue-search-select'
-import Datepicker from 'vuejs-datepicker';
+//import { ModelListSelect } from 'vue-search-select'
+//import Datepicker from 'vuejs-datepicker';
 import {kk} from 'vuejs-datepicker/dist/locale'
 import WareHouseChargeOffModal from './WareHouseChargeOffModal';
 import ProductInOut from './ProductInOut';
-const moment = require('moment')
-require('moment/locale/es')
+//const moment = require('moment')
+//require('moment/locale/es')
 
 export default {
 
@@ -1075,8 +1075,8 @@ export default {
       }
   },
   components: {
-    ModelListSelect,
-    Datepicker,
+    //ModelListSelect,
+    //Datepicker,
     WareHouseChargeOffModal,
     ProductInOut
   },

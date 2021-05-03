@@ -9,6 +9,19 @@
             hide-footer>
 
             <b-row>
+                <b-col lg="12">
+                    <b-row v-for="(s,si) in settings" :key="si" class="pb-2">
+                        <b-col lg="6">{{s.configName}}</b-col>
+                        <b-col>
+                            <input type="text" v-model="settings[si].configValue">
+                        </b-col>
+                        <b-col><b-button size="sm" @click="updateSettings(si)">update</b-button></b-col>
+                    </b-row>
+                    <b-row>
+                        <b-col lg="12"><hr></b-col>
+                        
+                    </b-row>
+                </b-col>
                 <b-col lg="6">
                     <b-col lg="12">
                         <h5>
@@ -86,6 +99,16 @@
                                         type="text"
                                         required
                                         placeholder="Тауар Түсі"
+                                    ></b-form-input>
+                                </b-col>
+                                <b-col sm="auto" md="12">
+                                    <label for="colorCode">Коды</label>
+                                    <b-form-input
+                                        id="colorCode"
+                                        v-model="colorForm.colorCode"
+                                        type="text"
+                                        required
+                                        placeholder="Коды"
                                     ></b-form-input>
                                 </b-col>
                             </b-form-row>
@@ -185,6 +208,16 @@
                                         placeholder="Тауар Өлшемі"
                                     ></b-form-input>
                                 </b-col>
+                                <b-col sm="auto" md="12">
+                                    <label for="measureCode">Коды</label>
+                                    <b-form-input
+                                        id="measureCode"
+                                        v-model="measureForm.measureCode"
+                                        type="text"
+                                        required
+                                        placeholder="Коды"
+                                    ></b-form-input>
+                                </b-col>
                             </b-form-row>
                             <b-button type="submit" variant="primary" class="mr-2">Жана Өлшемі енгізу</b-button>
                             <b-button type="reset" variant="danger">Жою</b-button>
@@ -205,16 +238,22 @@ export default {
 
     data(){
         return{
+            settings:[],
             colorForm:{
                 refType:'color',
                 refName : "",
-                refId:0
+                refId:0,
+                colorCode:""
             },
 
             colorFields: [
                 {
                     key: 'colorName',
                     label: 'Тауар Түсі',
+                },
+                {
+                    key: 'colorCode',
+                    label: 'Код',
                 }
             ],
             isSmall:true,
@@ -230,7 +269,8 @@ export default {
                 refType:'measure',
                 refName : "",
                 refId:0,
-                catId:0
+                catId:0,
+                measureCode:""
             },
 
             measureFields: [
@@ -241,6 +281,10 @@ export default {
                 {
                     key: 'measureName',
                     label: 'Тауар Өлшемі',
+                },
+                {
+                    key: 'measureCode',
+                    label: 'Код',
                 }
             ],
            
@@ -254,6 +298,22 @@ export default {
         }
     },
     methods:{
+        updateSettings(si){
+            axios.post(apiDomain+'/admin/delivery/updatesettings',this.settings[si],{headers:getHeader()})
+            .then(()=>{
+
+                this.getSettings();
+            
+            })
+            .catch(error => {
+                //console.log(error.message)
+                this.$bvToast.toast(error.message, {
+                    title: 'алдаа',
+                    autoHideDelay: 5000
+                })
+            }) 
+        },   
+        
         newMeasure(){
             this.getRef(7);
             this.$bvModal.show('productMeasureModal');
@@ -292,11 +352,12 @@ export default {
                 if(id>0){
                 axios.post(apiDomain+'/admin/delivery/getref',{type:'productColor',id:id},{headers:getHeader()})
                 .then(response=>{
-
                     let rData = response.data;
+                    //alert(JSON.stringify(rData));
                     this.colorForm.refId=rData.refId;
                     this.colorForm.refName =  rData.refName;
                     this.colorForm.retType='color';
+                    this.colorForm.colorCode=rData.colorCode;
                     this.$bvModal.show('productColorModal');
                     
                 })
@@ -325,7 +386,8 @@ export default {
                 this.colorForm={
                     refId:0,
                     refName:"",
-                    refType:'color'
+                    refType:'color',
+                    colorCode:""
                 }
                 this.$refs.colorTable.refresh();
             })
@@ -397,6 +459,7 @@ export default {
                         this.measureForm.refName =  rData.refName;
                         this.measureForm.retType='measure';
                         this.measureForm.catId=rData.catId;
+                        this.measureForm.measureCode=rData.measureCode;
                         this.$bvModal.show('productMeasureModal');
                         
                     })
@@ -427,7 +490,8 @@ export default {
                         refId:0,
                         refName:"",
                         refType:'measure',
-                        catId:0
+                        catId:0,
+                        measureCode:""
                     }
                     this.$refs.measureTable.refresh();
                 })
@@ -463,6 +527,7 @@ export default {
                 this.isMeasureBusy = false;
                 this.totalMeasureRows=result.recordCount;
                 //alert(JSON.stringify(result));
+                this.getSettings();
                 return(result.items)
             }).catch(error => {
                 this.isMeasureBusy = false
@@ -477,6 +542,12 @@ export default {
                     this.productCats=response.data;
                 }
             });  
+        },
+        getSettings(){
+            axios.get(apiDomain+'/admin/delivery/searchsettings/',{headers:getHeader()})
+            .then(response=>{
+                this.settings = response.data;
+            });      
         }
     }
 }

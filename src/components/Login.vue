@@ -64,13 +64,11 @@
        data(){
         return {
           login:{
-            username:'',
-            
+            username:'',    
             password:''
           }
         }
       },
-
       methods:{
         handleLoginFormSubmit () {
           //alert("the form submit handled");

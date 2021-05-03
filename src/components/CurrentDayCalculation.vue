@@ -59,23 +59,22 @@
             </b-row>
              <b-row>
                 <b-col lg="12">
-                    <hr>    
+                    <hr/>    
                 </b-col> 
                 <b-col lg="12" class="text-right"><strong>Жалпы Есеп: #</strong> 
                     {{
-                        //Number(calcInfo.deliveryCalc.sumLoan)
-                        Number(calcInfo.loanCalc.sumLoan)
-                        //Number(calcInfo.kusokCalc.sumLoan)
-
+                        Number(calcInfo.deliveryCalc.sumLoan)+
+                        Number(calcInfo.loanCalc.sumLoan)+
+                        Number(calcInfo.kusokCalc.sumLoan)+
+                        
                         +Number(calcInfo.deliveryCalc.sumByCard)
                         +Number(calcInfo.loanCalc.sumByCard)
                         +Number(calcInfo.kusokCalc.sumByCard)
-
                         +Number(calcInfo.deliveryCalc.sumByCash)
                         +Number(calcInfo.loanCalc.sumByCash)
                         +Number(calcInfo.kusokCalc.sumByCash)
                     }}   
-                 </b-col>    
+                 </b-col>
                
             </b-row>
         </b-col>

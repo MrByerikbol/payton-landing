@@ -92,6 +92,16 @@
                               placeholder="Өнім түрінің атауы"
                           ></b-form-input>
                       </b-col>
+                      <b-col sm="auto" md="12">
+                          <label for="catCode">Коды</label>
+                          <b-form-input
+                              id="catCode"
+                              v-model="catForm.catCode"
+                              type="text"
+                              required
+                              placeholder="Коды"
+                          ></b-form-input>
+                      </b-col>
                   </b-form-row>
                   <b-button type="submit" variant="primary" class="mr-2">Жана түр косу</b-button>
                   <b-button type="reset" variant="danger">Жою</b-button>
@@ -344,6 +354,10 @@ export default {
           {
             key: 'catDetail',
             label: 'Терең мәліметтер',
+          },
+          {
+            key: 'catCode',
+            label: 'Коды',
           }
       ],
       catIsBusy:false,
@@ -358,7 +372,8 @@ export default {
       //begining of the form submission
       catForm:{
         catId:0,
-        catName:""
+        catName:"",
+        catCode:""
       },
       totalCatRows:0,
       showRef : false,
@@ -622,7 +637,8 @@ export default {
                 this.$bvModal.hide('productCatModal')
                 this.catForm={
                     catId:0,
-                    catName:""
+                    catName:"",
+                    catCode:""
                 }
                 this.$refs.catTable.refresh();
                 this.$refs.productTable.refresh();

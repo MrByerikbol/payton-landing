@@ -276,7 +276,7 @@
                                 </b-alert>
                             </b-col>
                             <b-col lg="8" class="text-right">
-                                <b-button type="submit"  v-if="mainValidation && parseInt(totalLoanOfKusokPvh)==0"
+                                <b-button type="submit"  v-if="mainValidation"
                                     variant="primary" class="mr-2">Тіркеу</b-button>
                                 <b-button v-if="kusokObject.kusokId==0" type="reset" variant="danger">Жою</b-button>
                             </b-col>
@@ -652,6 +652,15 @@
                     return element=>element.id===colorId;
                 }
                 
+            },
+            setComp(p=null){
+                //alert("yes");
+                if(p==null){
+                    this.relDetails=[];    
+                }
+                else{
+                    this.relDetails=p;
+                }
             }
         },
         computed: {
@@ -699,9 +708,11 @@
             ...mapGetters(['getWareHouseProductBalance']),
             kusokObject:{
                 get:function(){
-                    this.relDetails=[]; 
+                    //this.relDetails=[];
+                    this.setComp();
                     if(this.kusokFormObject.relDetails){
-                        this.relDetails=this.kusokFormObject.relDetails;
+                        //this.relDetails=this.kusokFormObject.relDetails;
+                        this.setComp(this.kusokFormObject.relDetails);
                     }
                     
                     
