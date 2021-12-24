@@ -63,17 +63,22 @@
                                 <b-col v-if="cUser.userId>0"  md="2" sm="12" lg="2" class="text-right">
                                     <b-button type="button" @click="addProductField" variant="info">ЛИСТ +</b-button>
                                 </b-col>
+                                <b-col lg="12" v-if="selectedUser.userId>0">
+                                    {{getLoanInfo(selectedUser.userId)}}
+                                </b-col>
                             </b-form-row>
-                            <b-form-row v-if="userLoanInfo!=null">
-                                <div class="pt-3 w-100">
-                                    <b-alert show variant="primary">
-                                        {{'Клиент: ' + userLoanInfo.kuserInfo}} <br>
-                                        {{'Несие шегi: ' + userLoanInfo.loanLimit}} <br>
-                                        {{'Несие сумасы: ' +userLoanInfo.sumOfLoan}} <br>
-                                        {{'Казiргi алуға мүмкін несие: ' +userLoanInfo.possLoan}}
-                                    </b-alert>
-                                </div>
-                            </b-form-row>
+                            <div v-if="userLoanInfo!=null" class="pt-3 w-100">
+                                <b-alert show variant="primary">
+                                    {{'Клиент: ' + userLoanInfo.kuserInfo}} <br>
+                                    {{'Несие шегi: ' + userLoanInfo.loanLimit}} <br>
+                                    {{'Казiргi несие сумасы: ' +userLoanInfo.sumOfLoan}} <br>
+                                    {{'Казiргi алуға мүмкін несие: ' +userLoanInfo.possLoan}}
+
+                                    <hr>
+                                    {{'Жалпы несие сумасы: ' +userLoanInfo.sumLoan}} <br>
+                                    {{'Жалпы төленген несие: ' +userLoanInfo.sumLoanBack}}
+                                </b-alert>
+                            </div>
                         </b-col>
                     </b-form-row>
 
@@ -490,8 +495,8 @@
                     <hr>
                     <b-form-row>
                         <b-col lg="6" v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && cUser.userId>0">
-                            <label class="mr-sm-2" for="byCash">
-                                <small>Дайын берген</small>
+                            <label class="mr-sm-2 text-uppercase" for="byCash">
+                                <small><strong>Қолма-қол төлем:</strong> {{totalPriceOfOrder}}</small>
                             </label>
                             <input
                                 class="d-block small-font" 
@@ -511,23 +516,50 @@
                         </b-col>
                         <b-col lg="6" v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && cUser.userId>0">
                             <label class="mr-sm-2" for="byCard">
-                                <small>Картбен берген</small>
+                                <small><strong>ОНЛАЙН ТӨЛЕМ:</strong> {{totalPriceOfOrder+deliveryObject.cardPercentageCost}}</small>
+                                <!-- төлемінің бөліктері {{deliveryObject.takenCostByCard}} = 
+                                    <strong v-if="deliveryObject.deliveryId>0">
+                                         ({{oldBycardCost}} карта төлемінің 
+                                            {{byCardPercentage}}% ={{deliveryObject.cardPercentageCost}})  + {{Number(deliveryObject.takenCostByCard)-
+                                            Number(deliveryObject.cardPercentageCost)}}
+                                    </strong> -->
                             </label>
-                            <input
-                                class="d-block small-font" 
-                                style="width:100% !important;
-                                height : 25px !important;"
-                                id="byCard"
-                                v-model=deliveryObject.takenCostByCard
-                                type="number"
-                                min=0
-                                :max="
-                                    (totalPriceOfOrder-deliveryObject.takenCostByCash)<=0 ?
-                                    0 : totalPriceOfOrder-deliveryObject.takenCostByCash
-                                "
-                                oninput="(function(e){e.setCustomValidity(''); return !e.validity.valid && e.setCustomValidity(' ')})(this)"
-                                oninvalid="this.setCustomValidity('Дайын жане карт аркылы берилген есеп косындысы жалпы сомадан артык болуга болмайды !!!')"
-                            />    
+                            <div class="w-100">
+                                <input
+                                    class="d-inline small-font" 
+                                    style="width:60% !important;
+                                    height : 25px !important;"
+                                    id="byCard"
+                                    v-model=deliveryObject.takenCostByCard
+                                    type="number"
+                                    min=0
+                                    :max="
+                                        (totalPriceOfOrder-deliveryObject.takenCostByCash)<=0 ?
+                                        0 : totalPriceOfOrder-deliveryObject.takenCostByCash
+                                    "
+                                    oninput="(function(e){e.setCustomValidity(''); return !e.validity.valid && e.setCustomValidity(' ')})(this)"
+                                    oninvalid="this.setCustomValidity('Дайын жане карт аркылы берилген есеп косындысы жалпы сомадан артык болуга болмайды !!!')"
+                                />
+                                <input
+                                    class="d-inline small-font" 
+                                    placeholder=""
+                                    v-model=deliveryObject.cardPercentageCost
+                                    type="number"
+                                    min=0
+                                    disabled
+                                    style="width:15% !important;margin-left:5%; height : 25px !important;">    
+                                <input
+                                    class="d-inline small-font" 
+                                    placeholder="%"
+                                    v-model="byCardPercentage"
+                                    @change="percentageCalc"
+                                    type="number"
+                                    max=100
+                                    min=0
+                                    :disabled="Number(deliveryObject.deliveryId)>0"
+                                    
+                                    style="width:15% !important;margin-left:5%; height : 25px !important;">
+                            </div>
                         </b-col>
                     </b-form-row>
                     <b-form-row class="py-3 " v-if="totalPriceOfOrder>0 && choosenProducts.length>0 && cUser.userId>0">
@@ -543,7 +575,7 @@
                                 <h6>Жүктеу қажетті таварлар</h6> 
                                 <hr>
                                 
-                                <div v-for="(p,i) in prematureList" :key="i"    >
+                                <div v-for="(p,i) in prematureList" :key="i">
                                     <span v-if="lastBalance(p.wareHouseId,p.productId)<0 
 
                                         && productName(p.colorId,'dbList',p.measureId)!=null">
@@ -593,6 +625,8 @@
     import {mapState ,mapGetters} from 'vuex';
     import { ModelListSelect } from 'vue-search-select'
     import PrivatePvh from './PrivatePvh';
+    const moment = require('moment')
+    require('moment/locale/es')
     export default{
         name:'NewDelivery',
         components:{
@@ -601,6 +635,7 @@
         },
         data() {
             return {
+                byCardPercentage:0,
                 submitted:false,
                 showPrivatePvh:false,
                 choosenProducts:[],
@@ -617,10 +652,18 @@
                 userLoanInfo:null,
                 selectedUser:{},
                 clients:[],
-                oldUser:{}
+                oldUser:{},
+                originalCost:0,
+                oldBycardCost:0
             }
         },
+        
         methods: {
+            
+            percentageCalc(){
+               this.deliveryObject.cardPercentageCost=this.totalPriceOfOrder*this.byCardPercentage/100
+                
+            },
             searchUser(searchText){
                 if(searchText.trim().length>0){
                     this.selectedUser={};
@@ -642,16 +685,35 @@
                 }
                 
             },
-            getLoanInfo(userId){
-                axios.post(apiDomain+'/admin/order/currentloaninfo',{
-                    'userId':userId,
-                },{headers:getHeader()})
-                .then((response)=>{
-                    this.userLoanInfo=response.data;
-                })
-                .catch(error => {
-                    alert(error.message);
-                });
+            // getLoanInfo(userId){
+            //     axios.post(apiDomain+'/admin/order/currentloaninfo',{
+            //         'userId':userId,
+            //     },{headers:getHeader()})
+            //     .then((response)=>{
+            //         this.userLoanInfo=response.data;
+            //         return this.userLoanInfo;
+            //     })
+            //     .catch(error => {
+            //         alert(error.message);
+            //     });
+            // },
+             getLoanInfo(userId){
+                
+                let lBeginDate = "no-date";
+                let lEndDate = "no-date";
+                if(this.oldUserId!=userId && userId>0){
+                    axios.post(apiDomain+'/admin/order/currentloaninfo',{
+                        'userId':userId,'beginDate':lBeginDate , 'endDate':lEndDate
+                    },{headers:getHeader()})
+                    .then((response)=>{
+                        this.oldUserId = userId;
+                        this.userLoanInfo=response.data;
+                    })
+                    .catch(error => {
+                        alert(error.message);
+                    });
+                }
+                
             },
             showPrivatePvhModal(){
                 this.showPrivatePvh=true;
@@ -1089,7 +1151,6 @@
                         //this.deliveryObject.totalProductPrice=this.totalPriceOfOrder;
                         //this.deliveryObject.totalCash=this.totalPriceOfOrder;
                         this.deliveryObject.userId = this.selectedUser.userId;
-
                         axios.post(apiDomain+'/admin/order/postorder',this.deliveryObject,{headers:getHeader()})
                         .then(()=>{
                             //alert(response.data);
@@ -1328,7 +1389,16 @@
             },
             deliveryObject:{
                 get:function(){
-                    //alert(JSON.stringify());
+                    if(this.deliveryFormObject.deliveryId>0){
+                        this.byCardPercentage=0;
+                    }
+                    // if(this.deliveryFormObject.deliveryId>0){
+                    //     if(this.oldBycardCost==0){
+                    //         this.oldBycardCost=Number(this.deliveryFormObject.takenCostByCard)-Number(this.deliveryFormObject.cardPercentageCost);
+                    //     }
+                    //     this.byCardPercentage=parseInt(100*Number(this.deliveryFormObject.cardPercentageCost)/Number((this.deliveryFormObject.takenCostByCard-this.deliveryFormObject.cardPercentageCost)))
+                    // }
+                    
                     this.choosenProducts=[]; 
                     if(this.deliveryFormObject.deliveryProducts){
                         this.choosenProducts=this.deliveryFormObject.deliveryProducts;

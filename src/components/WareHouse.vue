@@ -125,7 +125,7 @@
                             </select>
                         </b-col>
                         <b-col lg="4" sm="auto" md="4">
-                            <label class="mr-sm-2" >Түсі таңдау</label>
+                            <label class="mr-sm-2" >Түсі таңдау s</label>
                             <model-list-select
                                 :list="productColors"
                                 option-value="id"
@@ -438,7 +438,7 @@
 import axios from 'axios';
 import {mapActions,mapState} from 'vuex';
 import {apiDomain,getHeader} from "../config/config";
-//import { ModelListSelect } from 'vue-search-select'
+import { ModelListSelect } from 'vue-search-select'
 //import Datepicker from 'vuejs-datepicker';
 import {kk} from 'vuejs-datepicker/dist/locale'
 import WareHouseChargeOffModal from './WareHouseChargeOffModal';
@@ -1075,7 +1075,7 @@ export default {
       }
   },
   components: {
-    //ModelListSelect,
+    ModelListSelect,
     //Datepicker,
     WareHouseChargeOffModal,
     ProductInOut
