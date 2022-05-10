@@ -2,13 +2,24 @@
   <div>
   <b-navbar toggleable="lg" type="dark" variant="info" class="fixed-top">
     <b-navbar-brand href="#">{{$t('logoName')}}</b-navbar-brand>
-
     <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
-
     <b-collapse id="nav-collapse" is-nav>
       <b-navbar-nav>
         <b-nav-item  href="/#/users">
           {{$t('mainMenu.users')}}
+        </b-nav-item>
+        <b-nav-item  href="/#/objects">
+          {{$t('mainMenu.wareHouse')}}
+        </b-nav-item>
+        
+        <b-nav-item  href="/#/news">
+          {{$t('mainMenu.news')}}
+        </b-nav-item>
+        <b-nav-item  href="/#/forum">
+          {{$t('mainMenu.forum')}}
+        </b-nav-item>
+        <b-nav-item  href="/#/objects">
+          {{$t('mainMenu.cars')}}
         </b-nav-item>
       </b-navbar-nav>
 

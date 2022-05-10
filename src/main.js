@@ -3,6 +3,14 @@ import App from './App.vue'
 import VueHtmlToPaper from 'vue-html-to-paper';
 import axios from 'axios';
 import {apiDomain,getHeader} from "./config/config";
+import * as VueGoogleMaps from 'vue2-google-maps'
+Vue.use(VueGoogleMaps, {
+  load: {
+    key: 'AIzaSyAkUdrVbgXV_52Qrid_vdeqzTbBfmFxrNM',
+    libraries: 'places',
+    language: 'en',
+  }
+});
 const options = {
   name: "_blank",
   specs: ["fullscreen=yes", "titlebar=yes", "scrollbars=yes"],

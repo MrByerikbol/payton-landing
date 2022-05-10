@@ -1,6 +1,6 @@
 <template>
      <!-- .auth -->
-    <main class="auth auth-floated">
+    <main class="auth auth-floated" style="width:50%;margin:auto;">
       <!-- form -->
       <form class="auth-form" v-on:submit.prevent="handleLoginFormSubmit">
         <div class="mb-4">
@@ -37,19 +37,11 @@
           <button class="btn btn-lg btn-primary btn-block" type="submit">Кіру</button>
         </div><!-- /.form-group -->
         <!-- .form-group -->
-        <div class="form-group text-center">
-          <div class="custom-control custom-control-inline custom-checkbox">
-            <input type="checkbox" class="custom-control-input" id="remember-me"> 
-            <label class="custom-control-label" for="remember-me">Ескерту</label>
-          </div>
-        </div><!-- /.form-group -->
+        
+  
         <!-- recovery links -->
-        <p class="py-2">
-          <a href="auth-recovery-username.html" class="link">Паролімді ұмытып</a> <span class="mx-2">·</span> 
-        </p><!-- /recovery links -->
-        <!-- copyright -->
-        <p class="mb-0 px-3 text-muted text-center"> © 2020 Барлық құқықтар қорғалған.<a href="#!">Қызмет көрсету шарттары</a> 
-        </p>
+        
+        
       </form><!-- /.auth-form -->
      
     </main><!-- /.auth -->

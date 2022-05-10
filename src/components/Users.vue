@@ -214,7 +214,7 @@
 
 <script>
 import axios from 'axios';
-import {apiDomain,loginUrl,getHeader} from "../config/config";
+import {apiDomain,getHeader} from "../config/config";
 
 export default {
 

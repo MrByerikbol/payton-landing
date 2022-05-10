@@ -22,11 +22,13 @@
     "vue-moment": "^4.1.0",
     "vue-router": "^3.5.1",
     "vue-search-select": "^2.9.3",
+    "vue2-google-maps": "^0.10.7",
     "vuejs-datepicker": "^1.6.2",
     "vuex": "^3.6.2",
     "vuex-i18n": "^1.13.1",
     "vuex-persistedstate": "^3.2.0",
-    "vuex-router-sync": "^5.0.0"
+    "vuex-router-sync": "^5.0.0",
+    "vux-uploader-component": "^1.0.25"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "^3.12.1",

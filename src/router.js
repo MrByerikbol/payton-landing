@@ -5,7 +5,10 @@ import Full from '@/containers/Full';
 import Login from '@/components/Login';
 import Users from '@/components/Users';
 import AfterAuth from '@/components/AfterAuth';
-import WareHouse from './components/carnetadmin/WareHouse';
+import Objects from '@/components/ecarnet/Objects';
+import News from '@/components/ecarnet/news/News';
+import Forum from '@/components/ecarnet/forum/Forum';
+import ObjectModal from '@/components/ecarnet/ObjectModal'
 Vue.use(Router);
 export default new Router({
    
@@ -22,14 +25,38 @@ export default new Router({
         },
         {
             path: '/',
-            redirect: '/deliveries',
-            name: 'Delivery',
+            redirect: '/users',
+            
             component: Full,
             children: [
                 {
                     path: '/users',
                     name: 'Users',
                     component: Users,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/objects',
+                    name: 'Objects',
+                    component: Objects,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/map/:id',
+                    name: 'Map',
+                    component: ObjectModal,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/news',
+                    name: 'News',
+                    component: News,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/forum',
+                    name: 'Forum',
+                    component: Forum,
                     meta:{requiresAuth:true}
                 }
             ]
