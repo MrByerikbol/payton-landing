@@ -16,33 +16,15 @@
                 .then(response=>{
                     //alert("gol yum maani hezee ireheer bna ");
                     //state.loginedUser=response.data;
-                    window.localStorage.setItem("loginedUser",JSON.stringify(response.data));
+                     window.localStorage.setItem("loginedUser",JSON.stringify(response.data));
                      //alert("mina hota "+ window.localStorage.getItem("loginedUser"));
                      this.setLoginedUser();
                      result.roles.forEach(r => {
-                    if(r.roleName=='SLICER'){
-                            //this.$router.push({name:'Slicer'});
-                            window.location.href = "/#/slicer"; 
-                            return;
-                        }
-                        if(r.roleName=='GLUER'){
-                            //this.$router.push({name:'Gluer'});
-                            window.location.href = "/#/gluer";     
-                            return;
-                        }  
-                        if(r.roleName=='ADMIN'){
+                        if(r.roleName=='admin'){
                             //this.$router.push({name:'Deliveries'});
-                            window.location.href = "/#/deliveries";         
+                            window.location.href = "/#/users";         
                             return;
                         }
-                        if(r.roleName=='OPERATOR'){
-                            window.location.href = "/#/deliveries";    
-                            return;
-                        } 
-                        if(r.roleName=='CLIENT'){
-                            window.location.href = "/#/client";  
-                            return;  
-                        }             
                     });
                 })
                 .catch(error => {

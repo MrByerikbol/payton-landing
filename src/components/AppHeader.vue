@@ -7,69 +7,20 @@
 
     <b-collapse id="nav-collapse" is-nav>
       <b-navbar-nav>
-
-        <b-nav-item v-if="hasRole('ADMIN') || hasRole('OPERATOR') || hasRole('MANAGER') " href="javascript:void(0)" @click="newDelivery">
-          {{$t('mainMenu.newOrder')}}
-        </b-nav-item>
-        <b-nav-item v-if="hasRole('ADMIN') || hasRole('OPERATOR') || hasRole('MANAGER') || hasRole('DELIVERY')" href="/#/deliveries">
-          {{$t('mainMenu.orders')}}
-        </b-nav-item>
-
-        <b-nav-item v-if="hasRole('ADMIN')  
-          || hasRole('MANAGER')" href="javascript:void(0)" @click="doCalculation1">{{$t('mainMenu.salaryCalculation')}}</b-nav-item>
-          
-        <b-nav-item v-if="hasRole('ADMIN') || hasRole('OPERATOR')" href="/#/users">
+        <b-nav-item  href="/#/users">
           {{$t('mainMenu.users')}}
         </b-nav-item>
-       
-        <b-nav-item v-if="hasRole('ADMIN') || hasRole('MANAGER')" href="/#/products">
-          {{$t('mainMenu.products')}}
-        </b-nav-item>
-        <b-nav-item v-if="hasRole('ADMIN') || hasRole('OPERATOR') || hasRole('MANAGER')" href="/#/warehouse">
-          {{$t('mainMenu.wareHouse')}}
-        </b-nav-item>
-        
-        <b-nav-item v-if="hasRole('DELIVERY')" href="/#/deliverywarehouse">
-          {{$t('mainMenu.wareHouse')}}
-        </b-nav-item>
-        <!-- <b-nav-item v-if="hasRole('ADMIN')" href="/#/deliveryreport">Ачот</b-nav-item> -->
-
       </b-navbar-nav>
 
       <!-- Right aligned nav items -->
       <b-navbar-nav class="ml-auto">
-         <b-nav-item v-if="hasRole('ADMIN')"
-             href="javasript:void(0)" @click="showSalaryModal">
-            {{$t('mainMenu.salary')}}
-          </b-nav-item>
-          <b-nav-item v-if="hasRole('ADMIN') || hasRole('OPERATOR')"
-             href="javasript:void(0)" @click="showLoanModal">
-            {{$t('mainMenu.loanRegister')}}
-          </b-nav-item>
-         <b-nav-item-dropdown right :text="$t('mainMenu.currentLang')">
+        <b-nav-item-dropdown right :text="$t('mainMenu.currentLang')">
           <b-dropdown-item href="javascript:void(0)"  v-for="locale in $i18n.locales()" :key="'i81n-' + locale"
 			      @click="$i18n.set(locale)" v-if="$i18n.locale() !== locale">{{locale}}
           </b-dropdown-item>
-        </b-nav-item-dropdown> 
-        
-         
+        </b-nav-item-dropdown>
         <b-nav-item-dropdown right>
           <!-- Using 'button-content' slot -->
-          <template slot="button-content"><em>{{loginedUser.firstName}}</em></template>
-          <b-dropdown-item v-if="hasRole('SLICER')" href="/#/slicer">
-            {{$t('mainMenu.slicing')}}
-          </b-dropdown-item>
-          <b-dropdown-item v-if="hasRole('CLIENT')" href="/#/client">
-            {{$t('mainMenu.myOrders')}}
-          </b-dropdown-item>
-          <!-- <b-dropdown-item v-if="hasRole('CLIENT')" href="/#/clientloan">Несие</b-dropdown-item> -->
-          <b-dropdown-item v-if="hasRole('GLUER')" href="/#/gluer">
-            {{$t('mainMenu.gluing')}}
-          </b-dropdown-item>
-          <b-dropdown-item v-if="hasRole('GLUER')" href="/#/kusokgluer">
-            {{$t('mainMenu.kusokPvh')}}
-          </b-dropdown-item>
-          
           <b-dropdown-item href="javascript:void(0)">
             {{$t('mainMenu.password')}}
           </b-dropdown-item>
@@ -80,8 +31,6 @@
       </b-navbar-nav>
     </b-collapse>
   </b-navbar>
-  <OrderLoan v-if="showOrderLoanModal"></OrderLoan>
-  <SalaryModal :salaryInfo="salaryInfo"></SalaryModal>
 </div>  
 </template>
 
@@ -109,28 +58,8 @@ export default {
       this.showOrderLoanModal=true;
       this.$bvModal.show("orderLoanModal");
     },
-    showSalaryModal(){
-      axios.post(apiDomain+'/admin/calculation/getconstsalary',{},{headers:getHeader()})
-      .then((response)=>{
-          this.salaryInfo=response.data;
-          this.$bvModal.show("salaryModal");
-      })
-      .catch(error => {
-          alert(error.message);    
-      })
-      
-    },
-    getStatistic(){
-      this.statisticData=null;
-       axios.get(apiDomain+'/admin/getstatistic',{headers:getHeader()})
-      .then(response=>{
-          this.statisticData=response.data;
-
-      })
-      .catch(error => {
-          alert(error.message)    
-      })
-    },
+    
+    
     logOut : function(){
       //alert("Server taliin token arilgahaa martavaa Bek chuhal shvv!!! ");
      
@@ -149,38 +78,8 @@ export default {
         'setDeliveryRefs',
         'setDeliveryFormObject'
     ]),
-    newDelivery(){
-      //alert("hey");
-      let reqData = {deliveryId:0};
-      this.setDeliveryFormObject(reqData);
-      this.setDeliveryRefs(2);
-      this.setDeliveryRefs(9);
-      this.setDeliveryRefs(10);
-      this.setDeliveryRefs(7);
-      this.setDeliveryRefs(11);
-      this.setDeliveryRefs(12);
-      this.setDeliveryRefs(13);
-      this.setDeliveryRefs(14);
-      if(this.$route.name.trim()!='NewDelivery'){
-        this.$router.push({name:'NewDelivery'});
-      }
-        
-    },
    
-    doCalculation1(){
-      //alert("yes");
-      let roleName1='ADMIN';
-      let roleName2="MANAGER";
-      if(this.hasRole(roleName1) || this.hasRole(roleName2)){
-        this.$router.push({name:'Calculation'});
-      }
-      else{
-        this.$bvToast.toast("Зөвхөн админ болон менежжер энэ үйлдэлийг хийх боломжтой", {
-            title: 'Қате туралы ақпарат',
-            autoHideDelay: 5000
-        })  
-      }
-    },
+  
     hasRole(roleName){
       let roleNames = this.loginedUser.roles;
      
@@ -202,10 +101,10 @@ export default {
     }
   },
   created(){
-    this.setDeliveryRefs(1);
-    this.setDeliveryRefs(2);
-    this.setDeliveryRefs(9);
-    this.setDeliveryRefs(10);
+    // this.setDeliveryRefs(1);
+    // this.setDeliveryRefs(2);
+    // this.setDeliveryRefs(9);
+    // this.setDeliveryRefs(10);
   },
   computed:{
     ...mapState([
