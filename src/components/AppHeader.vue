@@ -18,6 +18,12 @@
         <b-nav-item  href="/#/forum">
           {{$t('mainMenu.forum')}}
         </b-nav-item>
+        <b-nav-item  href="/#/transit">
+          Транзит
+        </b-nav-item>
+        <b-nav-item  href="/#/port">
+          Порт
+        </b-nav-item>
         <b-nav-item  href="/#/objects">
           {{$t('mainMenu.cars')}}
         </b-nav-item>

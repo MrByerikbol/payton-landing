@@ -1,5 +1,5 @@
-export const  apiDomain = "http://localhost:8082";
-//export const apiDomain="";
+//export const  apiDomain = "http://localhost:8082";
+export const apiDomain="";
 
 export const loginUrl = apiDomain+"/oauth/token";
 export const getHeader = function(){

@@ -161,7 +161,38 @@ export default {
 			addressRu:"Мекен жайы орысша",
 			addressEn:"Мекен жайы ағылшынша",
 			chooseServices:"Қызметтерді таңдаңыз"
-		}
-		
+		},
+		transitList:{
+			mainTitle:"Транзит тізімі",
+			transitName:"Транзит атауы",
+			yearValue:"Жыл",
+			transitValue:"Мән",
+			measureName:"Өлшем аты",
+			transitType:"Транзит түрі"
+		},
+		transitForm:{
+			modalTitle :"Транзит формасы",
+			transitNameKz : "Қазақша транзит атауы",
+			transitNameRu : "Орысша транзит атауы",
+			transitNameEn : "Ағылшын тіліндегі транзит атауы"
+		},
+		portList:{
+			mainTitle:"Порт тізімі",
+
+			titleName : "Порт",
+			yearValue:"Жыл",
+			monthValue:"Ай",
+			measureName:"Өлшем аты",
+			inoutName:"Транзит түрі",
+			catName:"Өнім түрі",
+			productValue:"Өнім өлшемі"
+		},
+		portForm:{
+			modalTitle :"Транзит формасы",
+			
+			transitNameKz : "Қазақша транзит атауы",
+			transitNameRu : "Орысша транзит атауы",
+			transitNameEn : "Ағылшын тіліндегі транзит атауы"
+		},
 	}
 };

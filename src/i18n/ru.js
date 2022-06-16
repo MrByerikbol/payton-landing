@@ -159,7 +159,36 @@ export default {
 			addressRu:"Адрес русский",
 			addressEn:"Адрес английский",
 			chooseServices:"Выбрать услуги"
-		}
+		},
+		transitList:{
+			mainTitle:"Транзитный список",
+			transitName:"Название транспорта",
+			yearValue:"Год",
+			transitValue:"Транзитная стоимость",
+			measureName:"Имя меры",
+			transitType:"Тип транзита"
+		},
+		transitForm:{
+			modalTitle :"Транзитная форма",
+			transitNameKz : "Название транзита на казахском языке",
+			transitNameRu : "Название транзита на русском языке",
+			transitNameEn : "Название транзита на английском языке"
+		},
+		portList:{
+			mainTitle:"Порт тізімі",
+
+			titleName : "Порт",
+			yearValue:"Год",
+			monthValue:"Месяц",
+			measureName:"Имя меры",
+			inoutName:"Тип транзита",
+			catName:"Тип продукта",
+			productValue:"Размер товара"
+		},
+		portForm:{
+			modalTitle :"Транзитная форма",
+
+		},
 	}
 
 };
