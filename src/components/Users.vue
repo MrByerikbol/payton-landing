@@ -5,15 +5,15 @@
       <b-col lg="12">
         <h3>
           <span class="bd-content-title">
-            {{$t('carnet.userList.systemUsers')}}
+            {{$t('lms.userList.systemUsers')}}
           </span>
         </h3>
       </b-col>
-      <!-- <b-col lg="12" class="mt-3">
+      <b-col lg="12" class="mt-3">
           <b-button variant="success" size="sm" class="mr-2" v-b-modal.userModal>Жана</b-button>
           <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Өңдеу</b-button>
           <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Жою</b-button>
-      </b-col> -->
+      </b-col>
       <b-col lg="5">
         <b-form-group
           :label="$i18n.locale()=='kz' ? 'Іздеу' : 'Поиск'"
@@ -35,14 +35,10 @@
         </b-form-group>
       </b-col>
       <b-col lg="4" class="pt-3">
-        <select class="form-control" v-model="sysUserType" @change="sysChange">
-          <option value=0>{{$t("comboChooseText")}}</option>
-
-          <option value=1>{{$t("carnet.sysUserTypes.1")}}</option>
-          <option value=2>{{$t("carnet.sysUserTypes.2")}}</option>
-          <option value=3>{{$t("carnet.sysUserTypes.3")}}</option>
-          <option value=4>{{$t("carnet.sysUserTypes.4")}}</option>
-          <option value=5>{{$t("carnet.sysUserTypes.5")}}</option>
+        <select  class="form-control text-center" v-model="roleId" @change="sysChange">
+          <option :value=0>{{$t("comboChooseText")}}</option>
+          <option v-for="(r,ri) in roles" :key="ri" :value="r.id">{{r.name.toUpperCase().trim()}}</option>
+          
         </select>
       </b-col>
       <b-col lg="3" class="pt-3 text-right">
@@ -65,7 +61,7 @@
       
         @row-selected="onUserSelected"
         >
-        <template v-slot:cell(userId)="{ rowSelected }">
+        <template v-slot:cell(id)="{ rowSelected }">
           <template v-if="rowSelected">
             <span aria-hidden="true">&check;</span>
             <span class="sr-only">Selected</span>
@@ -87,7 +83,7 @@
         <template #head(firstName)="data">
             <div class="text-left text-info my-2">{{$t(data.label)}}</div>
         </template>
-        <template #head(userEmail)="data">
+        <template #head(email)="data">
             <div class="text-left text-info my-2">{{$t(data.label)}}</div>
         </template>
         <template #head(phoneNumber)="data">
@@ -96,17 +92,26 @@
         <template #head(roleName)="data">
             <div class="text-left text-info my-2">{{$t(data.label)}}</div>
         </template>
-         <template #head(isBlocked)="data">
+        <template #head(isActive)="data">
+            <div class="text-left text-info my-2">{{$t(data.label)}}</div>
+        </template>
+
+        <template #head(enroll)="data">
             <div class="text-left text-info my-2">{{$t(data.label)}}</div>
         </template>
         <template v-slot:cell(roleName)="row">
           <b>
-            {{row.item.roleName=='admin' ? row.item.roleName : $t("carnet.sysUserTypes."+row.item.roleName)}}
+            {{row.item.roleName}}
           </b>
         </template>
-         <template v-slot:cell(isBlocked)="row">
-          <b-button variant="outline-danger" size="sm" @click="changeBlock(row.item.userId)">
-            {{row.item.isBlocked==0 ? $t("carnet.userList.blocking") : $t("carnet.userList.unblocking")}}
+         <template v-slot:cell(enroll)="row">
+            <b-button variant="outline-primary" size="sm" >
+              SELECT COURSES
+            </b-button>
+         </template>
+         <template v-slot:cell(isActive)="row">
+          <b-button variant="outline-danger" size="sm" @click="changeBlock(row.item.id)">
+            {{row.item.isActive==1 ? $t("lms.userList.blocking") : $t("lms.userList.unblocking")}}
           </b-button>
         </template>
       </b-table>
@@ -120,92 +125,75 @@
           
       ></b-pagination>
 
-      <b-modal id="userModal" title="Жана Тұтынушы қосу" hide-footer>
+      <b-modal id="userModal" :title="$t('lms.userForm.modalTitle')" hide-footer>
           <b-form v-on:submit.prevent="submitUser">
                 <b-form-row class="mb-3">
                     <b-col sm="auto" md="12">
-                        <label for="userType">Тұтынушы түрі</label>
-                        <select class="form-control"
-                            id="userType"
-                            v-model="userForm.userType"  
+                        <label for="roleId">{{$t('lms.userForm.userType')}}</label>
+                        <select class="form-control text-center"
+                            id="roleId"
+                            v-model="userForm.roleId"  
                         >
-                          <option value=0>Систем</option>
-                          <option value=1> Тұтынушы </option>
+                          <option :value=0>{{$t("comboChooseText")}}</option>
+                          <option v-for="(r,ri) in roles" :key="ri" :value=r.id> == {{r.name}} == </option>
                         </select>
                     </b-col>
-                    <b-col sm="auto" md="12" v-if="userForm.userType==1">
-                        <label for="loanLimit">Несие сомасы</label>
-                        <input type="number" class="form-control"
-                            id="loanLimit"
-                            v-model="userForm.loanLimit"  
-                        />
-                         
-                    </b-col>
                     <b-col sm="auto" md="12">
-                        <label for="lastName">Тек</label>
+                        <label for="lastName">{{$t('lms.userForm.lastName')}}</label>
                         <b-form-input
                             id="lastName"
                             v-model="userForm.lastName"
-                           
                             required
-                            placeholder="Тек"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" md="12">
-                        <label  for="firstName">Аты</label>
+                        <label  for="firstName">{{$t('lms.userForm.firstName')}}</label>
                         <b-form-input
                             id="firstName"
                             v-model="userForm.firstName"
-                          
                             required
-                            placeholder="Аты"
+                        ></b-form-input>
+                    </b-col>
+                     <b-col sm="auto" md="12">
+                        <label  for="thirdName">{{$t('lms.userForm.thirdName')}}</label>
+                        <b-form-input
+                            id="thirdName"
+                            v-model="userForm.thirdName"
+                            required
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" md="12">
-                        <label  for="userEmail">И-мэйл</label>
+                        <label  for="userEmail">{{$t('lms.userForm.email')}}</label>
                         <input
                             class="form-control"
                             id="userEmail"
-                            v-model="userForm.userEmail"
+                            v-model="userForm.email"
                             type="email"
                             required
-                            placeholder="И-мэйл"
                         />
                     </b-col>
                     <b-col sm="auto" md="12">
-                        <label  for="userEmail">Телефон</label>
+                        <label  for="userEmail">{{$t('lms.userForm.phoneNumber')}}</label>
                         <b-form-input
                             id="userPhone"
-                            v-model="userForm.userPhone"
+                            v-model="userForm.phoneNumber"
                             type="Text"
                             required
                             placeholder="Телефон"
                         ></b-form-input>
                     </b-col>
                     <b-col sm="auto" md="12">
-                        <label  for="userPassword">Пароль</label>
+                        <label  for="password">{{$t('lms.userForm.password')}}</label>
                         <b-form-input
-                            id="userPassword"
-                            v-model="userForm.userPassword"
+                            id="password"
+                            v-model="userForm.password"
                             type="password"
                             required
-                            placeholder="Пароль"
                         ></b-form-input>
                     </b-col>
-                    <b-col sm="auto" md="12">
-                        <label  for="userRoleId">Тұтынушылардың құқықтары</label>
-                        <b-form-select
-                            id="userRoleId"
-                            v-model="userForm.userRoleId"
-                            :options="userRoles"
-                            required
-                            placeholder="Тұтынушылардың құқықтары"
-                        ></b-form-select>
-                    </b-col>
-                    
                 </b-form-row>
-                <b-button type="submit" variant="primary" class="mr-2">Жана тұтынушы енгізу</b-button>
-                <b-button type="reset" variant="danger">Жою</b-button>
+                <b-button type="submit" variant="primary" class="mr-2">{{$t('lms.userForm.addUser')}}</b-button>
+                <b-button type="reset" variant="danger">{{$t('lms.userForm.clear')}}</b-button>
             </b-form>    
       </b-modal>
     </b-row>
@@ -215,7 +203,7 @@
 <script>
 import axios from 'axios';
 import {apiDomain,getHeader} from "../config/config";
-
+import vue from 'vue';
 export default {
 
   name: 'Users',
@@ -223,33 +211,38 @@ export default {
     return {
       fields: [
           {
-            key: 'userId',
+            key: 'Id',
             label: 'Id',
           },
           {
             key: 'lastName',
-            label: 'carnet.userList.lastName',
+            label: 'lms.userList.lastName',
           },
           {
             key: 'firstName',
-            label: 'carnet.userList.firstName',
+            label: 'lms.userList.firstName',
           },
           {
-            key: 'userEmail',
-            label: 'carnet.userList.userName',
+            key: 'email',
+            label: 'lms.userList.userName',
           },
           {
             key: 'phoneNumber',
-            label: 'carnet.userList.phoneNumber',
+            label: 'lms.userList.phoneNumber',
           },
           {
             key: 'roleName',
-            label: 'carnet.userList.role',
+            label: 'lms.userList.role',
+          },
+          
+           {
+            key: 'enroll',
+            label: 'lms.userList.enroll',
           },
           {
-            key: 'isBlocked',
-            label: 'carnet.userList.blocking',
-          }
+            key: 'isActive',
+            label: 'lms.userList.blocking',
+          },
       ],
       isBusy:false,
       totalRows:0,
@@ -262,19 +255,20 @@ export default {
 
       //begining of the form submission
       userForm:{
-        userId:0,
-        lastName:"",
+        id:0,
+        thirdName:"",
         firstName:"",
-        userEmail:"",
-        userPhone:"",
-        userPassword:"",
-        userRoleId:null,
-        userType:0,
-        loanLimit:0
+        lastName:"",
+        phoneNumber:"",
+        email:"",       
+        password:"",
+        roleId:0,
+        userRoles:[]
       },
 
       userRoles:[{value:null,text:'Кіру рөлі'}],
-      sysUserType:0
+      roles:[],
+      roleId:0
     }
   },
   methods:{
@@ -302,9 +296,9 @@ export default {
     },
     updateRecord(){
       if(this.selectedRows.length==1){
-        let userId = this.selectedRows[0].userId;
-        if(userId>0){
-          axios.get(apiDomain+'/admin/getuser/'+userId,{headers:getHeader()})
+        let Id = this.selectedRows[0].Id;
+        if(Id>0){
+          axios.get(apiDomain+'/admin/getuser/'+Id,{headers:getHeader()})
           .then(response=>{
             this.userForm=response.data;
             this.$bvModal.show('userModal')    
@@ -321,57 +315,65 @@ export default {
       
     },
     submitUser(evt){
+          this.userForm.userRoles=[];
           evt.preventDefault();
-          axios.post(apiDomain+'/admin/core/postuser/',this.userForm,{headers:getHeader()})
-            .then(response=>{
-                let alertMsg = "Сәтті аяқталды";
-                if(response.data==='dublicated'){
-                  alertMsg='Пайдаланушының электрондық поштасы бұрын тіркелген.'
-                }
-                else{
-                  this.$bvModal.hide('userModal')
-                  this.userForm={
-                        userId:0,
-                        lastName:"",
-                        firstName:"",
-                        userEmail:"",
-                        userPhone:"",
-                        userPassword:"",
-                        userRoleId:null,
-                        userType:0,
-                        loanLimit:0
-                  }
-                  this.$refs.userTable.refresh()
-                }
-                
-                this.$bvToast.toast(alertMsg, {
-                    title: 'Жетістік',
-                    autoHideDelay: 5000
-                })
-            })
-            .catch(error => {
-                //console.log(error.message)
-                this.$bvToast.toast(error.message, {
-                    title: 'Жетістік',
-                    autoHideDelay: 5000
-                })
+          if(Number(this.userForm.roleId)==0){
+            alert(vue.i18n.translate("lms.userForm.roleConfirm"));
+            return 
+          }
+          this.userForm.userRoles.push({id:this.userForm.roleId});
+         //alert(JSON.stringify(this.userForm));
+          axios.post(apiDomain+'/user/create',this.userForm,{headers:getHeader()})
+          .then(response=>{
+            let alertMsg = "Сәтті аяқталды";
+            if(response.data==='dublicated'){
+              alertMsg='Пайдаланушының электрондық поштасы бұрын тіркелген.'
             }
-        ) 
+            else{
+              this.$bvModal.hide('userModal')
+              this.userForm={
+                    id:0,
+                    thirdName:"",
+                    firstName:"",
+                    lastName:"",
+                    phoneNumber:"",
+                    email:"",       
+                    password:"",
+                    roleId:0,
+                    userRole:[]
+              }
+              this.$refs.userTable.refresh()
+            }
+            
+            this.$bvToast.toast(alertMsg, {
+                title: 'Жетістік',
+                autoHideDelay: 5000
+            })
+          })
+        .catch(error => {
+            //console.log(error.message)
+            //alert(JSON.stringify(error))
+            this.$bvToast.toast("the email has already registered !!!", {
+                title: 'ERROR',
+                variant:"danger",
+                autoHideDelay: 5000
+            })
+        }) 
     },
 
     onUserSelected(items){
       this.selectedRows=items;
     },
-    changeBlock(userId){
-      axios.post(apiDomain+'/admin/delivery/changeislbocked/'+userId,{},{headers:getHeader()}).then(()=>{
+    changeBlock(id){
+      axios.post(apiDomain+'/user/changestatus',{userId:id},{headers:getHeader()}).then(()=>{
         this.$refs.userTable.refresh();
       });
     },
     userProvider(ctx){
         //alert("yes");
         this.isBusy = false
-        ctx.sysUserType=this.sysUserType;
-        let promise = axios.post(apiDomain+'/admin/delivery/userlist',ctx,{headers:getHeader()});
+        ctx.roleId=this.roleId;
+        let promise = axios.post(apiDomain+'/user/list',ctx,{headers:getHeader()});
         return promise.then((response) => {
           const result = response.data;
           this.isBusy = false
@@ -383,12 +385,10 @@ export default {
           return []
         })
     },
-    getRefs(refType){
-       axios.get(apiDomain+'/admin/delivery/refs/'+refType,{headers:getHeader()})
+    getRefs(){
+       axios.post(apiDomain+'/user/rolelist',{},{headers:getHeader()})
           .then(response=>{
-              if(refType==3){
-                this.userRoles=this.userRoles.concat(response.data);
-              }
+              this.roles = response.data;
           })
           .catch(error => {
               //console.log(error.message)
@@ -396,6 +396,9 @@ export default {
           }
       ) 
     }
+  },
+  created(){
+    this.getRefs()
   }
 }
 </script>

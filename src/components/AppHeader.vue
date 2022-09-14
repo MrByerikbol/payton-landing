@@ -1,32 +1,34 @@
 <template>
   <div>
-  <b-navbar toggleable="lg" type="dark" variant="info" class="fixed-top">
+  <b-navbar toggleable="lg" type="dark" variant="primary" class="fixed-top">
     <b-navbar-brand href="#">{{$t('logoName')}}</b-navbar-brand>
     <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
     <b-collapse id="nav-collapse" is-nav>
-      <b-navbar-nav>
+      <b-navbar-nav class="text-uppercase">
         <b-nav-item  href="/#/users">
           {{$t('mainMenu.users')}}
         </b-nav-item>
-        <b-nav-item  href="/#/objects">
-          {{$t('mainMenu.wareHouse')}}
+        
+        <b-nav-item  href="/#/acourse">
+          {{$t('mainMenu.courseAndModule')}}
         </b-nav-item>
         
-        <b-nav-item  href="/#/news">
-          {{$t('mainMenu.news')}}
+        <b-nav-item  href="/#/lectures">
+          <span class="text-warning font-weight-bold">{{$t('mainMenu.lecture')}}</span>
         </b-nav-item>
-        <b-nav-item  href="/#/forum">
-          {{$t('mainMenu.forum')}}
+        <b-nav-item  href="/#/labs">
+          <span >{{$t('mainMenu.lab')}}</span>
         </b-nav-item>
-        <b-nav-item  href="/#/transit">
-          Транзит
+         <b-nav-item  href="/#/video">
+          <span class="text-warning font-weight-bold">{{$t('mainMenu.video')}}</span>
         </b-nav-item>
-        <b-nav-item  href="/#/port">
-          Порт
+        <b-nav-item  href="/#/servers">
+          {{$t('mainMenu.server')}}
         </b-nav-item>
-        <b-nav-item  href="/#/objects">
-          {{$t('mainMenu.cars')}}
-        </b-nav-item>
+
+        <!-- <b-nav-item  href="/#/labs">
+          <span class="text-warning font-weight-bold">{{$t('mainMenu.test')}}</span>
+        </b-nav-item> -->
       </b-navbar-nav>
 
       <!-- Right aligned nav items -->
@@ -98,16 +100,13 @@ export default {
    
   
     hasRole(roleName){
-      let roleNames = this.loginedUser.roles;
-     
+      let roleNames = this.loginedUser.userRoles;
       if(roleNames.length>0){
         //alert(JSON.stringify(roleNames));
         for(let r=0;r<roleNames.length;r++){
           
-          if(roleNames[r].roleName===roleName){
-            
+          if(roleNames[r].name===roleName){
             return true;
-            
           }
         }
       }

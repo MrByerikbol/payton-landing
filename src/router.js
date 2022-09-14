@@ -2,6 +2,7 @@ import Vue from 'vue';
 import Router from 'vue-router';
 //components
 import Full from '@/containers/Full';
+
 import Login from '@/components/Login';
 import Users from '@/components/Users';
 import AfterAuth from '@/components/AfterAuth';
@@ -10,7 +11,23 @@ import News from '@/components/ecarnet/news/News';
 import Forum from '@/components/ecarnet/forum/Forum';
 import Transit from '@/components/ecarnet/transit/Transit';
 import Port from '@/components/ecarnet/port/Port';
+import Hall from '@/components/ecarnet/hall/Hall';
 import ObjectModal from '@/components/ecarnet/ObjectModal'
+import InternationalHallMap from '@/components/ecarnet/InternationalHallMap'
+import CourseModule from '@/components/lms/CourseModule'
+import Server from '@/components/lms/Server'
+import Labs from '@/components/lms/Lab'
+import Lectures from '@/components/lms/Lecture'
+import Video from '@/components/lms/Video'
+//begining of the landing page of system
+import Landing from '@/containers/Landing';
+import Intro from '@/components/lmslanding/Intro';
+
+import Course from '@/components/lmslanding/Course';
+import ContentView from '@/components/lmslanding/ContentView';
+import Lab from '@/components/lmslanding/Lab';
+import LectureView from '@/components/lmslanding/LectureView';
+
 Vue.use(Router);
 export default new Router({
    
@@ -26,15 +43,89 @@ export default new Router({
             component: AfterAuth,
         },
         {
+            path:'/landing',
+            redirect:'/intro',
+            component: Landing,
+            children: [
+                {
+                    path:'/intro',
+                    name:'Intro',
+                    component: Intro
+
+                },
+                {
+                    path:'/course/:courseId',
+                    name:'Course',
+                    component: Course,
+                    children: [
+                        {
+                            path:'/course/:courseId/contentview/:contenttype/:contentid',
+                            name:'ContentView',
+                            component:ContentView
+                        }
+                        
+                    ]
+                },
+                {
+                    path:'/lab/:moduleId',
+                    name:'Lab',
+                    component: Lab,
+                    // children: [
+                    //     {
+                    //         path:'/course/:courseId/contentview/:contenttype/:contentid',
+                    //         name:'ContentView',
+                    //         component:ContentView
+                    //     }
+                        
+                    // ]
+                },
+                
+                {
+                    path:'/lectureview/:lectureId',
+                    name:"LectureView",
+                    component: LectureView
+                }
+            ]
+        },
+        {
             path: '/',
             redirect: '/users',
-            
             component: Full,
             children: [
                 {
                     path: '/users',
                     name: 'Users',
                     component: Users,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/acourse',
+                    name: 'Course',
+                    component: CourseModule,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/servers',
+                    name: 'Server',
+                    component: Server,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/labs',
+                    name: 'Labs',
+                    component: Labs,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/lectures',
+                    name: 'Lectures',
+                    component: Lectures,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/video',
+                    name: 'Video',
+                    component: Video,
                     meta:{requiresAuth:true}
                 },
                 {
@@ -59,6 +150,18 @@ export default new Router({
                     path: '/map/:id',
                     name: 'Map',
                     component: ObjectModal,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/hall',
+                    name: 'InternationalHallMap',
+                    component: InternationalHallMap,
+                    meta:{requiresAuth:true}
+                },
+                {
+                    path: '/listhall',
+                    name: 'listhall',
+                    component: Hall,
                     meta:{requiresAuth:true}
                 },
                 {

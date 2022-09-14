@@ -1,0 +1,224 @@
+<template>
+    <b-row class="pt-2">
+        <b-col lg="12">
+            <b-row>
+                <b-col class="text-right" lg="12">
+                     <p class="h5 mb-2">
+                         <b-icon-eye size="lg" variant="primary" @click="preview"></b-icon-eye>
+                     </p>
+                 
+                </b-col>
+                <b-col lg="12">
+                    
+                    <b-row v-for="(l,li) in dbComps" :key="li">
+                        <b-col lg="1">
+                            {{li+1}}.
+                        </b-col>
+                        <b-col class="text-uppercase text-primary">
+                          
+                            {{
+                                l.compType==1 ? $t("lms.image") :
+                                l.compType==2 ? $t("lms.text") : 
+                                l.compType==3 ? $t("lms.video") : $t("lms.scorm")
+                            
+                            }}
+                        </b-col>
+                        
+                        <b-col lg="1">
+                            <b-icon-arrow-bar-up variant="primary" ></b-icon-arrow-bar-up>
+                        </b-col>
+                        <b-col lg="1">
+                           <b-icon-arrow-bar-down variant="danger" ></b-icon-arrow-bar-down> 
+                        </b-col>
+                        <b-col lg="1" class="text-right">
+                            
+                            <b-icon-trash variant="danger" @click="delDbComp(l.compId)" ></b-icon-trash> 
+                        </b-col>
+                    </b-row>
+                    <b-form v-on:submit.prevent="createLab">
+                        <b-form-row class="mb-3">
+                            
+                            <b-col lg="12" class="py-2">
+
+                                <b-button size="sm" variant="outline-primary" class="mr-1" @click="addLabComps(1)">ADD IMAGE</b-button>
+                                <b-button size="sm" variant="success" class="mr-1" @click="addLabComps(2)">ADD TEXT</b-button>
+                                <b-button size="sm" variant="outline-danger" class="mr-1" @click="addLabComps(3)">ADD VIDEO</b-button>
+                                <b-button size="sm" variant="warning" class="mr-1" @click="addLabComps(4)">ADD SCORM</b-button>
+                                <b-button size="sm" variant="outline-info" class="mr-1" @click="addLabComps(5)">ADD COMMAND</b-button>
+
+                            </b-col>
+
+                            <b-col sm="auto" lg="12" v-for="(c,ci) in labComps" :key="ci">
+                                <b-form-file
+                                    v-if="c.type==4"
+                                    v-model="c.scorm"
+                                    :state="Boolean(c.scorm)"
+                                    ref="scorm"
+                                    placeholder="Choose a scorm file"
+                                    browse-text="Select file"
+                                    drop-placeholder="Drag file here..."
+                                    class="mb-1"
+                                ></b-form-file>
+                                <b-form-file
+                                    v-if="c.type==1"
+                                    v-model="c.image"
+                                    ref="image"
+                                    :state="Boolean(c.image)"
+                                    placeholder="Choose a image"
+                                    browse-text="Select file"
+                                    drop-placeholder="Drag file here..."
+                                    class="mb-1"
+                                ></b-form-file>
+                                <VueEditor toolbar="toolbar" class="mb-1" v-if="c.type==2"  v-model="c.content"></VueEditor>
+                                
+                                <textarea class="mb-1 form-control" v-if="c.type==5"  v-model="c.content"></textarea>
+
+                                <input class="mb-1 form-control" 
+                                    v-if="c.type==3" v-model="c.content" placeholder="Please enter embedded code"/>
+
+                                <div class="w-100 text-right">
+                                    <b-icon-trash variant="danger" v-model="c.trash" @click="delComp(ci)"></b-icon-trash>
+                                </div>
+                            </b-col>
+                            
+
+                           
+
+                            <b-row class="pt-2 text-right">
+                                <b-col lg="12" class="text-right" v-if="labComps.length>0">
+                                    <b-button size="sm" variant="primary" class="mr-2" type="submit">{{$t("lms.add")}}</b-button>
+                                    <b-button size="sm" variant="danger" @click="clearForm">{{$t("lms.clear")}}</b-button>
+                                </b-col>
+                            </b-row>
+                        </b-form-row>
+                    </b-form>
+                </b-col>
+            </b-row>
+      </b-col>
+      <b-modal id="labPreview" :title="$t('lms.labPreview')" hide-footer size="lg">
+          <LabPreview :labId="labId"></LabPreview>
+      </b-modal>
+    </b-row>
+</template>
+
+<script>
+import axios from 'axios';
+import {apiDomain,getHeader,getMultipartHeader} from "@/config/config";
+
+import { VueEditor } from 'vue2-quill-editor'
+import  LabPreview  from '@/components/lms/LabPreview'
+
+import vue from "vue"
+export default {
+    name:"LabBuilder",
+    props:["labId"],
+
+    components:{
+        VueEditor,
+        LabPreview
+    },
+    data(){
+        return {
+           
+            dbComps:[],
+            labComps:[],
+
+            content: "",
+
+            toolbar: [
+                [{ header: [1, 2, 3, 4, 5, 6,  false] }],
+                ['bold', 'italic', 'underline','strike'],
+                ['image', 'code-block'],
+                ['link'],
+                [{ 'script': 'sub'}, { 'script': 'super' }],
+                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                ['clean']
+            ]
+           
+        }
+    },
+    methods:{
+        clearForm(){
+            this.labComps = [];
+        },
+        preview(){
+            this.$bvModal.show("labPreview");
+        },
+        delComp(i){
+            this.labComps.splice(i,1)
+        },
+        addLabComps(p){
+            this.labComps=[];
+            this.labComps.push({type:p});
+
+        },
+        createLab(){
+           
+            if(this.labComps.length>0){
+                let comp = this.labComps[0];
+               
+                let formData = new FormData();
+                formData.append("labId",this.labId);
+                formData.append("compType",comp.type);
+                if(comp.type == 1){//image
+                    formData.append("image",comp.image);    
+                }
+                if(comp.type == 4){//scorm
+                    formData.append("scorm",this.$refs.scorm.files[0])
+                }
+                formData.append("description",comp.content);
+                axios.post(apiDomain+'/lab/createdetailfile',formData,{headers:getMultipartHeader()})
+                .then(response=>{
+                    if(response.data=='success'){
+                        this.labComps=[];
+                        this.$bvToast.toast(vue.i18n.translate("lms.detailSuccess"), {
+                            title: vue.i18n.translate("system.successTitle"),
+                            autoHideDelay: 5000,
+                            variant:"success"
+                        });
+                        this.listComps(this.labId);
+                    }
+                })
+                .catch(error => {
+                    alert(error.message);
+                })
+            }
+            
+            
+                    
+
+        },
+        delDbComp(compId){
+            let warn = confirm(vue.i18n.translate("system.confirmMsg"));
+            if(warn){
+                axios.post(apiDomain+'/lab/delcomp',{compId:compId},{headers:getHeader()})
+                .then(()=>{
+                    this.listComps(this.labId);
+                })
+                .catch(error => {
+                    alert(error.message);
+                })   
+            }
+            
+        },
+        listComps(labId){
+             axios.post(apiDomain+'/lab/complist',{labId:labId},{headers:getHeader()})
+            .then(response=>{
+                this.dbComps = response.data;
+            })
+            .catch(error => {
+                alert(error.message);
+            })        
+        }
+    },
+
+    created: function(){
+       this.listComps(this.labId);
+    }
+}
+</script>
+
+
+
+
+

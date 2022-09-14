@@ -29,8 +29,15 @@ import 'bootstrap/dist/css/bootstrap.css'
 import 'bootstrap-vue/dist/bootstrap-vue.css'
 import 'vue-search-select/dist/VueSearchSelect.css' 
 import {BootstrapVue,IconsPlugin} from 'bootstrap-vue'
+
+
+
 Vue.use(IconsPlugin)
 Vue.use(BootstrapVue)
+
+
+
+
 
 
 // This imports all the layout components such as <b-container>, <b-row>, <b-col>:
@@ -76,17 +83,17 @@ Vue.use(vuexI18n.plugin, store, {
 	moduleName: 'i18n',
 	onTranslationNotFound (locale, key) {
 
-		return new Promise((resolve, reject) => {
-      axios.post(apiDomain+'/login/translations'
-      ,{locale: locale, key:key},{headers:getHeader()})
-			.then((result) => {
+		// return new Promise((resolve, reject) => {
+    //   axios.post(apiDomain+'/login/translations'
+    //   ,{locale: locale, key:key},{headers:getHeader()})
+		// 	.then((result) => {
 
-				resolve(result.data);
-      })
-      .catch(()=>{
-        reject();
-      })
-		});
+		// 		resolve(result.data);
+    //   })
+    //   .catch(()=>{
+    //     reject();
+    //   })
+		// });
 
 	}}
 );
@@ -103,6 +110,7 @@ import {sync} from 'vuex-router-sync';
 sync(store, router);
 
 new Vue({
+  
   router,
   store,
   render: h => h(App),

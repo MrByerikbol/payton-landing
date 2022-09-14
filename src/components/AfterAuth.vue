@@ -12,39 +12,50 @@
                 'setLoginedUser'
             ]),
             getLoginedUser(result){
-                axios.post(apiDomain+'/admin/delivery/getlogineduser',{},{headers:getHeader()})
-                .then(response=>{
-                    //alert("gol yum maani hezee ireheer bna ");
-                    //state.loginedUser=response.data;
-                     window.localStorage.setItem("loginedUser",JSON.stringify(response.data));
-                     //alert("mina hota "+ window.localStorage.getItem("loginedUser"));
-                     this.setLoginedUser();
-                     result.roles.forEach(r => {
-                        if(r.roleName=='admin'){
-                            //this.$router.push({name:'Deliveries'});
-                            window.location.href = "/#/users";         
-                            return;
-                        }
-                    });
-                })
-                .catch(error => {
-                    //console.log(error.message)
-                    this.$bvToast.toast(error.message, {
-                        title: 'алдаа',
-                        autoHideDelay: 5000
-                    })
-                })   
+                //alert(JSON.stringify(result));
+                window.localStorage.setItem("loginedUser",JSON.stringify(result));
+                    //alert("mina hota "+ window.localStorage.getItem("loginedUser"));
+                    this.setLoginedUser();
+                    result.userRoles.forEach(r => {
+                    if(r.name=='ADMIN'){
+                        //this.$router.push({name:'Deliveries'});
+                        window.location.href = "/#/users";         
+                        return;
+                    }
+                });
+                // axios.get(apiDomain+'/logineduser',{headers:getHeader()})
+                // .then(response=>{
+                //     alert(JSON.stringify(response.data));
+                //     //alert("gol yum maani hezee ireheer bna ");
+                //     //state.loginedUser=response.data;
+                //      window.localStorage.setItem("loginedUser",JSON.stringify(response.data));
+                //      //alert("mina hota "+ window.localStorage.getItem("loginedUser"));
+                //      this.setLoginedUser();
+                //      result.roles.forEach(r => {
+                //         if(r.roleName=='admin'){
+                //             //this.$router.push({name:'Deliveries'});
+                //             window.location.href = "/#/users";         
+                //             return;
+                //         }
+                //     });
+                // })
+                // .catch(error => {
+                //     //console.log(error.message)
+                //     this.$bvToast.toast(error.message, {
+                //         title: 'алдаа',
+                //         autoHideDelay: 5000
+                //     })
+                // })   
             }
         },
         created(){
-            let promise = axios.get(apiDomain+'/admin/login/getlogineduser',{headers:getHeader()});
+            let promise = axios.get(apiDomain+'/logineduser',{headers:getHeader()});
             return promise.then((response) => {
                 const result = response.data;
                 this.getLoginedUser(result);
                 //alert(JSON.stringify(result));
                
             }).catch(error => {
-                alert(error.message);
                 this.$router.push({name:'Login'});
             });
         }

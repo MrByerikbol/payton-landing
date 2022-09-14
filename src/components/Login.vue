@@ -48,8 +48,8 @@
 </template>
 <script>
   import axios from 'axios';
-  import {apiDomain,loginUrl} from "../config/config";
-  const cl = btoa("devglan-client:devglan-secret");
+  import {getHeader,loginUrl} from "../config/config";
+ 
   const authUser = {};
   export default {
        name : "Login",
@@ -62,47 +62,29 @@
         }
       },
       methods:{
-        handleLoginFormSubmit () {
-          //alert("the form submit handled");
-          axios.request({
-            baseURL: apiDomain,
-            url: loginUrl,
-            withCredentials: true,
-            method: "post",
-
-            crossdomain: true,
-            data: "username="+this.login.username+"&password="+this.login.password+"&grant_type=password",
-
-            headers: {
-              'Authorization': 'Basic ' +cl,
-              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-            }
-          }).then(response=> {
-            if(response.status===200){
-              authUser.access_token=response.data.access_token;
-              authUser.refresh_token = response.data.refresh_token;
-
+        handleLoginFormSubmit(){
+          //alert(JSON.stringify(header));
+          axios.post(loginUrl,{
+            'username':this.login.username,
+            'password':this.login.password
+          }, {headers: getHeader()})
+          .then((res)=>{
+            if(res.status===200){
+              authUser.access_token=res.data.access_token;
+              authUser.refresh_token = res.data.refresh_token;
               window.localStorage.setItem('authUser',JSON.stringify(authUser));
               this.$router.push({name:'AfterAuth'});
-                 
             }
-
-
-
-          }).catch(function (error) {
-            //console.log(error);
-
-            if(error.response.status===400){
+            if(res.status===401){
               alert("Сіз енгізген ақпарат дұрыс емес.");
             }
-            else {
-              //alert("Алдаа үүслээ та дахин оролдоно уу .");
-              console.log("Server de hatelikter shihti");
-
-            }
+          })
+          .catch(error => {
+              alert("Сіз енгізген ақпарат дұрыс емес.");
 
           });
         }
+        
       }        
   }
 </script>

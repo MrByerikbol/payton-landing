@@ -1,0 +1,338 @@
+<template>
+    <b-row class="pt-5 pb-4 text-light" id="labContainer">
+        <b-col lg="4" >
+            <b-card bg-variant="dark" class="mb-1" style="position:relative; overflow-y:auto; height:100vh">    
+                <b-list-group>
+                    <b-list-group-item variant="dark"   class="flex-column align-items-start">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h4 class="mb-1 mr-auto" >{{lObject.labName}}</h4>
+                        </div>
+                        <p class="mb-1">
+                            {{lObject.labText}}
+                        </p>
+                        <div class="w-100 mb-1" v-for="(l,li) in lObject.details" :key="li">
+                           
+
+                            <div v-html="l.description" v-if="l.compType==2"></div>
+                            <b-img-lazy 
+                                center
+                                v-if="l.compType==1"
+                                fluid
+                                height=200
+                                rounded
+                                :src="'http://localhost:9090/server/image?imagePath='+l.compPath"
+                            ></b-img-lazy>   
+                            <div class="w-100" v-if="l.compType==3">
+                                <iframe class="w-100" style="height:300px" :src="'https://www.youtube.com/embed/'+l.description+'?rel=0'" allowfullscreen></iframe>
+                            </div>
+                            
+                            <CodeEditor
+                            v-if="l.compType==5"
+                            :display_language="false" 
+                            :read_only="true" width="100%" :value="l.description"  z_index="99900000000"></CodeEditor>
+                        </div>
+
+                    
+                    </b-list-group-item>
+                </b-list-group>
+            </b-card>
+        </b-col>
+        
+        <b-col lg="8" >
+            <b-card bg-variant="dark" class="mb-1">    
+                <b-list-group>
+                    <b-list-group-item variant="dark"   class="flex-column align-items-start">
+                        <b-tabs content-class="mt-3" align="center" @input="tabClick" >
+                            <b-tab  v-for="(m,mi) in filteredMachines" :key="mi" :title="m.name">
+                                <div ref="machines" class="w-100"></div> 
+                            </b-tab>
+                        </b-tabs>
+                    </b-list-group-item>
+                </b-list-group>
+            </b-card>
+        </b-col>
+        
+
+    </b-row>
+</template>
+<script crossorigin="*.*">
+
+import CodeEditor from 'simple-code-editor';
+import Guacamole from 'guacamole-common-js';
+import Terminal from '@/components/lmslanding/Terminal';
+import axios from 'axios';
+import vue from 'vue';
+
+import {apiDomain,backendDomain,loginUrl,webSocket,getHeader} from "@/config/config";
+export default {
+   
+   components: {
+    CodeEditor, 
+    Terminal
+      
+   },
+   name:"Lab",
+   data(){
+       return {
+           code:`sudo docker cp /cal/dt/.  main:/opt/t`,
+
+           //BANDITguacdClass:null,
+           BANDITguacdInstance:null,
+           guacTunnel : null,
+           guacClient : null,
+           guacKeyboard:null,
+           machine:null,
+
+           stompClient:null,
+
+           machines:{
+               vpc:"192.168.0.0/16",
+               machines:[
+                    {
+                        name:"GATEWAY",
+                        ami:"ami-05851a213ff558235",
+                        privateIp:"192.168.10.10/24",
+
+                        localIp:"192.168.10.10",
+
+                        hasPublicIp:true,
+                        instanceType:"t3.micro",
+                        machine:null,
+                    },
+
+                    {
+                        name:"WINDOWS",
+                        ami:"ami-0de317296da97dc7e",
+                        privateIp:"192.168.5.5/24",
+
+                        localIp:"192.168.5.5",
+                        hasPublicIp:false,
+                        instanceType:"t3.micro",
+                        machine:null,
+                        protocol:"RDP",
+                        userName:"Administrator",
+                        password:"Kazl4bs",
+                        guacKeyboard:null,
+                    },
+                    {
+                        name:"LINUX",
+                        ami:"ami-0c325ddeb20b684ad",
+                        privateIp:"192.168.7.7/24",
+                        localIp:"192.168.7.7",
+                        hasPublicIp:false,
+                        instanceType:"t3.micro",
+                        machine:null,
+                        protocol:"SSH",
+                        userName:"alanmarshall",
+                        password:"Awesomesauce123",
+                        guacKeyboard:null,
+                    }
+               ],
+               
+               tag:{
+                   "key":"somekey",
+                   "value":"someid"
+               }
+           },
+           connection:null,
+           guacdIp :null,
+           guacInstance:null,
+           filteredMachines:[],
+           moduleId:0,
+           dbLabs:[],
+           lObject:{}
+       }
+   },
+   methods:{
+       listLabs(moduleId){
+            axios.post(apiDomain+'/landing/module/labs',{moduleId:Number(moduleId)},{headers:getHeader()})
+
+            .then(response=>{
+                this.dbLabs=response.data;
+                //alert(JSON.stringify(this.dbLabs));
+                this.lObject=this.dbLabs[0];
+
+            })
+            .catch(error => {
+                //console.log(error.message)
+                this.$bvToast.toast(error.message, {
+                    title: 'error',
+                    autoHideDelay: 5000
+                })
+            }) 
+       },
+        tabClick(index){
+            
+
+            this.setupBanditMachine(this.filteredMachines[index]);
+            if(this.guacInstance!=null){
+                this.connectGuacd(this.guacInstance,this.filteredMachines[index]);
+                
+                this.$refs.machines[index].innerHTML="";
+
+                this.$refs.machines[index].append(this.filteredMachines[index].machine);
+
+                this.setKeyboard(this.filteredMachines[index].guacKeyboard, this.guacClient);
+            }
+            
+
+        },
+        setKeyboard(guacKeyboard,guacInstance){
+        
+            guacKeyboard.onkeydown = function (keysym) {
+                guacInstance.sendKeyEvent(1, keysym);
+            };
+            
+            guacKeyboard.onkeyup = function (keysym) {
+                guacInstance.sendKeyEvent(0, keysym);
+            };
+                
+        },
+
+        connect() {
+            let fun ;
+            this.connection =new WebSocket(webSocket+'/vm/state');
+            let cont = this;
+            this.connection.onmessage = function(data) {
+                console.log(data.data)
+                let result = JSON.parse(data.data);
+                if(result.machinesUp){
+                    cont.guacdIp = result.guacdIp;
+                    clearInterval(fun);
+                    cont.filteredMachines=cont.machines.machines.filter((f)=>!f.hasPublicIp);
+                    //cont.setupBanditMachine()
+                }
+            }
+            let t = this;
+            this.connection.onopen = function(event) {
+                fun = setInterval(()=>{
+                    let d = {"key":"somekey", "value":"someid"};
+                    t.connection.send(JSON.stringify(d));
+                },2000);
+            }
+        },
+        
+        turnOnMachines(){
+            axios.post(backendDomain+'/v1/vms/create',this.machines,{headers:getHeader()})
+            .then(response=>{
+                
+                let r = response.data;
+                if(r.success){//eger barlikh machinalar koterilgen jagdaida
+                    this.connect();
+                }  
+            })
+            .catch((error) => {
+                let errorMsg = vue.i18n.translate("lms.machineTurnOnError");
+                //console.log(error.message)
+                this.$bvToast.toast(error.message, {
+                    title: 'алдаа',
+                    autoHideDelay: 5000
+                })
+            })     
+        },
+     
+
+
+        // testRef(){
+        //     // this.$refs.machines[0].append("<h1>zaya</h1>")
+        //     this.machines.machines.filter((f)=>!f.hasPublicIp).forEach((m,i)=>{
+        //         // alert(i);
+        //         // alert(m.machine)
+        //         //m.machine
+                
+        //         this.$refs.machines[i].append(m.machine);
+        //     });
+        // },
+        createInstance(){
+            // server ip : 13.51.158.185:8080
+            var guac_tunnel = new Guacamole.WebSocketTunnel("ws://13.51.158.185:8080/vm/stream");
+            var guac = new Guacamole.Client(guac_tunnel);
+            this.guacTunnel = guac_tunnel;
+            this.guacClient = guac;
+            
+            return guac;
+        },
+		
+		connectGuacd(guac,m){
+            
+            guac.onerror = function(error) {
+                //alert(error);
+            };
+            //subnet alu kerek //mashinani kotergen kezdegi zatti mindetti turde engizu
+           
+            guac.connect("PUBLIC_IP="+this.guacdIp+""+"&LOCAL_IP="+m.localIp+"&HEIGHT=500&WIDTH=800&PROTOCOL="+m.protocol+"&USERNAME="+m.userName+"&PASSWORD="+m.password+"");
+
+            window.onunload = function() {
+                guac.disconnect();
+            }
+            var mouse = new Guacamole.Mouse(guac.getDisplay().getElement());
+            mouse.onmousedown = 
+            mouse.onmouseup   =
+            mouse.onmousemove = function(mouseState) {
+                guac.sendMouseState(mouseState);
+            };
+            
+            // Keyboard
+            let keyboard = new Guacamole.Keyboard(document);
+            //keyboard.listenTo(document);
+            m.guacKeyboard = keyboard;
+        },
+        
+
+       
+        displayMachine(guac,m){  
+            m.machine=guac.getDisplay().getElement();
+        },
+        setupBanditMachine(m){
+           
+                let BANDITguacdInstance = this.createInstance();
+                this.guacInstance = BANDITguacdInstance;
+
+
+                //alert(BANDITguacdInstance);
+                if(BANDITguacdInstance && this.guacdIp !=null){
+                    
+                    this.displayMachine(BANDITguacdInstance,m);
+                    //this.connectGuacd(BANDITguacdInstance,m);
+                
+                }   
+           
+            
+        }
+   },
+   created(){
+       console.log("all the refs",this.$refs.terminal);
+       this.turnOnMachines();
+       this.moduleId = this.$route.params.moduleId;
+       this.listLabs(this.moduleId);
+   },
+   watch: {
+        $route(to, from) {
+            //console.log(to);
+            this.moduleId = this.$route.params.moduleId;
+            this.listLabs(this.moduleId);
+        }
+    } 
+}
+</script>
+<style scoped>
+/* width */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  background: #f1f1f1; 
+}
+ 
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: #888; 
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #555; 
+}
+</style>

@@ -1,7 +1,10 @@
-//export const  apiDomain = "http://localhost:8082";
-export const apiDomain="";
+export const  apiDomain = "http://localhost:9090";
+export const  backendDomain = "http://13.51.158.185:8080";
+export const  webSocket = "ws://13.51.158.185:8080";
 
-export const loginUrl = apiDomain+"/oauth/token";
+//export const apiDomain="";
+
+export const loginUrl = apiDomain+"/syslogin";
 export const getHeader = function(){
   const tokenData = JSON.parse(window.localStorage.getItem("authUser"));
   if(tokenData){
