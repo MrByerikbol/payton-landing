@@ -2,17 +2,16 @@
     <b-row class="pt-2">
         <b-col lg="12">
             <b-row>
-              
                 <b-col lg="12" class="mb-1" v-for="(l,li) in lab.details" :key="li">
                     
-                    <div v-html="l.description" v-if="l.compType==2"></div>
+                    <div class="ql-editor" v-html="l.description" v-if="l.compType==2"></div>
                     <b-img-lazy 
                         center
                         v-if="l.compType==1"
                         fluid
                         height=200
                         rounded
-                        :src="'http://localhost:9090/server/image?imagePath='+l.compPath"
+                        :src="''+fileServer()+'/server/image?imagePath='+l.compPath"
                     ></b-img-lazy>   
                     <div class="w-100" v-if="l.compType==3">
                         <iframe class="w-100" style="height:600px" :src="'https://www.youtube.com/embed/'+l.description+'?rel=0'" allowfullscreen></iframe>
@@ -36,7 +35,7 @@ import CodeEditor from 'simple-code-editor';
 import vue from "vue"
 export default {
     name:"Lab",
-    props:["labId"],
+    props:["labId","courseId"],
     components:{
         CodeEditor
     },
@@ -46,11 +45,22 @@ export default {
            lab:{} 
         }
     },
-   
+    methods:{
+        fileServer(){
+            return apiDomain;
+        },
+    },
     created: function(){
-        axios.post(apiDomain+'/lab/labpreview',{labId:this.labId},{headers:getHeader()})
+        axios.post(apiDomain+'/lab/labpreview',{labId:this.labId,courseId:this.courseId},{headers:getHeader()})
         .then(response=>{
-            this.lab = response.data;
+            if(Number(this.labId)>0){
+                this.lab = response.data;
+            }
+            if(Number(this.courseId)>0){
+                this.lab={};
+                this.lab.details=response.data;
+            }
+            
         })
         .catch(error => {
             alert(error.message);

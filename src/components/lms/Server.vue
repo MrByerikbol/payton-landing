@@ -94,7 +94,7 @@
           <b-img-lazy v-bind="mainProps" 
             width=200
             rounded
-            :src="'http://localhost:9090/server/image?imagePath='+row.item.imagePath"
+            :src="''+fileServer()+'/server/image?imagePath='+row.item.imagePath"
            :alt="row.item.serverName"></b-img-lazy>
         </template>
       </b-table>
@@ -107,9 +107,9 @@
           class="my-0"
           
       ></b-pagination>
-      <b-modal id="serverModal" :title="$t('lms.serverList.createServer')" hide-footer size="xl" @hidden="sysChange">
-          <ServerForm :sysChange="sysChange"></ServerForm>
-      </b-modal>
+      
+      <ServerForm :reload="sysChange" ref="sForm"></ServerForm>
+      
      
     </b-row>
 
@@ -150,6 +150,10 @@ export default {
             label: 'lms.serverList.imagePath',
           },
           {
+            key: 'vps',
+            label: 'VPS',
+          },
+          {
             key: 'isActive',
             label: 'lms.courseList.status',
           }
@@ -160,53 +164,43 @@ export default {
       perPage: 20,
       tableVariant:'light',
       filter:"",
-      selectMode:'multi',
+      selectMode:'single',
       selectedRows:[],
     }
   },
   methods:{
+    fileServer(){
+        return apiDomain;
+    },
     sysChange(){
       this.$refs.serverTable.refresh();  
     },
-    // deleteRecord(){
-    //   let warn = confirm("Сіз сенімдісіз бе ?");
-    //   if(warn){
-    //     if(this.selectedRows.length>0){
-    //       axios.post(apiDomain+'/admin/deleterecord/',this.selectedRows,{headers:getHeader()})
-    //         .then(response=>{
-    //           this.$refs.userTable.refresh();  
-    //         })
-    //         .catch(error => {
-    //             //console.log(error.message)
-    //             this.$bvToast.toast(error.message, {
-    //                 title: 'Кате',
-    //                 autoHideDelay: 5000
-    //             })
-    //         }) 
-    //     }
-    //   }
+    deleteRecord(){
+      let warn = confirm("Сіз сенімдісіз бе ?");
+      if(warn){
+        if(this.selectedRows.length>0){ 
+          axios.post(apiDomain+'/server/delserver',this.selectedRows,{headers:getHeader()})
+          .then(()=>{
+            this.sysChange();
+          })
+          .catch(error => {
+            //console.log(error.message)
+              this.$bvToast.toast(error.message, {
+              title: 'Кате',
+              autoHideDelay: 5000
+            })
+          }) 
+        }
+      }
+    },
+
+    updateRecord(){
+      if(this.selectedRows.length==1){
+        let Id = this.selectedRows[0].serverId;
+        this.$refs.sForm.currentServer(Id); 
+      }
       
-    // },
-    // updateRecord(){
-    //   if(this.selectedRows.length==1){
-    //     let Id = this.selectedRows[0].Id;
-    //     if(Id>0){
-    //       axios.get(apiDomain+'/admin/getuser/'+Id,{headers:getHeader()})
-    //       .then(response=>{
-    //         this.userForm=response.data;
-    //         this.$bvModal.show('userModal')    
-    //       })
-    //       .catch(error => {
-    //           //console.log(error.message)
-    //           this.$bvToast.toast(error.message, {
-    //               title: 'алдаа',
-    //               autoHideDelay: 5000
-    //           })
-    //       }) 
-    //     }
-    //   }
-      
-    // },
+    },
    
 
     onUserSelected(items){

@@ -12,7 +12,7 @@
                         fluid
                         height=200
                         rounded
-                        :src="'http://localhost:9090/server/image?imagePath='+l.compPath"
+                        :src="'http://'+fileServer()+'/server/image?imagePath='+l.compPath"
                     ></b-img-lazy>   
                     <div class="w-100" v-if="l.compType==3">
                         <iframe class="w-100" style="height:600px" :src="'https://www.youtube.com/embed/'+l.description+'?rel=0'" allowfullscreen></iframe>
@@ -44,7 +44,13 @@ export default {
            lab:{}
        }
     },
+    methods: {
+        fileServer(){
+            return apiDomain;
+        },
+    },
     created(){
+        
         // this.lectureId = this.$route.params.lectureId;
         
         // alert(this.lectureId);

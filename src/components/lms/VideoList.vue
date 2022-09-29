@@ -108,10 +108,7 @@
                 class="my-0"
                 
             ></b-pagination>
-
-            <b-modal id="videoModal" :title="$t('lms.videoList.createVideo')" hide-footer size="lg" @hidden="sysChange">
-                <VideoForm :sysChange="sysChange"></VideoForm>
-            </b-modal>
+            <VideoForm :sysChange="sysChange" ref="videoForm"></VideoForm>
             <b-modal id="videoViewModal" :title="$t('lms.videoList.createVideo')" hide-footer size="xl">
                 <iframe class="w-100" style="height:600px" :src="'https://www.youtube.com/embed/'+videoPath+'?rel=0'" allowfullscreen></iframe>
             </b-modal>
@@ -182,26 +179,14 @@ export default {
             }
         
         },
-        // updateRecord(){
-        //   if(this.selectedRows.length==1){
-        //     let Id = this.selectedRows[0].Id;
-        //     if(Id>0){
-        //       axios.get(apiDomain+'/admin/getuser/'+Id,{headers:getHeader()})
-        //       .then(response=>{
-        //         this.userForm=response.data;
-        //         this.$bvModal.show('userModal')    
-        //       })
-        //       .catch(error => {
-        //           //console.log(error.message)
-        //           this.$bvToast.toast(error.message, {
-        //               title: 'алдаа',
-        //               autoHideDelay: 5000
-        //           })
-        //       }) 
-        //     }
-        //   }
-        
-        // },
+        updateRecord(){
+          if(this.selectedRows.length==1){
+            let Id = this.selectedRows[0].videoId;
+            if(Id>0){
+                this.$refs.videoForm.updateVideo(Id)
+            }
+          }
+        },
     
 
         onVideoSelected(items){

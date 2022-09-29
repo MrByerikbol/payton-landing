@@ -1,5 +1,5 @@
 export default {
-	logoName:'LMS',
+	logoName:'IRANGE',
 	comboChooseText:'--Таңдау--',
 	save :"Сақтау",
 	reset:"Қалпына келтіру",
@@ -140,14 +140,22 @@ export default {
 			isFree:"Курс тегін бе, жоқ па",
 			description:"Сипаттама",
 			delete:"жою",
-			introduction:"Курсқа кіріспе"
+			introduction:"Курсқа кіріспе",
+			isDefault:"Негізгі,негізгі емес",
+			buildIntro:"Курстың кіріспесін құрастыру"
+
+			
 		},
 		courseForm:{
 			chooseFile:"Файлды таңдаңыз ...",
 			dropFile:"Файлды осы жерге тастаңыз..."
 		},
 
-
+		moduleList:{
+			moduleFiles:"Модуль бөліктері",
+			create:"Модуль бөліктерін құрастыру",
+			createModule:"Модуль жасау"
+		},
 		moduleForm:{
 			modalTitle:"Курсты құру және жаңарту",
 			chooseCourses:"Модульді қамтитын курстарды таңдаңыз"
@@ -158,7 +166,14 @@ export default {
 			ipAddress:"Сервер IP",
 			description:"Сипаттама",
 			imagePath:"Логотип",
-			createServer:"Сервер құру"
+			createServer:"Сервер құру",
+			userName:"Сервер пайдаланушы аты",
+			password:"Сервер құпия сөзі",
+			protocol:"Сервер протоколы",
+			hasPublicIp:"Серверде сыртқы IP бар ма ?",
+			ami:"AMI",
+			ipMask:"IPMASK",
+			instanceType:"Instance type"
 		},
 		labList:{
 			mainTitle:"Әр модуль үшін лаброториялар",
@@ -188,6 +203,10 @@ export default {
 			bottomText:"Бейнероликтің кіріспе мәтіні",
 			createVideo:"Жаңа бейне жасау"
 		},
+		catList:{
+			createCat:"Санат жасау",
+			catName : "Санат атауы"
+		},
 		add:"Жазба қосу",
 		clear:"Тазалау",
 		chooseImage:"Суретті таңдаңыз.",
@@ -196,8 +215,10 @@ export default {
 		scorm:"Scorm компоненті",
 		video:"Бейне компоненті",
 		text:"Мәтіндік компонент",
+		command:"Code, command",
 		detailComps:"Құрамдас бөліктер",
 		courseCategory:"Курс санаты [+]",
-		chooseCats:"Санаттарды таңдаңыз"
+		chooseCats:"Санаттарды таңдаңыз",
+		isDefault:"Лекция негізгі бола ма?"
 	}
 };

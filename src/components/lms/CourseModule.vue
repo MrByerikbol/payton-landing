@@ -90,12 +90,17 @@
         <template #head(moduleName)="data">
             <div class="text-left text-info my-2">{{$t(data.label)}}</div>
         </template>
+        <template #head(moduleFiles)="data">
+            <div class="text-left text-info my-2">{{$t(data.label)}}</div>
+        </template>
         <template v-slot:cell(moduleFiles)="row">
             <b-button size="sm"
             @click="moduleBuilder(row.item.moduleId)" 
-            variant="primary">create module comps</b-button>
+            variant="primary">{{$t("lms.moduleList.create")}}</b-button>
         </template>
-        
+        <template #head(lectureCount)="data">
+            <div class="text-left text-info my-2">{{$t(data.label)}}</div>
+        </template>
         <template #head(labCount)="data">
             <div class="text-left text-info my-2">{{$t(data.label)}}</div>
         </template>
@@ -122,7 +127,7 @@
           <Course :parentCourse="courseList"></Course>
       </b-modal>
 
-      <b-modal id="moduleModal" :title="$t('lms.moduleForm.modalTitle')" hide-footer size="lg" @shown="courseList()"> 
+      <b-modal id="moduleModal" :title="$t('lms.moduleForm.modalTitle')" hide-footer size="lg" @shown="courseList()" @hidden="sysChange1()"> 
         <b-form v-on:submit.prevent="submitModule">
             <b-form-row class="mb-3">
                 <b-col sm="auto" md="12">
@@ -136,9 +141,11 @@
                             switches
                         >
                             <b-form-checkbox 
-                            
-                            v-for="(c,ci) in courses" :key="ci"   
-                            :value="c.courseId">{{c.courseName}}</b-form-checkbox>
+                              @change="checkCourse(c.courseId)"
+                              v-for="(c,ci) in courses" :key="ci"   
+                              :value="c.courseId">
+                              {{c.courseName}}
+                            </b-form-checkbox>
                             
                         </b-form-checkbox-group>
                     </b-form-group>
@@ -250,9 +257,34 @@ export default {
     }
   },
   methods:{
+    checkCourse(d){
+      if(Number(this.moduleForm.moduleId>0)){//add or remove course to module
+        
+        axios.post(apiDomain+'/course/addcourse2module',{moduleId:this.moduleForm.moduleId,courseId:d},{headers:getHeader()})
+        .then((res)=>{
+          //alert(res.data)
+        })
+        .catch(error => {
+            //console.log(error.message)
+            this.$bvToast.toast(error.message, {
+                title: 'Кате',
+                autoHideDelay: 5000
+            })
+        })
+      }
+    },
     moduleBuilder(moduleId){
       this.moduleId = moduleId;
       this.$bvModal.show("moduleBuilderModal");
+    },
+    sysChange1(){
+      this.moduleForm={
+        moduleId:0,
+        moduleName:"",
+        selectedCourses:[],
+        isActive:1
+      },
+      this.$refs.moduleTable.refresh();  
     },
     sysChange(){
       this.$refs.moduleTable.refresh();  
@@ -262,28 +294,33 @@ export default {
       if(warn){
         if(this.selectedRows.length>0){
           axios.post(apiDomain+'/course/deletemodule',this.selectedRows,{headers:getHeader()})
-            .then(()=>{
-              this.sysChange()
-            })
-            .catch(error => {
-                //console.log(error.message)
-                this.$bvToast.toast(error.message, {
-                    title: 'Кате',
-                    autoHideDelay: 5000
-                })
-            }) 
+          .then(()=>{
+            this.sysChange()
+          })
+          .catch(error => {
+              //console.log(error.message)
+              this.$bvToast.toast(error.message, {
+                  title: 'Кате',
+                  autoHideDelay: 5000
+              })
+          }) 
         }
       }
       
     },
     updateRecord(){
       if(this.selectedRows.length==1){
-        let Id = this.selectedRows[0].Id;
+        let Id = this.selectedRows[0].moduleId;
         if(Id>0){
-          axios.get(apiDomain+'/admin/getuser/'+Id,{headers:getHeader()})
+          axios.post(apiDomain+'/course/currentmodule',{moduleId:Id},{headers:getHeader()})
           .then(response=>{
-            this.userForm=response.data;
-            this.$bvModal.show('userModal')    
+            this.moduleForm=response.data;
+            this.moduleForm.selectedCourses=[];
+            response.data.courses.forEach(c=>{
+              this.moduleForm.selectedCourses.push(c.courseId);
+            });
+            
+            this.$bvModal.show('moduleModal')    
           })
           .catch(error => {
               //console.log(error.message)

@@ -99,6 +99,10 @@
                             </b-row>
                         </b-form-row>
                     </b-form>
+
+                     <b-modal id="builderModal" :title="$t('lms.courseList.buildIntro')" hide-footer size="xl">
+                        <LabBuilder :labId="labId" :courseId="courseId"></LabBuilder>
+                    </b-modal>
                 </b-col>
             </b-row>
       </b-col>
@@ -109,8 +113,8 @@
           <b-row>
               <b-col lg="3" class="text-uppercase font-weight-bold">{{$t('lms.courseList.courseName')}}</b-col>
               
-              <b-col lg="2" class="text-uppercase font-weight-bold">{{$t('lms.courseList.status')}}</b-col>
-              <b-col lg="2" class="text-uppercase font-weight-bold">{{$t('lms.courseList.status')}}</b-col>
+              <b-col lg="2" class="text-uppercase text-center font-weight-bold">COMP</b-col>
+              <b-col lg="2" class="text-uppercase font-weight-bold">LOGO</b-col>
               <b-col lg="2" class="text-uppercase text-center font-weight-bold">{{$t('lms.courseList.moduleCount')}}</b-col>
 
               <b-col lg="2" class="text-uppercase text-center font-weight-bold">{{$t('lms.courseList.studentCount')}}</b-col>
@@ -121,12 +125,15 @@
           <b-row v-for="(c,ci) in courses" class="text-uppercase text-primary pb-1" :key="ci" style="cursor:pointer"
              @dblclick="currentCourse(c.courseId)">
               <b-col lg="3">{{c.courseName}}</b-col>
-              <b-col lg="2" class="text-danger  font-italic">{{c.isActive==1 ? $t("lms.courseList.active") : $t("lms.courseList.inActive")}}</b-col>
+              <b-col lg="2" class="text-danger text-center font-italic">
+                  <!-- {{c.isActive==1 ? $t("lms.courseList.active") : $t("lms.courseList.inActive")}} -->
+                  <a href="javascript:void(0)"><b-icon-briefcase @click="addComp(c.courseId)" variant="danger"></b-icon-briefcase></a>    
+              </b-col>
               <b-col lg="2" class="text-danger  font-italic">
                 <b-img-lazy 
                     width=200
                     rounded
-                    :src="'http://localhost:9090/server/image?imagePath='+c.imagePath"
+                    :src="''+fileServer()+'/server/image?imagePath='+c.imagePath"
                 ></b-img-lazy>    
               </b-col>  
               <b-col lg="2" class="text-center">{{c.moduleCount}}</b-col>
@@ -140,10 +147,14 @@
 <script>
 import axios from 'axios';
 import {apiDomain,getHeader,getMultipartHeader} from "@/config/config";
+import LabBuilder from '@/components/lms/LabBuilder.vue'
 import vue from 'vue';
 export default {
     name:"Course",
     props:["parentCourse"],
+    components:{
+        LabBuilder
+    },
     data(){
         return {
             courses:[],
@@ -158,11 +169,20 @@ export default {
                 description:"",
                 introduction:""
             },
-            filePreview:null
+            filePreview:null,
+            labId :0,
+            courseId:0
         }
 
     },
     methods:{
+        addComp(courseId){
+            this.courseId = courseId;
+            this.$bvModal.show("builderModal");
+        },
+        fileServer(){
+            return apiDomain;
+        },
         delCourse(c){
             let warn = confirm(vue.i18n.translate("system.confirmMsg"));
             if (warn){
@@ -197,7 +217,7 @@ export default {
              axios.post(apiDomain+'/course/currentcourse',{"courseId":courseId},{headers:getHeader()})
             .then(response=>{
                 this.courseForm = response.data;
-                this.filePreview = response.data.imagePath.length> 0 ?  "http://localhost:9090/server/image?imagePath="+response.data.imagePath+"" : null;
+                this.filePreview = response.data.imagePath.length> 0 ?  ""+this.fileServer()+"/server/image?imagePath="+response.data.imagePath+"" : null;
             })
             .catch(error => {
                 alert(error.message);

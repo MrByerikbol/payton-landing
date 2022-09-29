@@ -89,7 +89,7 @@ export default new Router({
         },
         {
             path: '/',
-            redirect: '/users',
+            redirect: '/intro',
             component: Full,
             children: [
                 {

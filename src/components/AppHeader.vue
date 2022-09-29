@@ -81,16 +81,19 @@ export default {
     
     logOut : function(){
       //alert("Server taliin token arilgahaa martavaa Bek chuhal shvv!!! ");
-     
-      axios.get(apiDomain+'/admin/logout',{headers:getHeader()})
-      .then(()=>{
-          window.localStorage.removeItem("authUser");
-          window.localStorage.clear();
-          this.$router.push({name:'Login'});
-      })
-      .catch(error => {
-          alert(error.message);    
-      })
+        window.localStorage.removeItem("authUser");
+        window.localStorage.clear();
+        this.$router.push({name:'Login'});
+        
+        // axios.get(apiDomain+'/admin/logout',{headers:getHeader()})
+        // .then(()=>{
+        //     window.localStorage.removeItem("authUser");
+        //     window.localStorage.clear();
+        //     this.$router.push({name:'Login'});
+        // })
+        // .catch(error => {
+        //     alert(error.message);    
+        // })
        
     },
     ...mapActions([

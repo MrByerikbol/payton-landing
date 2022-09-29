@@ -15,23 +15,22 @@
                             {{li+1}}.
                         </b-col>
                         <b-col class="text-uppercase text-primary">
-                          
                             {{
                                 l.compType==1 ? $t("lms.image") :
                                 l.compType==2 ? $t("lms.text") : 
-                                l.compType==3 ? $t("lms.video") : $t("lms.scorm")
-                            
+                                l.compType==3 ? $t("lms.video") :
+                                l.compType==4 ? $t("lms.scorm") 
+                                : $t("lms.command")
                             }}
                         </b-col>
                         
                         <b-col lg="1">
-                            <b-icon-arrow-bar-up variant="primary" ></b-icon-arrow-bar-up>
+                            <b-icon-arrow-bar-up variant="primary" @click="upOrDownComp(l.orderId,1)" ></b-icon-arrow-bar-up>
                         </b-col>
                         <b-col lg="1">
-                           <b-icon-arrow-bar-down variant="danger" ></b-icon-arrow-bar-down> 
+                           <b-icon-arrow-bar-down variant="danger"  @click="upOrDownComp(l.orderId,0)"></b-icon-arrow-bar-down> 
                         </b-col>
                         <b-col lg="1" class="text-right">
-                            
                             <b-icon-trash variant="danger" @click="delDbComp(l.compId)" ></b-icon-trash> 
                         </b-col>
                     </b-row>
@@ -69,10 +68,15 @@
                                     drop-placeholder="Drag file here..."
                                     class="mb-1"
                                 ></b-form-file>
-                                <VueEditor toolbar="toolbar" class="mb-1" v-if="c.type==2"  v-model="c.content"></VueEditor>
-                                
+                                <b-row v-if="c.type==2"> 
+                                    <b-col lg="7">
+                                        <VueEditor toolbar="toolbar" class="mb-1"   v-model="c.content"></VueEditor>
+                                    </b-col>
+                                    <b-col lg="5">
+                                        <div class="bg-dark ql-editor" style="color:white !important;" v-html="c.content"></div>
+                                    </b-col>
+                                </b-row>
                                 <textarea class="mb-1 form-control" v-if="c.type==5"  v-model="c.content"></textarea>
-
                                 <input class="mb-1 form-control" 
                                     v-if="c.type==3" v-model="c.content" placeholder="Please enter embedded code"/>
 
@@ -96,7 +100,7 @@
             </b-row>
       </b-col>
       <b-modal id="labPreview" :title="$t('lms.labPreview')" hide-footer size="lg">
-          <LabPreview :labId="labId"></LabPreview>
+          <LabPreview :labId="labId" :courseId="courseId"></LabPreview>
       </b-modal>
     </b-row>
 </template>
@@ -111,7 +115,7 @@ import  LabPreview  from '@/components/lms/LabPreview'
 import vue from "vue"
 export default {
     name:"LabBuilder",
-    props:["labId"],
+    props:["labId","courseId"],
 
     components:{
         VueEditor,
@@ -159,6 +163,7 @@ export default {
                
                 let formData = new FormData();
                 formData.append("labId",this.labId);
+                formData.append("courseId",this.courseId);
                 formData.append("compType",comp.type);
                 if(comp.type == 1){//image
                     formData.append("image",comp.image);    
@@ -176,7 +181,7 @@ export default {
                             autoHideDelay: 5000,
                             variant:"success"
                         });
-                        this.listComps(this.labId);
+                        this.listComps(this.labId,this.courseId);
                     }
                 })
                 .catch(error => {
@@ -193,7 +198,7 @@ export default {
             if(warn){
                 axios.post(apiDomain+'/lab/delcomp',{compId:compId},{headers:getHeader()})
                 .then(()=>{
-                    this.listComps(this.labId);
+                    this.listComps(this.labId,this.courseId);
                 })
                 .catch(error => {
                     alert(error.message);
@@ -201,23 +206,36 @@ export default {
             }
             
         },
-        listComps(labId){
-             axios.post(apiDomain+'/lab/complist',{labId:labId},{headers:getHeader()})
+        upOrDownComp(orderId,isUp){
+            axios.post(apiDomain+'/lab/upordown',{labId:this.labId,courseId:this.courseId,orderId:orderId,isUp:isUp},{headers:getHeader()})
+            .then(()=>{
+                this.listComps(this.labId,this.courseId);
+            })
+            .catch(() => {
+                //alert(JSON.stringify(error));
+            })   
+        },
+        listComps(labId,courseId){
+             axios.post(apiDomain+'/lab/complist',{labId:labId,courseId:courseId},{headers:getHeader()})
             .then(response=>{
                 this.dbComps = response.data;
             })
             .catch(error => {
-                alert(error.message);
+                //alert(error.message);
             })        
         }
     },
 
     created: function(){
-       this.listComps(this.labId);
+       this.listComps(this.labId,this.courseId);
     }
 }
 </script>
-
+<style scoped>
+    .editor-div p{
+        margin-bottom:0.5rem !important;
+    }
+</style>
 
 
 

@@ -1,26 +1,26 @@
 <template>
     <b-row class="pt-5 pb-4 text-light" id="labContainer">
         <b-col lg="4" >
-            <b-card bg-variant="dark" class="mb-1" style="position:relative; overflow-y:auto; height:100vh">    
+            <b-card bg-variant="dark" class="mb-1" :style="{ 'position':'relative','overflow-y':'auto', 'height':'85vh' }">    
                 <b-list-group>
-                    <b-list-group-item variant="dark"   class="flex-column align-items-start">
-                        <div class="d-flex w-100 justify-content-between">
+                    <b-list-group-item  class="flex-column align-items-start" style="background:#282c34 !important;">
+                        <div class="d-flex w-100 justify-content-between mb-1">
                             <h4 class="mb-1 mr-auto" >{{lObject.labName}}</h4>
                         </div>
-                        <p class="mb-1">
+                        <p class="mb-4">
                             {{lObject.labText}}
                         </p>
                         <div class="w-100 mb-1" v-for="(l,li) in lObject.details" :key="li">
                            
 
-                            <div v-html="l.description" v-if="l.compType==2"></div>
+                            <div v-html="l.description" class="ql-editor" style="color:white !important;" v-if="l.compType==2"></div>
                             <b-img-lazy 
                                 center
                                 v-if="l.compType==1"
                                 fluid
                                 height=200
                                 rounded
-                                :src="'http://localhost:9090/server/image?imagePath='+l.compPath"
+                                :src="''+fileServer()+'/server/image?imagePath='+l.compPath"
                             ></b-img-lazy>   
                             <div class="w-100" v-if="l.compType==3">
                                 <iframe class="w-100" style="height:300px" :src="'https://www.youtube.com/embed/'+l.description+'?rel=0'" allowfullscreen></iframe>
@@ -38,17 +38,19 @@
             </b-card>
         </b-col>
         
-        <b-col lg="8" >
-            <b-card bg-variant="dark" class="mb-1">    
-                <b-list-group>
-                    <b-list-group-item variant="dark"   class="flex-column align-items-start">
-                        <b-tabs content-class="mt-3" align="center" @input="tabClick" >
-                            <b-tab  v-for="(m,mi) in filteredMachines" :key="mi" :title="m.name">
-                                <div ref="machines" class="w-100"></div> 
-                            </b-tab>
-                        </b-tabs>
-                    </b-list-group-item>
-                </b-list-group>
+        <b-col lg="8" id="terminal">
+            <b-card bg-variant="dark" class="mb-1"> 
+                 <b-tabs content-class="mt-3" justified align="center" @input="tabClick" 
+                        
+                        active-tab-class="border-dark"
+                        nav-item-class="text-light"
+                        active-nav-item-class="bg-dark border-dark text-uppercase text-light">
+                    <b-tab  v-for="(m,mi) in filteredMachines" :key="mi" :title="m.name">
+                        <center>
+                            <div ref="machines" class="w-100" style="position:relative;z-index:9999999999999999999;"></div> 
+                        </center>
+                    </b-tab>
+                </b-tabs>   
             </b-card>
         </b-col>
         
@@ -140,10 +142,14 @@ export default {
            filteredMachines:[],
            moduleId:0,
            dbLabs:[],
-           lObject:{}
+           lObject:{},
+           wH:""
        }
    },
    methods:{
+       fileServer(){
+           return apiDomain
+       },
        listLabs(moduleId){
             axios.post(apiDomain+'/landing/module/labs',{moduleId:Number(moduleId)},{headers:getHeader()})
 
@@ -163,17 +169,20 @@ export default {
        },
         tabClick(index){
             
+            if(this.$refs.machines[index].innerHTML.length==0){
+                this.setupBanditMachine(this.filteredMachines[index]);
+                if(this.guacInstance!=null){
 
-            this.setupBanditMachine(this.filteredMachines[index]);
-            if(this.guacInstance!=null){
-                this.connectGuacd(this.guacInstance,this.filteredMachines[index]);
-                
-                this.$refs.machines[index].innerHTML="";
+                    this.connectGuacd(this.guacInstance,this.filteredMachines[index]);
+                    
+                    this.$refs.machines[index].innerHTML="";
 
-                this.$refs.machines[index].append(this.filteredMachines[index].machine);
+                    this.$refs.machines[index].append(this.filteredMachines[index].machine);
 
-                this.setKeyboard(this.filteredMachines[index].guacKeyboard, this.guacClient);
+                    this.setKeyboard(this.filteredMachines[index].guacKeyboard, this.guacClient);
+                }
             }
+           
             
 
         },
@@ -200,13 +209,16 @@ export default {
                     cont.guacdIp = result.guacdIp;
                     clearInterval(fun);
                     cont.filteredMachines=cont.machines.machines.filter((f)=>!f.hasPublicIp);
+
+
+                    
                     //cont.setupBanditMachine()
                 }
             }
             let t = this;
             this.connection.onopen = function(event) {
                 fun = setInterval(()=>{
-                    let d = {"key":"somekey", "value":"someid"};
+                    let d = {"key":"somekey", "value":"someid"}; // random key and stop
                     t.connection.send(JSON.stringify(d));
                 },2000);
             }
@@ -259,8 +271,12 @@ export default {
                 //alert(error);
             };
             //subnet alu kerek //mashinani kotergen kezdegi zatti mindetti turde engizu
+            let el = document.querySelector("#terminal");
+            let w = el.clientWidth-70;  
+            let h = document.body.clientHeight-220;
            
-            guac.connect("PUBLIC_IP="+this.guacdIp+""+"&LOCAL_IP="+m.localIp+"&HEIGHT=500&WIDTH=800&PROTOCOL="+m.protocol+"&USERNAME="+m.userName+"&PASSWORD="+m.password+"");
+           
+            guac.connect("PUBLIC_IP="+this.guacdIp+""+"&LOCAL_IP="+m.localIp+"&HEIGHT="+h+"&WIDTH="+w+"&PROTOCOL="+m.protocol+"&USERNAME="+m.userName+"&PASSWORD="+m.password+"");
 
             window.onunload = function() {
                 guac.disconnect();
@@ -301,10 +317,14 @@ export default {
         }
    },
    created(){
-       console.log("all the refs",this.$refs.terminal);
-       this.turnOnMachines();
-       this.moduleId = this.$route.params.moduleId;
-       this.listLabs(this.moduleId);
+        let h = document.body.clientHeight;
+        
+        this.wH=h+"px";
+
+        console.log("all the refs",this.$refs.terminal);
+        this.turnOnMachines();
+        this.moduleId = this.$route.params.moduleId;
+        this.listLabs(this.moduleId);
    },
    watch: {
         $route(to, from) {
@@ -334,5 +354,7 @@ export default {
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
   background: #555; 
+
 }
+.test{background:red;}
 </style>

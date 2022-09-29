@@ -10,11 +10,10 @@
       <!-- begining of the lab grid -->
       <lab-list :buildLab="buildLab" :purpose="purpose" ref="labList"></lab-list>
       <!-- end of the lab grid -->
-      <b-modal id="labModal" :title="$t('lms.labList.createLecture')" hide-footer size="xl" @hidden="sysChange">
-          <LectureForm ></LectureForm>
-      </b-modal>
-      <b-modal id="builderModal" :title="$t('lms.labList.createLab')" hide-footer size="lg" @hidden="sysChange">
-          <LabBuilder :labId="labId"></LabBuilder>
+     
+      <LectureForm ref="lecForm" :reload="sysChange"></LectureForm>
+      <b-modal id="builderModal" :title="$t('lms.labList.createLab')" hide-footer size="xl" @hidden="sysChange">
+          <LabBuilder :labId="labId" :courseId="0"></LabBuilder>
       </b-modal>
 
     </b-row>
@@ -27,6 +26,7 @@
 import LectureForm from '@/components/lms/LectureForm.vue'
 import LabBuilder from '@/components/lms/LabBuilder.vue'
 import LabList from '@/components/lms/LabList.vue'
+import {EventBus} from '@/EventBus.js';
 import vue from 'vue';
 export default {
   components:{
@@ -39,6 +39,7 @@ export default {
     return {
       
       labId:0,
+      courseId:0,
       purpose:2  
     }
   },
@@ -50,8 +51,16 @@ export default {
       this.labId = labId;
       this.$bvModal.show("builderModal");
     },
-    
-  }
+    updateLecture(labId){
+      this.$refs.lecForm.updateLecture(labId)
+    }
+  },
+  mounted(){
+      let c = this;
+      EventBus.$on("updateLecture", (data)=>{
+          c.updateLecture(data.labId);
+      });
+  }   
 }
 </script>
 

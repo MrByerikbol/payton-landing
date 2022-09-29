@@ -1,7 +1,7 @@
-export const  apiDomain = "http://localhost:9090";
+//export const  apiDomain = "http://localhost:9090";
+export const  apiDomain = "http://13.48.86.239:8081";
 export const  backendDomain = "http://13.51.158.185:8080";
 export const  webSocket = "ws://13.51.158.185:8080";
-
 //export const apiDomain="";
 
 export const loginUrl = apiDomain+"/syslogin";

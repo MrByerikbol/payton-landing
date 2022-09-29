@@ -30,7 +30,8 @@ export default {
 		lecture:"Лекция",
 		lab:"Лаборатория",
 		server :"Управление сервером",
-		test:"Тест"
+		test:"Тест",
+		video:"ВИДЕО"
 	},
 	deliveryList:{
 		deliveryListTitle:"Список заказов",
@@ -118,7 +119,13 @@ export default {
 			newCourse:"Новый курс [+]",
 			moduleName:"Модуль",
 			lectureCount:"Лекция",
-			labCount:"Лабротория"
+			labCount:"Лабротория",
+			description:"Описание",
+			isFree:"Бесплатно ?",
+			no:"Нет",
+			yes:"Да",
+			isDefault:"Главное или не главное",
+			buildIntro:"Введение в курс сборки"
 		},
 		add:"Добавить запись",
 		clear:"Наглядная форма",
@@ -126,12 +133,32 @@ export default {
 			modalTitle:"Курс создавать и обновлять",
 			chooseCourses:"Выберите курсы, которые будут включать модуль"
 		},
+		courseForm:{
+			chooseFile:"Выбрать файл ...",
+			dropFile:"Перетащите файл сюда..."
+		},
+		moduleList:{
+			moduleFiles:"Детали для модулей",
+			create:"Сборка частей модуля",
+			createModule:"Создать модуль"
+		},
+		moduleForm:{
+			modalTitle:"Создавайте и обновляйте курсы",
+			chooseCourses:"Выбрать курсы"
+		},
 		serverList:{
 			mainTitle:"Серверы для строительной лаборатории",
 			serverName:"Имя сервера",
 			ipAddress:"Сервер IP",
 			description:"Описание",
-			imagePath:"Логотип"
+			imagePath:"Логотип",
+			userName:"Имя пользователя сервера",
+			password:"Пароль сервера",
+			protocol:"Сервер протоколы",
+			hasPublicIp:"У сервера есть внешний ip ?",
+			ami:"AMI",
+			ipMask:"IPMASK",
+			instanceType:"Instance type"
 		},
 		labList:{
 			mainTitle:"Лаборатории для каждого модуля",
@@ -142,10 +169,35 @@ export default {
 			chooseScorm:"SCORM-файл для лаборатории",
 			labFiles:"Лабораторные материалы, файлы",
 			createLab:"Создать лабораторию",
-			servers:"Серверы"
+			servers:"Серверы",
+			lectureName:"Название лекции"
 
 		},
-		
+		videoList:{
+			mainTitle:"Список видео",
+			name:"Имя",
+			description:"Описание",
+			showVideo:"Показать видео",
+			videoPath:"Код видео",
+			bottomText:"Нижний текст видео",
+			createVideo:"Создать видео"
+		},
+		catList:{
+			createCat:"Создать категорию",
+			catName : "Создать имя"
+		},
+		add:"добавлять",
+		clear:"Чисто",
+		chooseImage:"Выберите изображение",
+		detailSuccess:"Компонент успешно создан.",
+		image:"Компонент изображения",
+		scorm:"Скорм компонент",
+		video:"Видео компонент",
+		text:"Текстовый компонент",
+		detailComps:"Детали компонентов",
+		courseCategory:"Категория курса [+]",
+		chooseCats:"Выберите категории",
+		isDefault:"Лекция по умолчанию?"
 	}
 
 };

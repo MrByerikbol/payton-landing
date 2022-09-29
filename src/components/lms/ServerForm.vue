@@ -1,4 +1,5 @@
 <template>
+<b-modal id="serverModal" :title="$t('lms.serverList.createServer')" hide-footer size="xl" @hidden="sysChange">
     <b-row class="pt-2">
         <b-col lg="12">
             <!-- <h3>
@@ -40,17 +41,56 @@
 
 
 
+                           
+
                             <b-col sm="auto" md="3">
+                                <label for="userName">{{$t('lms.serverList.userName')}}</label>
+                                <b-form-input
+                                    id="userName"
+                                    v-model="serverForm.userName"
+                                    required
+                                ></b-form-input>
+                            </b-col>
+
+                            <b-col sm="auto" md="3">
+                                <label for="password">{{$t('lms.serverList.password')}}</label>
+                                <b-form-input
+                                    id="password"
+                                    v-model="serverForm.password"
+                                    required
+                                ></b-form-input>
+                            </b-col>
+
+                            <b-col sm="auto" md="3">
+                                <label for="protocol">{{$t('lms.serverList.protocol')}}</label>
+                                <select class="form-control" id="protocol" v-model="serverForm.protocol">
+                                    <option value="SSH">SSH</option>
+                                    <option value="RDP">RDP</option>
+                                </select>
+                            </b-col>
+
+
+                             <b-col sm="auto" md="3">
                                 <label for="hasPublicIp">{{$t('lms.serverList.hasPublicIp')}}</label>
                                 <select class="form-control"
                                     id="hasPublicIp"
                                     v-model="serverForm.hasPublicIp"
                                     required
                                 >
-                                    <option value=0>{{$t("lms.courseList.no")}}</option>
-                                    <option value=1>{{$t("lms.courseList.yes")}}</option>
+                                    <option :value=0>{{$t("lms.courseList.no")}}</option>
+                                    <option :value=1>{{$t("lms.courseList.yes")}}</option>
                                 </select>
                             </b-col>
+
+                            <b-col sm="auto" md="3">
+                                <label for="ami">VPS</label>
+                                <b-form-input
+                                    id="vps"
+                                    v-model="serverForm.vps"
+                                    required
+                                ></b-form-input>
+                            </b-col>
+
                             <b-col sm="auto" md="3">
                                 <label for="ami">{{$t('lms.serverList.ami')}}</label>
                                 <b-form-input
@@ -76,35 +116,6 @@
                                     required
                                 ></b-form-input>
                             </b-col>
-
-                            <b-col sm="auto" md="4">
-                                <label for="userName">{{$t('lms.serverList.userName')}}</label>
-                                <b-form-input
-                                    id="userName"
-                                    v-model="serverForm.userName"
-                                    required
-                                ></b-form-input>
-                            </b-col>
-
-                            <b-col sm="auto" md="4">
-                                <label for="password">{{$t('lms.serverList.password')}}</label>
-                                <b-form-input
-                                    id="password"
-                                    v-model="serverForm.password"
-                                    required
-                                ></b-form-input>
-                            </b-col>
-
-                            <b-col sm="auto" md="4">
-                                <label for="protocol">{{$t('lms.serverList.protocol')}}</label>
-                                <select class="form-control" id="protocol" v-model="serverForm.protocol">
-                                    <option value="SSH">SSH</option>
-                                    <option value="RDP">RDP</option>
-                                </select>
-                            </b-col>
-
-
-
                             
                             <b-col sm="auto" md="12">
                                 <label for="description">{{$t('lms.serverList.description')}}</label>
@@ -142,6 +153,7 @@
       </b-col>
       
     </b-row>
+</b-modal>
 </template>
 
 <script>
@@ -150,7 +162,7 @@ import {apiDomain,getHeader,getMultipartHeader} from "@/config/config";
 
 export default {
     name:"Server",
-    props:["sysChange"],
+    props:["reload"],
     data(){
         return {
             serverForm:{
@@ -166,25 +178,36 @@ export default {
                 instanceType:"",
                 userName:"",
                 password:"",
-                protocol:""
+                protocol:"",
+                vps:""
             }
         }
     },
     methods:{
-        currentCourse(courseId){
-             axios.post(apiDomain+'/course/currentcourse',{"courseId":courseId},{headers:getHeader()})
-            .then(response=>{
-                this.courseForm = response.data;
-            })
-            .catch(error => {
-                alert(error.message);
-            })        
+        sysChange(){
+            this.reload();
+            this.clearForm();
+        },
+        currentServer(Id){
+            if(Id>0){
+                axios.post(apiDomain+'/server/current',{serverId:Id},{headers:getHeader()})
+                .then(response=>{
+                    this.serverForm=response.data;
+                    this.$bvModal.show('serverModal')    
+                })
+                .catch(error => {
+                    //console.log(error.message)
+                    this.$bvToast.toast(error.message, {
+                        title: 'алдаа',
+                        autoHideDelay: 5000
+                    })
+                }) 
+            }
         },
         createServer(){
             let formData = new FormData();
             formData.append("serverJSON",JSON.stringify(this.serverForm));
             formData.append("serverImage",this.serverForm.serverImage);
-
             axios.post(apiDomain+'/server/create',formData,{headers:getMultipartHeader()})
             .then(response=>{
                 if(response.data=='success'){
@@ -195,7 +218,6 @@ export default {
             .catch(error => {
                 alert(error.message);
             })
-
         },
         clearForm(){
             this.serverForm={
@@ -211,7 +233,8 @@ export default {
                 insanceType:"",
                 userName:"",
                 password:"",
-                protocol:""
+                protocol:"",
+                vps:""
             }
         },
         handleFileUpload(){

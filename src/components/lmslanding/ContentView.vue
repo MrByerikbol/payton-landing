@@ -1,7 +1,4 @@
 <template>
-    <!-- <div v-if="vObject!=null">
-        {{vObject}}
-    </div> -->
      <div class="w-100">
         <b-card bg-variant="dark" class="mb-1" v-if="vObject!=null">    
             <b-list-group>
@@ -14,11 +11,7 @@
                 <div class="w-100" >
                     <iframe class="w-100" style="height:600px;border:1px solid #262a2e;" :src="'https://www.youtube.com/embed/'+vObject.videoPath+'?rel=0'" allowfullscreen></iframe>
                 </div>
-
-                <div class="w-100" v-html="vObject.bottomText"></div>
-                <!-- <b-list-group-item style="background-color:#000 !important;"   class="flex-column align-items-start">
-                    
-                </b-list-group-item> -->
+                <div class="w-100 ql-editor" style="color:white !important;"  v-html="vObject.bottomText"></div>
             </b-list-group>
         </b-card>
         <b-card bg-variant="dark" class="mb-1" v-if="lObject!=null">    
@@ -31,29 +24,23 @@
                         {{lObject.labText}}
                     </p>
                     <div class="w-100 mb-1" v-for="(l,li) in lObject.details" :key="li">
-                        <!-- {{lObject.details}} -->
-
-                        <div v-html="l.description" v-if="l.compType==2"></div>
+                        <div v-html="l.description" class="ql-editor" style="color:white !important;" v-if="l.compType==2"></div>
                         <b-img-lazy 
                             center
                             v-if="l.compType==1"
                             fluid
                             height=200
                             rounded
-                            :src="'http://localhost:9090/server/image?imagePath='+l.compPath"
+                            :src="''+fileServer()+'/server/image?imagePath='+l.compPath"
                         ></b-img-lazy>   
                         <div class="w-100" v-if="l.compType==3">
                             <iframe class="w-100" style="height:600px" :src="'https://www.youtube.com/embed/'+l.description+'?rel=0'" allowfullscreen></iframe>
-                        </div>
-                        
+                        </div>   
                         <CodeEditor
-                        v-if="l.compType==5"
-                        :display_language="false" 
-                        :read_only="true" width="100%" :value="l.description"  z_index="99900000000"></CodeEditor>
+                            v-if="l.compType==5"
+                            :display_language="false" 
+                            :read_only="true" width="100%" :value="l.description"  z_index="99900000000"></CodeEditor>
                     </div>
-
-                
-                
             </b-list-group>
         </b-card>
      </div>
@@ -62,6 +49,7 @@
 import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
 import CodeEditor from 'simple-code-editor';
+import {EventBus} from '@/EventBus.js';
 export default {
     name:"ContentView",
     data(){
@@ -76,6 +64,9 @@ export default {
         CodeEditor
     },
     methods:{
+        fileServer(){
+            return apiDomain;
+        },
         loadObject(){
             if(this.contentType==1){ //video
                 this.lObject=null;
@@ -111,6 +102,7 @@ export default {
         this.contentType = this.$route.params.contenttype;
         this.contentId = this.$route.params.contentid;
         this.loadObject();
+        EventBus.$emit("contentView",2)
     },
     watch: {
         $route(to, from) {
@@ -118,6 +110,7 @@ export default {
             this.contentType = this.$route.params.contenttype;
             this.contentId = this.$route.params.contentid;  
             this.loadObject();     
+            EventBus.$emit("contentView",2)
         }
     }     
 }

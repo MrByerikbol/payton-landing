@@ -14,16 +14,9 @@
       <!-- begining of the lab grid -->
       <lab-list :buildLab="buildLab" :purpose="purpose" ref="labList"></lab-list>
       <!-- end of the lab grid -->
-
-    
-
-
-      <b-modal id="labModal" :title="$t('lms.labList.createLab')" hide-footer size="xl" @hidden="sysChange">
-          <LabForm ></LabForm>
-      </b-modal>
-     
-      <b-modal id="builderModal" :title="$t('lms.labList.createLab')" hide-footer size="lg" @hidden="sysChange">
-          <LabBuilder :labId="labId" ></LabBuilder>
+      <LabForm :reload="sysChange" ref="labForm"></LabForm>
+      <b-modal id="builderModal" :title="$t('lms.labList.createLab')" hide-footer size="xl" @hidden="sysChange">
+          <LabBuilder :labId="labId" :courseId="courseId"></LabBuilder>
       </b-modal>
 
     </b-row>
@@ -36,8 +29,7 @@
 import LabForm from '@/components/lms/LabForm.vue'
 import LabBuilder from '@/components/lms/LabBuilder.vue'
 import LabList from '@/components/lms/LabList.vue'
-import vue from 'vue';
-
+import {EventBus} from '@/EventBus.js'
 export default {
   components:{
     LabForm,
@@ -49,7 +41,8 @@ export default {
   data(){
     return {
       labId:0,
-      purpose:1  
+      purpose:1,
+      courseId:0  
     }
   },
   methods:{
@@ -61,7 +54,15 @@ export default {
       this.$bvModal.show("builderModal");
 
     },
-   
+    updateLab(labId){
+      this.$refs.labForm.updateLab(labId)
+    }
+  },
+  mounted(){
+    let t = this;
+    EventBus.$on("updateLab",(p)=>{
+      t.updateLab(p.labId)
+    })
   }
 }
 </script>

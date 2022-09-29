@@ -1,22 +1,26 @@
 <template>
   <div>
     <b-navbar toggleable="lg" type="dark" variant="dark" class="fixed-top py-3 ">
-      <b-navbar-brand href="#">{{$t('logoName')}}</b-navbar-brand>
+      <b-navbar-brand href="/#/intro" class="text-light">{{$t('logoName')}}</b-navbar-brand>
       <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
       <b-collapse id="nav-collapse" class="d-flex" is-nav>
-        <b-navbar-nav class="text-uppercase mx-auto font-weight-bolder">
+        <b-navbar-nav class="text-uppercase mx-auto font-weight-bold">
           <b-nav-item  href="/#/landing">
             <b-icon-unlock></b-icon-unlock>
-            {{$t('lMenu.freeCourses')}}
+            <!-- {{$t('lMenu.freeCourses')}} -->
+             <span style="font-family: 'Ubuntu' !important;" class="ml-1">PRO</span>
           </b-nav-item>
-          <b-nav-item  href="/#/landing">
+          <b-nav-item  href="/#/landing" class="ml-3">
             <b-icon-briefcase></b-icon-briefcase>
-            {{$t('lMenu.courses')}}
+            <!-- {{$t('lMenu.courses')}} -->
+           
+            <span style="font-family: 'Ubuntu' !important;" class="ml-1">Курсы</span>
+           
           </b-nav-item>
-           <b-nav-item  href="/#/landing">
+           <!-- <b-nav-item  href="/#/landing">
             <b-icon-tags></b-icon-tags>
             tags
-          </b-nav-item>
+          </b-nav-item> -->
         </b-navbar-nav>      
         <b-navbar-nav class="mr-0">
           <b-nav-item  href="/#/landing" v-b-tooltip.hover="{ variant: 'primary' }" title="Ресурстан іздеу">

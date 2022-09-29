@@ -1,78 +1,81 @@
 <template>
-    <b-row class="pt-2">
-        <b-col lg="12">
-            <b-row>
-                <b-col lg="12">
-                    <b-form v-on:submit.prevent="createLab">
-                        <b-form-row class="mb-3">
+    <b-modal id="labModal" :title="$t('lms.labList.createLab')" hide-footer size="xl" @hidden="sysChange">
+        <b-row class="pt-2">
+            <b-col lg="12">
+                <b-row>
+                    <b-col lg="12">
+                        <b-form v-on:submit.prevent="createLab">
+                            <!-- <b-form-row class="mb-3">
+                                <b-col sm="auto" md="12">
+                                    <label for="vps">VPS</label>
+                                    <b-form-input
+                                        id="vps"
+                                        v-model="labForm.vps"
+                                        required
+                                    ></b-form-input>
+                            </b-col> -->
                             <b-col sm="auto" md="12">
-                                <label for="vps">VPS</label>
-                                <b-form-input
-                                    id="vps"
-                                    v-model="labForm.vps"
-                                    required
-                                ></b-form-input>
-                           </b-col>
-                           <b-col sm="auto" md="12">
-                                <label for="labName">{{$t('lms.labList.labName')}}</label>
-                                <b-form-input
-                                    id="labName"
-                                    v-model="labForm.labName"
-                                    required
-                                ></b-form-input>
-                            </b-col>
-
-                            <b-col sm="auto" md="12">
-                                <label for="labText">{{$t('lms.courseList.description')}}</label>
-                                <b-form-textarea
-                                    id="vps"
-                                    v-model="labForm.labText"
-                                    required
-                                ></b-form-textarea>
-
-                            </b-col>
-                            <b-col sm="auto" md="12">
-                                <b-form-group :label="$t('lms.labList.chooseServers')" v-slot="{ ariaDescribedby }">
-                                    <b-form-checkbox-group
-                                        id="checkbox-group-2"
-                                        v-model="labForm.servers"
-                                        :aria-describedby="ariaDescribedby"
-                                        name="flavour-2"
-                                        stacked
-                                        switches
-                                    >
-                                        <b-form-checkbox 
-                                        
-                                        v-for="(c,ci) in servers" :key="ci"   
-                                        :value="c.serverId">{{c.serverName + '('+c.ipAddress+')'}}</b-form-checkbox>
-                                    </b-form-checkbox-group>
-                                </b-form-group>
-                            </b-col>
-                            
-                            
-                            <b-row class="pt-2 text-right">
-                                <b-col lg="12" class="text-right">
-                                    <b-button size="sm" variant="primary" class="mr-2" type="submit">{{$t("lms.add")}}</b-button>
-                                    <b-button size="sm" variant="danger" @click="clearForm">{{$t("lms.clear")}}</b-button>
+                                    <label for="labName">{{$t('lms.labList.labName')}}</label>
+                                    <b-form-input
+                                        id="labName"
+                                        v-model="labForm.labName"
+                                        required
+                                    ></b-form-input>
                                 </b-col>
-                            </b-row>
-                        </b-form-row>
-                    </b-form>
-                </b-col>
-            </b-row>
-      </b-col>
-      
-    </b-row>
+
+                                <b-col sm="auto" md="12">
+                                    <label for="labText">{{$t('lms.courseList.description')}}</label>
+                                    <b-form-textarea
+                                        id="vps"
+                                        v-model="labForm.labText"
+                                        required
+                                    ></b-form-textarea>
+
+                                </b-col>
+                                <b-col sm="auto" md="12">
+                                    <b-form-group :label="$t('lms.labList.chooseServers')" v-slot="{ ariaDescribedby }">
+                                        <b-form-checkbox-group
+                                            id="checkbox-group-2"
+                                            v-model="labForm.servers"
+                                            :aria-describedby="ariaDescribedby"
+                                            name="flavour-2"
+                                            stacked
+                                            switches
+                                        >
+                                            <b-form-checkbox 
+                                                @change="addOrRemoveServer(c.serverId)"
+                                                v-for="(c,ci) in servers" :key="ci"   
+                                                :value="c.serverId">{{c.serverName + '('+c.ipAddress+')'}}
+                                            </b-form-checkbox>
+                                        </b-form-checkbox-group>
+                                    </b-form-group>
+                                </b-col>
+                                
+                                
+                                <b-row class="pt-2 text-right">
+                                    <b-col lg="12" class="text-right">
+                                        <b-button size="sm" variant="primary" class="mr-2" type="submit">{{$t("lms.add")}}</b-button>
+                                        <b-button size="sm" variant="danger" @click="clearForm">{{$t("lms.clear")}}</b-button>
+                                    </b-col>
+                                </b-row>
+                            </b-form-row>
+                        </b-form>
+                    </b-col>
+                </b-row>
+        </b-col>
+        
+        </b-row>
+    </b-modal>
 </template>
 
 <script>
 import axios from 'axios';
 import {apiDomain,getHeader,getMultipartHeader} from "@/config/config";
-
+import vue from 'vue';
 export default {
     
     name:"LabForm",
-   
+    props:["reload"],
     data(){
         return {
             servers:[],
@@ -114,11 +117,39 @@ export default {
         }
     },
     methods:{
+        sysChange(){
+            this.reload();
+            this.clearForm();
+        },
         delComp(i){
             this.labComps.splice(i,1)
         },
         addLabComps(p){
             this.labComps.push({type:p});
+        },
+        addOrRemoveServer(serverId){
+            if(this.labForm.labId>0 && serverId>0){
+                axios.post(apiDomain+'/lab/addlabs_server',{labId:this.labForm.labId,serverId:serverId},{headers:getHeader()})
+                .then(()=>{})
+                .catch(error => {
+                    alert(error.message);
+                })        
+            }
+        },
+        updateLab(labId){
+            axios.post(apiDomain+'/lab/current',{labId:labId},{headers:getHeader()})
+            .then(response=>{
+                let dbServers = response.data.servers!=null ? response.data.servers : [];
+                this.labForm = response.data;
+                this.labForm.servers = [];
+                dbServers.forEach(s=>{
+                    this.labForm.servers.push(s.serverId)
+                });
+                this.$bvModal.show("labModal");
+            })
+            .catch(error => {
+                alert(error.message);
+            })        
         },
         createLab(){
             let pServers = [];
@@ -128,9 +159,15 @@ export default {
             this.labForm.servers=pServers;
           
             axios.post(apiDomain+'/lab/create',this.labForm,{headers:getHeader()})
-            .then(response=>{
-                if(response.data=='success'){
-                    this.clearForm();
+            .then(res=>{
+                if(res.data=='success'){
+                    this.$bvModal.hide("labModal");
+                    this.$bvToast.toast(vue.i18n.translate("system.successMsg"), {
+                        variant:"success",
+                        title: vue.i18n.translate("system.successTitle"),
+                        autoHideDelay: 5000
+                    });
+                    this.$bvModal.hide("labModal");
                 }
             })
             .catch(error => {
@@ -138,7 +175,7 @@ export default {
             })        
         },
         clearForm(){
-            this.LabForm = {
+            this.labForm = {
                 labId :0,
                 moduleId:0,
                 servers:[] ,

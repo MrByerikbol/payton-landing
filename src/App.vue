@@ -6,6 +6,13 @@
     name: 'app'
   }
 </script>
-<style scoped>
+<style >
+@font-face {
+  font-family: "Ubuntu";
+  src: local("Ubuntu"),
+   url(./fonts/Ubuntu/Ubuntu-Regular.ttf) format("truetype");
+}
+
+
 </style>
 

@@ -73,7 +73,6 @@
                 </template>
                 <template #head(dbServers)="data">
                     <div class="text-left text-info" >{{$t(data.label)}}</div>
-                 
                 </template>
                 <template #head(isActive)="data">
                     <div class="text-left text-info ">{{$t(data.label)}}</div>
@@ -90,6 +89,9 @@
                 <template #head(addToModule)="data">
                     <div class="text-left text-info ">{{$t(data.label)}}</div>
                 </template>
+                <template #head(isDefault)="data">
+                    <div class="text-left text-info ">{{$t(data.label)}}</div>
+                </template>
                 <template v-slot:cell(addToModule)="row">
                     <b-button variant="outline-success" 
                          v-if="row.item.moduleIds.split(',').filter(m=>Number(m)==Number(moduleId)).length==0"
@@ -104,10 +106,15 @@
                     </b-button>
                 </template>
                 <template v-slot:cell(isActive)="row">
-                    <span class="text-danger">
+                    <span class="text-primary">
                         {{row.item.isActive==1 ? $t("lms.courseList.active") : $t("lms.courseList.inActive")}}    
                     </span>
-                </template> 
+                </template>
+                <template v-slot:cell(isDefault)="row">
+                    <span class="text-primary">
+                        {{row.item.isActive==1 ? $t("lms.courseList.yes") : $t("lms.courseList.no")}}    
+                    </span>
+                </template>  
             </b-table>
             <b-pagination
                 v-model="currentPage"
@@ -124,6 +131,7 @@
 <script>
 import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
+import {EventBus} from '@/EventBus.js';
 import vue from 'vue';
 export default {
     name:"LabList",
@@ -178,26 +186,20 @@ export default {
             }
         
         },
-        // updateRecord(){
-        //   if(this.selectedRows.length==1){
-        //     let Id = this.selectedRows[0].Id;
-        //     if(Id>0){
-        //       axios.get(apiDomain+'/admin/getuser/'+Id,{headers:getHeader()})
-        //       .then(response=>{
-        //         this.userForm=response.data;
-        //         this.$bvModal.show('userModal')    
-        //       })
-        //       .catch(error => {
-        //           //console.log(error.message)
-        //           this.$bvToast.toast(error.message, {
-        //               title: 'алдаа',
-        //               autoHideDelay: 5000
-        //           })
-        //       }) 
-        //     }
-        //   }
+        updateRecord(){
+          if(this.selectedRows.length==1){
+            let Id = this.selectedRows[0].labId;
+            if(Id>0){
+                if(this.purpose==1){
+                    EventBus.$emit("updateLab",{'labId':Id});
+                }
+                if(this.purpose==2){
+                    EventBus.$emit("updateLecture",{'labId':Id});
+                }
+            }
+          }
         
-        // },
+        },
     
 
         onLabSelected(items){
@@ -236,14 +238,13 @@ export default {
                         label: 'ID',
                 },
                 {
-                    key: 'moduleName',
-                    label: 'lms.courseList.moduleName',
-                },
-                {
                     key: 'labName',
                     label: 'lms.labList.labName',
                 },
-                
+                {
+                    key: 'moduleName',
+                    label: 'lms.courseList.moduleName',
+                },
                 {
                     key: 'dbServers',
                     label: 'lms.labList.servers',
@@ -261,21 +262,24 @@ export default {
         if(this.purpose==2){
             this.fields.push(
                 {
-                        key: 'labId',
-                        label: 'ID',
+                    key: 'labId',
+                    label: 'ID',
+                },
+                {
+                    key: 'labName',
+                    label: 'lms.labList.lectureName',
                 },
                 {
                     key: 'moduleName',
                     label: 'lms.courseList.moduleName',
                 },
                 {
-                    key: 'labName',
-                    label: 'lms.labList.lectureName',
-                },
-            
-                {
                     key: 'labFiles',
                     label: 'lms.labList.labFiles',
+                },
+                {
+                    key: 'isDefault',
+                    label: 'lms.courseList.isDefault',
                 },
                 {
                     key: 'isActive',
@@ -290,14 +294,13 @@ export default {
                         label: 'ID',
                 },
                 {
-                    key: 'moduleName',
-                    label: 'lms.courseList.moduleName',
-                },
-                {
                     key: 'labName',
                     label: 'lms.labList.lectureName',
                 },
-            
+                {
+                    key: 'moduleName',
+                    label: 'lms.courseList.moduleName',
+                },
                 {
                     key: 'labFiles',
                     label: 'lms.labList.labFiles',
