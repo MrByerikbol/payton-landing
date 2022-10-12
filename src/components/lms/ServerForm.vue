@@ -1,5 +1,5 @@
 <template>
-<b-modal id="serverModal" :title="$t('lms.serverList.createServer')" hide-footer size="xl" @hidden="sysChange">
+<b-modal id="serverModal" :title="$t('lms.serverList.createServer')" hide-footer size="xl" @hidden="sysChange" @shown="listVps()">
     <b-row class="pt-2">
         <b-col lg="12">
             <!-- <h3>
@@ -11,6 +11,23 @@
                 <b-col lg="12">
                     <b-form v-on:submit.prevent="createServer" >
                         <b-form-row class="mb-3">
+                            <b-col sm="auto" lg="12">
+                                <b-form-group :label="$t('lms.vps.chooseVpses')" v-slot="{ ariaDescribedby }">
+                                    <b-form-checkbox-group
+                                        id="checkbox-group-2"
+                                        v-model="serverForm.vpses"
+                                        :aria-describedby="ariaDescribedby"
+                                        name="flavour-2"
+                                        stacked
+                                        switches
+                                    >
+                                        <b-form-checkbox 
+                                        @change="addOrRemoveVpsServerRel(v.vpsId)"
+                                        v-for="(v,vi) in vpses" :key="vi"   
+                                        :value="v">{{v.vpsName}}</b-form-checkbox>
+                                    </b-form-checkbox-group>
+                                </b-form-group>
+                            </b-col>
                             <b-col sm="auto" md="4">
                                 <label for="serverName">{{$t('lms.serverList.serverName')}}</label>
                                 <b-form-input
@@ -37,12 +54,6 @@
                                     <option :value=0>{{$t("lms.courseList.inActive")}}</option>
                                 </select>
                             </b-col>
-
-
-
-
-                           
-
                             <b-col sm="auto" md="3">
                                 <label for="userName">{{$t('lms.serverList.userName')}}</label>
                                 <b-form-input
@@ -82,16 +93,16 @@
                                 </select>
                             </b-col>
 
-                            <b-col sm="auto" md="3">
+                            <!-- <b-col sm="auto" md="3">
                                 <label for="ami">VPS</label>
                                 <b-form-input
                                     id="vps"
                                     v-model="serverForm.vps"
                                     required
                                 ></b-form-input>
-                            </b-col>
+                            </b-col> -->
 
-                            <b-col sm="auto" md="3">
+                            <b-col sm="auto" md="4">
                                 <label for="ami">{{$t('lms.serverList.ami')}}</label>
                                 <b-form-input
                                     id="ami"
@@ -99,7 +110,7 @@
                                     required
                                 ></b-form-input>
                             </b-col>
-                            <b-col sm="auto" md="3">
+                            <b-col sm="auto" md="4">
                                 <label for="ipMask">{{$t('lms.serverList.ipMask')}}</label>
                                 <b-form-input
                                     id="ipMask"
@@ -108,7 +119,7 @@
                                 ></b-form-input>
                             </b-col>
 
-                            <b-col sm="auto" md="3">
+                            <b-col sm="auto" md="4">
                                 <label for="instanceType">{{$t('lms.serverList.instanceType')}}</label>
                                 <b-form-input
                                     id="instanceType"
@@ -159,7 +170,7 @@
 <script>
 import axios from 'axios';
 import {apiDomain,getHeader,getMultipartHeader} from "@/config/config";
-
+import vue from 'vue';
 export default {
     name:"Server",
     props:["reload"],
@@ -179,11 +190,43 @@ export default {
                 userName:"",
                 password:"",
                 protocol:"",
-                vps:""
-            }
+                vps:"",
+                vpses:[]
+            },
+            vpses:[]
         }
     },
     methods:{
+        addOrRemoveVpsServerRel(vpsId){
+            // vpsserverrel
+            if(Number(this.serverForm.serverId)>0 && Number(vpsId)>0){
+                axios.post(apiDomain+'/server/vpsserverrel',{serverId:this.serverForm.serverId,vpsId:vpsId}
+                ,{headers:getHeader()})
+                .then(response=>{
+                    if(response.data=="success"){
+                        this.$bvToast.toast(vue.i18n.translate("system.successTitle"),{
+                            title:vue.i18n.translate("system.successMsg"),
+                            autoHideDelay: 5000,
+                            variant:"success"
+                        })
+                        return 
+                    }
+                    this.$bvToast.toast(vue.i18n.translate("system.errorTitle"),{
+                        title:vue.i18n.translate("system.failMsg"),
+                        autoHideDelay: 5000,
+                        variant:"danger"
+                    })
+                    return 
+                })
+                .catch(error => {
+                    //console.log(error.message)
+                    this.$bvToast.toast(error.message, {
+                        title: 'алдаа',
+                        autoHideDelay: 5000
+                    })
+                })    
+            }
+        },
         sysChange(){
             this.reload();
             this.clearForm();
@@ -239,7 +282,20 @@ export default {
         },
         handleFileUpload(){
             this.serverForm.serverImage = this.$refs.file.files[0];
-        }
+        },
+        listVps(){
+            axios.post(apiDomain+'/server/listvps',{},{headers:getHeader()})
+            .then(response=>{
+                this.vpses=response.data;
+            })
+            .catch(error => {
+                this.$bvToast.toast(error.message, {
+                    title: 'алдаа',
+                    autoHideDelay: 5000
+                })
+            })
+        },
     }
+    
 }
 </script>

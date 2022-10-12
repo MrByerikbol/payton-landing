@@ -64,7 +64,7 @@ import Guacamole from 'guacamole-common-js';
 import Terminal from '@/components/lmslanding/Terminal';
 import axios from 'axios';
 import vue from 'vue';
-
+import {EventBus} from '@/EventBus.js';
 import {apiDomain,backendDomain,loginUrl,webSocket,getHeader} from "@/config/config";
 export default {
    
@@ -165,6 +165,7 @@ export default {
                     title: 'error',
                     autoHideDelay: 5000
                 })
+                EventBus.$emit("noLogin",2)
             }) 
        },
         tabClick(index){
@@ -317,14 +318,12 @@ export default {
         }
    },
    created(){
-        let h = document.body.clientHeight;
-        
-        this.wH=h+"px";
-
-        console.log("all the refs",this.$refs.terminal);
-        this.turnOnMachines();
         this.moduleId = this.$route.params.moduleId;
         this.listLabs(this.moduleId);
+        let h = document.body.clientHeight;
+        this.wH=h+"px";
+        console.log("all the refs",this.$refs.terminal);
+        this.turnOnMachines();
    },
    watch: {
         $route(to, from) {

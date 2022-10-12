@@ -83,6 +83,7 @@ export default {
       //alert("Server taliin token arilgahaa martavaa Bek chuhal shvv!!! ");
         window.localStorage.removeItem("authUser");
         window.localStorage.clear();
+        this.logoutSystem()
         this.$router.push({name:'Login'});
         
         // axios.get(apiDomain+'/admin/logout',{headers:getHeader()})
@@ -97,8 +98,7 @@ export default {
        
     },
     ...mapActions([
-        'setDeliveryRefs',
-        'setDeliveryFormObject'
+        'logoutSystem',
     ]),
    
   

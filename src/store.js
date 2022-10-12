@@ -118,6 +118,10 @@ export default new Vuex.Store({
     SET_LOGINED_USER(state){
       //alert("yess");
       state.loginedUser=JSON.parse(window.localStorage.getItem('loginedUser'));
+    },
+    LOG_OUT_SYSTEM(state){
+      //alert("yess");
+      state.loginedUser={}
     }
    
   },
@@ -136,6 +140,9 @@ export default new Vuex.Store({
     setLoginedUser(context){
       //alert("it shoild be call the state");
       context.commit("SET_LOGINED_USER");  
+    },
+    logoutSystem(context){
+      context.commit("LOG_OUT_SYSTEM");  
     }
   }
 });

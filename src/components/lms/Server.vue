@@ -11,8 +11,10 @@
           <b-button variant="success" size="sm" class="mr-2" v-b-modal.serverModal>Жана</b-button>
           <b-button variant="info" v-if="selectedRows.length==1" size="sm" @click="updateRecord" class="mr-2">Өңдеу</b-button>
           <b-button variant="danger" v-if="selectedRows.length>0" size="sm" class="mr-2" @click="deleteRecord">Жою</b-button>
+
+          <b-button variant="info" size="sm" style="float:right;" v-b-modal.vpsModal>VPS</b-button>
       </b-col>
-      <b-col lg="9">
+      <b-col lg="6">
         <b-form-group
           :label="$i18n.locale()=='kz' ? 'Іздеу' : 'Поиск'"
           label-cols-sm="1"
@@ -32,8 +34,17 @@
           </b-input-group>
         </b-form-group>
       </b-col>
-    
-      <b-col lg="3" class="pt-3 text-right">
+      <b-col lg="4" class="pt-3 text-right">
+
+        <select v-model="vpsId" class="w-100 form-control-sm text-center" @change="sysChange()">
+          <option :value=0>{{$t("comboChooseText")}}</option>
+          <option v-for="(d,di) in vpses" :key="di" :value=d.vpsId>
+            {{d.vpsName}}
+          </option>
+        </select>
+
+      </b-col>
+      <b-col lg="2" class="pt-3 text-right">
         <strong>
           {{$i18n.locale()=='kz' ? 'Жалпы саны:' : 'Общее число'}}
         </strong> {{totalRows}}  
@@ -107,10 +118,8 @@
           class="my-0"
           
       ></b-pagination>
-      
       <ServerForm :reload="sysChange" ref="sForm"></ServerForm>
-      
-     
+      <Vps ref="vps" :reload="sysChange"></Vps>
     </b-row>
 
 </template>
@@ -119,10 +128,11 @@
 import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
 import ServerForm from '@/components/lms/ServerForm.vue'
-import vue from 'vue';
+import Vps from '@/components/lms/Vps.vue'
 export default {
   components:{
-    ServerForm
+    ServerForm,
+    Vps
   },  
   name: 'Server',
   data(){
@@ -166,6 +176,8 @@ export default {
       filter:"",
       selectMode:'single',
       selectedRows:[],
+      vpses:[],
+      vpsId:0
     }
   },
   methods:{
@@ -174,6 +186,7 @@ export default {
     },
     sysChange(){
       this.$refs.serverTable.refresh();  
+      this.listVps()
     },
     deleteRecord(){
       let warn = confirm("Сіз сенімдісіз бе ?");
@@ -210,7 +223,8 @@ export default {
     serverProvider(ctx){
         //alert("yes");
         this.isBusy = false
-        ctx.roleId=this.roleId;
+        ctx.vpsId=this.vpsId;
+
         let promise = axios.post(apiDomain+'/server/list',ctx,{headers:getHeader()});
         return promise.then((response) => {
           const result = response.data;
@@ -222,7 +236,22 @@ export default {
           this.isBusy = false
           return []
         })
-    }
+    },
+    listVps(){
+        axios.post(apiDomain+'/server/listvps',{},{headers:getHeader()})
+        .then(response=>{
+            this.vpses=response.data;
+        })
+        .catch(error => {
+            this.$bvToast.toast(error.message, {
+                title: 'алдаа',
+                autoHideDelay: 5000
+            })
+        })
+    },
+  },
+  created(){
+    this.listVps();
   }
   
 }

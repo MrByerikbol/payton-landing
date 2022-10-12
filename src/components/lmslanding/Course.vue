@@ -149,6 +149,7 @@
 import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
 import {EventBus} from "@/EventBus.js"
+import vue from 'vue'
 export default {
     name:"Course",
     data(){
@@ -197,6 +198,15 @@ export default {
         let t = this;
         EventBus.$on("contentView",(d)=>{
             t.first=d;
+        })
+        EventBus.$on("noLogin",(d)=>{
+            
+            window.location.href = "/#/course/"+t.courseId;
+            this.$bvToast.toast(vue.i18n.translate("lms.mustLoginError"), {
+                title:vue.i18n.translate("system.errorTitle"),
+                variant:'danger',
+                autoHideDelay: 2000
+            })
         })
     } 
 }

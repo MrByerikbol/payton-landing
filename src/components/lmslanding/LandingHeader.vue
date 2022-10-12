@@ -23,16 +23,41 @@
           </b-nav-item> -->
         </b-navbar-nav>      
         <b-navbar-nav class="mr-0">
-          <b-nav-item  href="/#/landing" v-b-tooltip.hover="{ variant: 'primary' }" title="Ресурстан іздеу">
+         
+          <b-nav-item  href="javascript:void(0)" v-b-tooltip.hover="{ variant: 'primary' }" v-if="!loginedUser.email" title="Ресурстан іздеу">
             <b-icon-search ></b-icon-search>
           </b-nav-item>
 
-          <b-nav-item  href="/#/landing" v-b-tooltip.hover="{ variant: 'primary' }" title="Жүйеге кіру">
-            <b-icon-box-arrow-right></b-icon-box-arrow-right>
+          <b-nav-item  href="javascript:void(0)" v-b-tooltip.hover="{ variant: 'primary' }" v-if="!loginedUser.email" title="Жүйеге кіру">
+            <b-icon-box-arrow-right v-b-modal.regModal></b-icon-box-arrow-right>
           </b-nav-item>
+          
         </b-navbar-nav>
+
+
+        <!-- <b-navbar-nav  class="text-uppercase font-weight-bold ml-auto" style="font-family: 'Ubuntu' !important;" variant="dark" v-if="loginedUser.email" >
+          <b-nav-item-dropdown right :text="loginedUser.email" class="w-100" variant="dark" >
+           
+            
+            <b-dropdown-item href="javascript:void(0)" class="text-lowercase" style="font-family: 'Ubuntu' !important;" @click="logOut">
+              {{$t('logOut')}}
+            </b-dropdown-item>
+          </b-nav-item-dropdown>
+         
+        </b-navbar-nav> -->
+        <b-dropdown id="dropdown-1"
+         :text="loginedUser.email" right variant="outline-secondary" style="font-family: 'Ubuntu' !important;" v-if="loginedUser.email">
+          <b-dropdown-item>{{$t("lms.myCourses")}} <b-badge pill variant="secondary" class="ml-2">21</b-badge></b-dropdown-item>
+          <b-dropdown-item @click="logOut">{{$t('logOut')}}</b-dropdown-item>
+          <!-- <b-dropdown-item>Third Action</b-dropdown-item>
+          <b-dropdown-divider></b-dropdown-divider>
+          <b-dropdown-item active>Active action</b-dropdown-item>
+          <b-dropdown-item disabled>Disabled action</b-dropdown-item> -->
+      </b-dropdown>
+    
       </b-collapse>
     </b-navbar>
+    <ClientLogin></ClientLogin>
   </div>  
 </template>
 
@@ -40,9 +65,13 @@
 import {mapActions,mapState} from 'vuex';
 import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
+import ClientLogin from '@/components/lmslanding/ClientLogin';
 
 export default {
   name: 'LandingHeader',
+  components:{
+    ClientLogin
+  },
   data(){
     return {
       statisticData:null,
@@ -60,21 +89,25 @@ export default {
     
     logOut : function(){
       //alert("Server taliin token arilgahaa martavaa Bek chuhal shvv!!! ");
-     
-      axios.get(apiDomain+'/admin/logout',{headers:getHeader()})
-      .then(()=>{
-          window.localStorage.removeItem("authUser");
-          window.localStorage.clear();
-          this.$router.push({name:'Login'});
-      })
-      .catch(error => {
-          alert(error.message);    
-      })
+      window.localStorage.removeItem("authUser");
+      window.localStorage.removeItem("loginedUser");
+      window.localStorage.clear();
+      this.logoutSystem();
+      this.$router.push({name:'Intro'});
+      // axios.get(apiDomain+'/admin/logout',{headers:getHeader()})
+      // .then(()=>{
+      //     window.localStorage.removeItem("authUser");
+      //     window.localStorage.removeItem("loginedUser");
+      //     window.localStorage.clear();
+      //     this.$router.push({name:'Intro'});
+      // })
+      // .catch(error => {
+      //     alert(error.message);    
+      // })
        
     },
     ...mapActions([
-        'setDeliveryRefs',
-        'setDeliveryFormObject'
+       'logoutSystem'
     ]),
    
   

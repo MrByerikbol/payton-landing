@@ -50,6 +50,7 @@ import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
 import CodeEditor from 'simple-code-editor';
 import {EventBus} from '@/EventBus.js';
+import vue from 'vue';
 export default {
     name:"ContentView",
     data(){
@@ -76,10 +77,12 @@ export default {
                 })
                 .catch(error => {
                     //console.log(error.message)
-                    this.$bvToast.toast(error.message, {
-                        title: 'error',
-                        autoHideDelay: 5000
-                    })
+                    // this.$bvToast.toast(vue.i18n.translate("lms.mustLoginError"), {
+                    //     title:vue.i18n.translate("system.errorTitle"),
+                    //     variant:'danger',
+                    //     autoHideDelay: 5000
+                    // })
+                    EventBus.$emit("noLogin",2)
                 }) 
             }
             if(this.contentType==2){ //lecture
@@ -90,10 +93,12 @@ export default {
                 })
                 .catch(error => {
                     //console.log(error.message)
-                    this.$bvToast.toast(error.message, {
-                        title: 'error',
-                        autoHideDelay: 5000
-                    })
+                    // this.$bvToast.toast(vue.i18n.translate("lms.mustLoginError"), {
+                    //     title:vue.i18n.translate("system.errorTitle"),
+                    //     variant:'danger',
+                    //     autoHideDelay: 5000
+                    // })
+                    EventBus.$emit("noLogin",2)
                 }) 
             }
         }

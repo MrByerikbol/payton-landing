@@ -105,7 +105,7 @@
           </b>
         </template>
          <template v-slot:cell(enroll)="row">
-            <b-button variant="outline-primary" size="sm" >
+            <b-button variant="outline-primary" size="sm" @click="chooseCourse(row.item.id)">
               SELECT COURSES
             </b-button>
          </template>
@@ -196,6 +196,7 @@
                 <b-button type="reset" variant="danger">{{$t('lms.userForm.clear')}}</b-button>
             </b-form>    
       </b-modal>
+      <SelectCourse :selectedUserId="selectedUserId"></SelectCourse>
     </b-row>
 
 </template>
@@ -203,12 +204,16 @@
 <script>
 import axios from 'axios';
 import {apiDomain,getHeader} from "../config/config";
+import SelectCourse from '@/components/lms/SelectCourse.vue'
 import vue from 'vue';
 export default {
-
+  components:{
+    SelectCourse
+  },
   name: 'Users',
   data(){
     return {
+      selectedUserId:0,
       fields: [
           {
             key: 'Id',
@@ -272,6 +277,10 @@ export default {
     }
   },
   methods:{
+    chooseCourse(userId){
+      this.selectedUserId=userId;
+      this.$bvModal.show("selectCourseModal")
+    },
     sysChange(){
       this.$refs.userTable.refresh();  
     },
@@ -312,53 +321,53 @@ export default {
           }) 
         }
       }
-      
     },
+    
     submitUser(evt){
-          this.userForm.userRoles=[];
-          evt.preventDefault();
-          if(Number(this.userForm.roleId)==0){
-            alert(vue.i18n.translate("lms.userForm.roleConfirm"));
-            return 
+        this.userForm.userRoles=[];
+        evt.preventDefault();
+        if(Number(this.userForm.roleId)==0){
+          alert(vue.i18n.translate("lms.userForm.roleConfirm"));
+          return 
+        }
+        this.userForm.userRoles.push({id:this.userForm.roleId});
+        //alert(JSON.stringify(this.userForm));
+        axios.post(apiDomain+'/user/create',this.userForm,{headers:getHeader()})
+        .then(response=>{
+          let alertMsg = "Сәтті аяқталды";
+          if(response.data==='dublicated'){
+            alertMsg='Пайдаланушының электрондық поштасы бұрын тіркелген.'
           }
-          this.userForm.userRoles.push({id:this.userForm.roleId});
-         //alert(JSON.stringify(this.userForm));
-          axios.post(apiDomain+'/user/create',this.userForm,{headers:getHeader()})
-          .then(response=>{
-            let alertMsg = "Сәтті аяқталды";
-            if(response.data==='dublicated'){
-              alertMsg='Пайдаланушының электрондық поштасы бұрын тіркелген.'
+          else{
+            this.$bvModal.hide('userModal')
+            this.userForm={
+                  id:0,
+                  thirdName:"",
+                  firstName:"",
+                  lastName:"",
+                  phoneNumber:"",
+                  email:"",       
+                  password:"",
+                  roleId:0,
+                  userRole:[]
             }
-            else{
-              this.$bvModal.hide('userModal')
-              this.userForm={
-                    id:0,
-                    thirdName:"",
-                    firstName:"",
-                    lastName:"",
-                    phoneNumber:"",
-                    email:"",       
-                    password:"",
-                    roleId:0,
-                    userRole:[]
-              }
-              this.$refs.userTable.refresh()
-            }
-            
-            this.$bvToast.toast(alertMsg, {
-                title: 'Жетістік',
-                autoHideDelay: 5000
-            })
+            this.$refs.userTable.refresh()
+          }
+          
+          this.$bvToast.toast(alertMsg, {
+              title: 'Жетістік',
+              autoHideDelay: 5000
           })
-        .catch(error => {
-            //console.log(error.message)
-            //alert(JSON.stringify(error))
-            this.$bvToast.toast("the email has already registered !!!", {
-                title: 'ERROR',
-                variant:"danger",
-                autoHideDelay: 5000
-            })
-        }) 
+        })
+      .catch(error => {
+          //console.log(error.message)
+          //alert(JSON.stringify(error))
+          this.$bvToast.toast("the email has already registered !!!", {
+              title: 'ERROR',
+              variant:"danger",
+              autoHideDelay: 5000
+          })
+      }) 
     },
 
     onUserSelected(items){
