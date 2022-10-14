@@ -103,19 +103,23 @@ export default {
    
   
     hasRole(roleName){
-      let roleNames = this.loginedUser.userRoles;
-      if(roleNames.length>0){
-        //alert(JSON.stringify(roleNames));
-        for(let r=0;r<roleNames.length;r++){
-          
-          if(roleNames[r].name===roleName){
-            return true;
+      if(this.loginedUser.userRoles){
+        let roleNames = this.loginedUser.userRoles;
+        if(roleNames.length>0){
+          //alert(JSON.stringify(roleNames));
+          for(let r=0;r<roleNames.length;r++){
+            
+            if(roleNames[r].name===roleName){
+              return true;
+            }
           }
         }
+        else{
+          return false;
+        }
       }
-      else{
-        return false;
-      }
+      return false;
+      
       
     }
   },
@@ -124,6 +128,9 @@ export default {
     // this.setDeliveryRefs(2);
     // this.setDeliveryRefs(9);
     // this.setDeliveryRefs(10);
+    if(!this.hasRole("ADMIN")){
+      window.location.href = "/#/login";
+    }
   },
   computed:{
     ...mapState([

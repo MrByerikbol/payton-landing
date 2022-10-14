@@ -241,10 +241,10 @@ export default {
                     key: 'labName',
                     label: 'lms.labList.labName',
                 },
-                {
-                    key: 'moduleName',
-                    label: 'lms.courseList.moduleName',
-                },
+                // {
+                //     key: 'moduleName',
+                //     label: 'lms.courseList.moduleName',
+                // },
                 {
                     key: 'dbServers',
                     label: 'lms.labList.servers',
@@ -269,10 +269,10 @@ export default {
                     key: 'labName',
                     label: 'lms.labList.lectureName',
                 },
-                {
-                    key: 'moduleName',
-                    label: 'lms.courseList.moduleName',
-                },
+                // {
+                //     key: 'moduleName',
+                //     label: 'lms.courseList.moduleName',
+                // },
                 {
                     key: 'labFiles',
                     label: 'lms.labList.labFiles',
@@ -297,10 +297,10 @@ export default {
                     key: 'labName',
                     label: 'lms.labList.lectureName',
                 },
-                {
-                    key: 'moduleName',
-                    label: 'lms.courseList.moduleName',
-                },
+                // {
+                //     key: 'moduleName',
+                //     label: 'lms.courseList.moduleName',
+                // },
                 {
                     key: 'labFiles',
                     label: 'lms.labList.labFiles',
@@ -322,10 +322,10 @@ export default {
                         key: 'labId',
                         label: 'ID',
                 },
-                {
-                    key: 'moduleName',
-                    label: 'lms.courseList.moduleName',
-                },
+                // {
+                //     key: 'moduleName',
+                //     label: 'lms.courseList.moduleName',
+                // },
                 {
                     key: 'labName',
                     label: 'lms.labList.labName',

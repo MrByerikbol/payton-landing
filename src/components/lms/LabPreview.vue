@@ -1,10 +1,10 @@
 <template>
-    <b-row class="pt-2">
-        <b-col lg="12">
+    <b-row class="pt-2 bg-dark " >
+        <b-col lg="12" class="ql-editor">
             <b-row>
-                <b-col lg="12" class="mb-1" v-for="(l,li) in lab.details" :key="li">
+                <b-col lg="12"  v-for="(l,li) in lab.details" :key="li" class="mb-1">
                     
-                    <div class="ql-editor" v-html="l.description" v-if="l.compType==2"></div>
+                    <div  v-html="l.description" v-if="l.compType==2"></div>
                     <b-img-lazy 
                         center
                         v-if="l.compType==1"
@@ -35,7 +35,7 @@ import CodeEditor from 'simple-code-editor';
 import vue from "vue"
 export default {
     name:"Lab",
-    props:["labId","courseId"],
+    props:["labId","courseId","index","description"],
     components:{
         CodeEditor
     },
@@ -50,6 +50,14 @@ export default {
             return apiDomain;
         },
     },
+    // watch: { 
+    //     desc: function(newVal, oldVal) { // watch it
+            
+    //         alert(newVal)
+            
+            
+    //     }
+    // },
     created: function(){
         axios.post(apiDomain+'/lab/labpreview',{labId:this.labId,courseId:this.courseId},{headers:getHeader()})
         .then(response=>{

@@ -43,7 +43,7 @@
       </b-col>
       <b-col lg="4" class="pt-3">
         <select  class="form-control text-center" v-model="courseId" @change="sysChange">
-          <option :value=0>{{$t("comboChooseText")}}</option>
+          <option :value=0>--CHOOSE COURSE--</option>
           <option v-for="(c,ci) in courses" :key="ci" :value="c.courseId">{{c.courseName.toUpperCase().trim()}}</option>
           
         </select>
@@ -208,10 +208,10 @@ export default {
             key: 'moduleId',
             label: 'ID',
           },
-          {
-            key: 'courseName',
-            label: 'lms.courseList.courseName',
-          },
+          // {
+          //   key: 'courseName',
+          //   label: 'lms.courseList.courseName',
+          // },
           {
             key: 'moduleName',
             label: 'lms.courseList.moduleName',

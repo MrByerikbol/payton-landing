@@ -25,13 +25,15 @@
                         </b-col>
                         
                         <b-col lg="1">
-                            <b-icon-arrow-bar-up variant="primary" @click="upOrDownComp(l.orderId,1)" ></b-icon-arrow-bar-up>
+                            <b-icon-arrow-bar-up variant="primary" @click="upOrDownComp(l.orderId,1)" style="cursor:pointer"></b-icon-arrow-bar-up >
                         </b-col>
                         <b-col lg="1">
-                           <b-icon-arrow-bar-down variant="danger"  @click="upOrDownComp(l.orderId,0)"></b-icon-arrow-bar-down> 
+                           <b-icon-arrow-bar-down variant="danger" style="cursor:pointer"  @click="upOrDownComp(l.orderId,0)"></b-icon-arrow-bar-down> 
                         </b-col>
                         <b-col lg="1" class="text-right">
-                            <b-icon-trash variant="danger" @click="delDbComp(l.compId)" ></b-icon-trash> 
+                            <b-icon-pencil variant="primary" class="mr-1" style="cursor:pointer" @click="updateComp(li)" ></b-icon-pencil>
+                            <b-icon-trash variant="danger" style="cursor:pointer" @click="delDbComp(l.compId)" ></b-icon-trash> 
+                            
                         </b-col>
                     </b-row>
                     <b-form v-on:submit.prevent="createLab">
@@ -49,7 +51,7 @@
 
                             <b-col sm="auto" lg="12" v-for="(c,ci) in labComps" :key="ci">
                                 <b-form-file
-                                    v-if="c.type==4"
+                                    v-if="c.compType==4"
                                     v-model="c.scorm"
                                     :state="Boolean(c.scorm)"
                                     ref="scorm"
@@ -59,7 +61,7 @@
                                     class="mb-1"
                                 ></b-form-file>
                                 <b-form-file
-                                    v-if="c.type==1"
+                                    v-if="c.compType==1"
                                     v-model="c.image"
                                     ref="image"
                                     :state="Boolean(c.image)"
@@ -68,26 +70,25 @@
                                     drop-placeholder="Drag file here..."
                                     class="mb-1"
                                 ></b-form-file>
-                                <b-row v-if="c.type==2"> 
-                                    <b-col lg="7">
-                                        <VueEditor toolbar="toolbar" class="mb-1"   v-model="c.content"></VueEditor>
-                                    </b-col>
+                                <b-row v-if="c.compType==2" > 
                                     <b-col lg="5">
-                                        <div class="bg-dark ql-editor" style="color:white !important;" v-html="c.content"></div>
+                                        <VueEditor toolbar="toolbar" class="mb-1"   v-model="c.description"></VueEditor>
+                                    </b-col>
+                                    <b-col lg="7" :style="{ 'position':'relative','overflow-y':'auto', 'height':'500px' }"> 
+                                        <div class="bg-dark ql-editor" style="color:white !important;" >
+                                            <LabPreview :labId="labId" :courseId="courseId"></LabPreview>
+                                            <div class="w-100" v-html="c.description"></div>    
+                                        </div>
                                     </b-col>
                                 </b-row>
-                                <textarea class="mb-1 form-control" v-if="c.type==5"  v-model="c.content"></textarea>
+                                <textarea class="mb-1 form-control" v-if="c.compType==5"  v-model="c.description"></textarea>
                                 <input class="mb-1 form-control" 
-                                    v-if="c.type==3" v-model="c.content" placeholder="Please enter embedded code"/>
+                                    v-if="c.compType==3" v-model="c.description" placeholder="Please enter embedded code"/>
 
                                 <div class="w-100 text-right">
                                     <b-icon-trash variant="danger" v-model="c.trash" @click="delComp(ci)"></b-icon-trash>
                                 </div>
                             </b-col>
-                            
-
-                           
-
                             <b-row class="pt-2 text-right">
                                 <b-col lg="12" class="text-right" v-if="labComps.length>0">
                                     <b-button size="sm" variant="primary" class="mr-2" type="submit">{{$t("lms.add")}}</b-button>
@@ -99,8 +100,8 @@
                 </b-col>
             </b-row>
       </b-col>
-      <b-modal id="labPreview" :title="$t('lms.labPreview')" hide-footer size="lg">
-          <LabPreview :labId="labId" :courseId="courseId"></LabPreview>
+      <b-modal id="labPreview" :title="$t('lms.labPreview')" hide-footer size="lg" class="ql-editor">
+          <LabPreview :labId="labId" :courseId="courseId" :index="dbIndex" :description="desc"></LabPreview>
       </b-modal>
     </b-row>
 </template>
@@ -128,7 +129,8 @@ export default {
             labComps:[],
 
             content: "",
-
+            dbIndex:-1,
+            desc:"",
             toolbar: [
                 [{ header: [1, 2, 3, 4, 5, 6,  false] }],
                 ['bold', 'italic', 'underline','strike'],
@@ -142,6 +144,13 @@ export default {
         }
     },
     methods:{
+        updateComp(index){
+            
+            this.labComps=[];
+            this.labComps.push(this.dbComps[index]);
+            
+            alert(JSON.stringify(this.labComps));
+        },
         clearForm(){
             this.labComps = [];
         },
@@ -153,7 +162,7 @@ export default {
         },
         addLabComps(p){
             this.labComps=[];
-            this.labComps.push({type:p});
+            this.labComps.push({compType:p});
 
         },
         createLab(){
@@ -164,14 +173,14 @@ export default {
                 let formData = new FormData();
                 formData.append("labId",this.labId);
                 formData.append("courseId",this.courseId);
-                formData.append("compType",comp.type);
+                formData.append("compType",comp.compType);
                 if(comp.type == 1){//image
                     formData.append("image",comp.image);    
                 }
                 if(comp.type == 4){//scorm
                     formData.append("scorm",this.$refs.scorm.files[0])
                 }
-                formData.append("description",comp.content);
+                formData.append("description",comp.description);
                 axios.post(apiDomain+'/lab/createdetailfile',formData,{headers:getMultipartHeader()})
                 .then(response=>{
                     if(response.data=='success'){
@@ -235,6 +244,27 @@ export default {
     .editor-div p{
         margin-bottom:0.5rem !important;
     }
+    /* width */
+    ::-webkit-scrollbar {
+    width: 10px;
+    }
+
+    /* Track */
+    ::-webkit-scrollbar-track {
+    background: #f1f1f1; 
+    }
+    
+    /* Handle */
+    ::-webkit-scrollbar-thumb {
+    background: #888; 
+    }
+
+    /* Handle on hover */
+    ::-webkit-scrollbar-thumb:hover {
+    background: #555; 
+
+    }
+    .test{background:red;}
 </style>
 
 

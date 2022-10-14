@@ -24,11 +24,11 @@
         </b-navbar-nav>      
         <b-navbar-nav class="mr-0">
          
-          <b-nav-item  href="javascript:void(0)" v-b-tooltip.hover="{ variant: 'primary' }" v-if="!loginedUser.email" title="Ресурстан іздеу">
+          <b-nav-item  href="javascript:void(0)" v-b-tooltip.hover="{ variant: 'primary' }" v-if="!hasRole('STUDENT')" title="Ресурстан іздеу">
             <b-icon-search ></b-icon-search>
           </b-nav-item>
 
-          <b-nav-item  href="javascript:void(0)" v-b-tooltip.hover="{ variant: 'primary' }" v-if="!loginedUser.email" title="Жүйеге кіру">
+          <b-nav-item  href="javascript:void(0)" v-b-tooltip.hover="{ variant: 'primary' }" v-if="!hasRole('STUDENT')" title="Жүйеге кіру">
             <b-icon-box-arrow-right v-b-modal.regModal></b-icon-box-arrow-right>
           </b-nav-item>
           
@@ -46,8 +46,10 @@
          
         </b-navbar-nav> -->
         <b-dropdown id="dropdown-1"
-         :text="loginedUser.email" right variant="outline-secondary" style="font-family: 'Ubuntu' !important;" v-if="loginedUser.email">
-          <b-dropdown-item>{{$t("lms.myCourses")}} <b-badge pill variant="secondary" class="ml-2">21</b-badge></b-dropdown-item>
+          @toggle="courseCount()"
+         :text="loginedUser.email" right variant="outline-secondary" style="font-family: 'Ubuntu' !important;" 
+          v-if="hasRole('STUDENT')">
+          <b-dropdown-item @click="assignedCourse()">{{$t("lms.myCourses")}} <b-badge pill variant="secondary" class="ml-2">{{cCount}}</b-badge></b-dropdown-item>
           <b-dropdown-item @click="logOut">{{$t('logOut')}}</b-dropdown-item>
           <!-- <b-dropdown-item>Third Action</b-dropdown-item>
           <b-dropdown-divider></b-dropdown-divider>
@@ -74,6 +76,7 @@ export default {
   },
   data(){
     return {
+      cCount:0,
       statisticData:null,
       showOrderLoanModal : false,
       salaryInfo:[],
@@ -81,6 +84,18 @@ export default {
   },
 
   methods:{
+    assignedCourse(){
+      window.location.href = "/#/assigned";  
+    },
+    courseCount(){
+      axios.post(apiDomain+'/landing/coursecount',{},{headers:getHeader()})
+      .then((res)=>{
+          this.cCount = res.data;
+      })
+      .catch(error => {
+          alert(error.message);    
+      })
+    },
     showLoanModal(){
       this.showOrderLoanModal=true;
       this.$bvModal.show("orderLoanModal");
@@ -112,27 +127,29 @@ export default {
    
   
     hasRole(roleName){
-      let roleNames = this.loginedUser.userRoles;
-      if(roleNames.length>0){
-        //alert(JSON.stringify(roleNames));
-        for(let r=0;r<roleNames.length;r++){
-          
-          if(roleNames[r].name===roleName){
-            return true;
+      if(this.loginedUser){
+        if(this.loginedUser.userRoles){
+          let roleNames = this.loginedUser.userRoles;
+          if(roleNames.length>0){
+            //alert(JSON.stringify(roleNames));
+            for(let r=0;r<roleNames.length;r++){
+              
+              if(roleNames[r].name===roleName){
+                return true;
+              }
+            }
+          }
+          else{
+            return false;
           }
         }
-      }
-      else{
         return false;
       }
+      return false;
+      
+      
       
     }
-  },
-  created(){
-    // this.setDeliveryRefs(1);
-    // this.setDeliveryRefs(2);
-    // this.setDeliveryRefs(9);
-    // this.setDeliveryRefs(10);
   },
   computed:{
     ...mapState([

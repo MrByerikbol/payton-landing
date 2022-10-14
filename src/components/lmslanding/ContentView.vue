@@ -50,6 +50,7 @@ import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
 import CodeEditor from 'simple-code-editor';
 import {EventBus} from '@/EventBus.js';
+import {mapState} from 'vuex';
 import vue from 'vue';
 export default {
     name:"ContentView",
@@ -70,10 +71,17 @@ export default {
         },
         loadObject(){
             if(this.contentType==1){ //video
+                //alert("VIDEO");
+                this.vObject=null;
                 this.lObject=null;
                 axios.post(apiDomain+'/landing/videoview',{videoId:Number(this.contentId)},{headers:getHeader()})
                 .then(response=>{
-                    this.vObject=response.data;
+                    if(this.hasRole("STUDENT")){
+                        this.vObject=response.data;
+                    }else{
+                        EventBus.$emit("noLogin",2)    
+                    }
+                    
                 })
                 .catch(error => {
                     //console.log(error.message)
@@ -86,10 +94,17 @@ export default {
                 }) 
             }
             if(this.contentType==2){ //lecture
+                //alert("LECTUE");
+                this.lObject=null;
                 this.vObject=null;
                 axios.post(apiDomain+'/landing/lectureview',{labId:Number(this.contentId)},{headers:getHeader()})
                 .then(response=>{
-                    this.lObject=response.data;
+                    if(this.hasRole("STUDENT")){
+                        this.lObject=response.data;
+                    }else{
+                        EventBus.$emit("noLogin",2)    
+                    }
+
                 })
                 .catch(error => {
                     //console.log(error.message)
@@ -101,7 +116,29 @@ export default {
                     EventBus.$emit("noLogin",2)
                 }) 
             }
+        },
+        hasRole(roleName){
+            if(this.loginedUser.userRoles){
+                let roleNames = this.loginedUser.userRoles;
+                if(roleNames.length>0){
+                //alert(JSON.stringify(roleNames));
+                for(let r=0;r<roleNames.length;r++){
+                    if(roleNames[r].name===roleName){
+                        return true;
+                    }
+                }
+                }
+                else{
+                    return false;
+                }
+            }
+            return false;
         }
+    },
+    computed:{
+        ...mapState([
+            'loginedUser'
+        ]),
     },
     created(){
         this.contentType = this.$route.params.contenttype;

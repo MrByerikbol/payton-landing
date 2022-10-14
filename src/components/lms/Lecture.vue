@@ -12,7 +12,9 @@
       <!-- end of the lab grid -->
      
       <LectureForm ref="lecForm" :reload="sysChange"></LectureForm>
-      <b-modal id="builderModal" :title="$t('lms.labList.createLab')" hide-footer size="xl" @hidden="sysChange">
+      <b-modal id="builderModal" :title="$t('lms.labList.createLab')" hide-footer 
+      class="my-modal" 
+      size="huge" @hidden="sysChange">
           <LabBuilder :labId="labId" :courseId="0"></LabBuilder>
       </b-modal>
 
@@ -63,4 +65,9 @@ export default {
   }   
 }
 </script>
+<style scoped>
+.modal .modal-huge {
+    max-width: 100%;
+  }
+</style>
 

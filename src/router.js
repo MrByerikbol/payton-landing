@@ -22,6 +22,7 @@ import Video from '@/components/lms/Video'
 //begining of the landing page of system
 import Landing from '@/containers/Landing';
 import Intro from '@/components/lmslanding/Intro';
+import AssignedCourse from '@/components/lmslanding/AssignedCourse';
 
 import Course from '@/components/lmslanding/Course';
 import ContentView from '@/components/lmslanding/ContentView';
@@ -51,6 +52,13 @@ export default new Router({
                     path:'/intro',
                     name:'Intro',
                     component: Intro
+
+                },
+                {
+                    path:'/assigned',
+                    name:'AssignedCourse',
+                    component: AssignedCourse,
+                    meta:{requiresAuth:true}
 
                 },
                 {

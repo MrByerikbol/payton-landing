@@ -141,6 +141,15 @@
             </b-card>
            <router-view></router-view>
        </b-col>
+       <b-alert
+            v-model="showBottom"
+            class="position-fixed fixed-bottom m-0 rounded-0"
+            dismissible
+            variant="secondary"
+            style="z-index: 20000;"
+        >
+            {{$t("lms.mustLoginError")}}
+        </b-alert>
     </b-row>
 </template>
 <script>
@@ -158,8 +167,10 @@ export default {
            course:{
                courseId:0
            },
-           first:1
+           first:1,
+           showBottom:false
        }
+       
     },
     methods: {
         fileServer(){
@@ -200,13 +211,15 @@ export default {
             t.first=d;
         })
         EventBus.$on("noLogin",(d)=>{
-            
+            this.showBottom=true;
             window.location.href = "/#/course/"+t.courseId;
-            this.$bvToast.toast(vue.i18n.translate("lms.mustLoginError"), {
-                title:vue.i18n.translate("system.errorTitle"),
-                variant:'danger',
-                autoHideDelay: 2000
-            })
+            // this.$bvToast.toast(vue.i18n.translate("lms.mustLoginError"), {
+            //     title:vue.i18n.translate("system.errorTitle"),
+            //     toaster: "b-toaster-bottom-left",
+            //     appendToast:false
+            //     //autoHideDelay: 5000
+            // })
+            
         })
     } 
 }

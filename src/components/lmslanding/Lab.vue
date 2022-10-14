@@ -54,7 +54,15 @@
             </b-card>
         </b-col>
         
-
+        <b-alert
+            v-model="showBottom"
+            class="position-fixed fixed-bottom m-0 rounded-0"
+            dismissible
+            variant="secondary"
+            style="z-index: 20000;"
+        >
+            {{$t("lms.mustLoginError")}}
+        </b-alert>
     </b-row>
 </template>
 <script crossorigin="*.*">
@@ -66,6 +74,7 @@ import axios from 'axios';
 import vue from 'vue';
 import {EventBus} from '@/EventBus.js';
 import {apiDomain,backendDomain,loginUrl,webSocket,getHeader} from "@/config/config";
+import {mapState} from 'vuex';
 export default {
    
    components: {
@@ -76,6 +85,7 @@ export default {
    name:"Lab",
    data(){
        return {
+           showBottom:false,
            code:`sudo docker cp /cal/dt/.  main:/opt/t`,
 
            //BANDITguacdClass:null,
@@ -146,18 +156,43 @@ export default {
            wH:""
        }
    },
+   computed:{
+        ...mapState([
+            'loginedUser'
+        ]),
+   },
    methods:{
+       hasRole(roleName){
+            if(this.loginedUser.userRoles){
+                let roleNames = this.loginedUser.userRoles;
+                if(roleNames.length>0){
+                //alert(JSON.stringify(roleNames));
+                for(let r=0;r<roleNames.length;r++){
+                    if(roleNames[r].name===roleName){
+                        return true;
+                    }
+                }
+                }
+                else{
+                    return false;
+                }
+            }
+            return false;
+       },
        fileServer(){
            return apiDomain
        },
        listLabs(moduleId){
             axios.post(apiDomain+'/landing/module/labs',{moduleId:Number(moduleId)},{headers:getHeader()})
-
             .then(response=>{
                 this.dbLabs=response.data;
                 //alert(JSON.stringify(this.dbLabs));
-                this.lObject=this.dbLabs[0];
-
+                if(this.hasRole("STUDENT")){
+                        this.lObject=this.dbLabs[0];
+                }
+                else{
+                    EventBus.$emit("noLogin",2)    
+                }
             })
             .catch(error => {
                 //console.log(error.message)
