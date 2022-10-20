@@ -11,7 +11,7 @@
                 <div class="w-100" >
                     <iframe class="w-100" style="height:600px;border:1px solid #262a2e;" :src="'https://www.youtube.com/embed/'+vObject.videoPath+'?rel=0'" allowfullscreen></iframe>
                 </div>
-                <div class="w-100 ql-editor" style="color:white !important;"  v-html="vObject.bottomText"></div>
+                <div class="w-100 ql-container ql-editor ql-bubble" style="color:white !important;"  v-html="vObject.bottomText"></div>
             </b-list-group>
         </b-card>
         <b-card bg-variant="dark" class="mb-1" v-if="lObject!=null">    
@@ -24,7 +24,7 @@
                         {{lObject.labText}}
                     </p>
                     <div class="w-100 mb-1" v-for="(l,li) in lObject.details" :key="li">
-                        <div v-html="l.description" class="ql-editor" style="color:white !important;" v-if="l.compType==2"></div>
+                        <div v-html="l.description" class="ql-container ql-editor ql-bubble" style="color:white !important;" v-if="l.compType==2"></div>
                         <b-img-lazy 
                             center
                             v-if="l.compType==1"

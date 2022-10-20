@@ -120,7 +120,7 @@
                         {{course.introduction}}
                     </p>
                     <div class="w-100 mb-1" v-for="(l,li) in course.details" :key="li">
-                        <div v-html="l.description" class="ql-editor" style="color:white !important;" v-if="l.compType==2"></div>
+                        <div v-html="l.description" class="ql-container ql-editor ql-bubble" style="color:white !important;" v-if="l.compType==2"></div>
                         <b-img-lazy 
                             center
                             v-if="l.compType==1"

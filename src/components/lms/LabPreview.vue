@@ -1,10 +1,10 @@
 <template>
-    <b-row class="pt-2 bg-dark " >
-        <b-col lg="12" class="ql-editor">
+    <b-row class="pt-2 " >
+        <b-col lg="12" class="ql-container ql-editor ql-bubble bg-dark">
             <b-row>
                 <b-col lg="12"  v-for="(l,li) in lab.details" :key="li" class="mb-1">
                     
-                    <div  v-html="l.description" v-if="l.compType==2"></div>
+                    <div style="color:white !important;" v-html="l.description" v-if="l.compType==2"></div>
                     <b-img-lazy 
                         center
                         v-if="l.compType==1"

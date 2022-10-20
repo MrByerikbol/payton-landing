@@ -13,7 +13,7 @@
                         <div class="w-100 mb-1" v-for="(l,li) in lObject.details" :key="li">
                            
 
-                            <div v-html="l.description" class="ql-editor" style="color:white !important;" v-if="l.compType==2"></div>
+                            <div v-html="l.description" class="ql-container ql-editor ql-bubble" style="color:white !important;" v-if="l.compType==2"></div>
                             <b-img-lazy 
                                 center
                                 v-if="l.compType==1"
@@ -39,19 +39,26 @@
         </b-col>
         
         <b-col lg="8" id="terminal">
-            <b-card bg-variant="dark" class="mb-1"> 
-                 <b-tabs content-class="mt-3" justified align="center" @input="tabClick" 
-                        
-                        active-tab-class="border-dark"
-                        nav-item-class="text-light"
-                        active-nav-item-class="bg-dark border-dark text-uppercase text-light">
-                    <b-tab  v-for="(m,mi) in filteredMachines" :key="mi" :title="m.name">
-                        <center>
-                            <div ref="machines" class="w-100" style="position:relative;z-index:9999999999999999999;"></div> 
-                        </center>
-                    </b-tab>
-                </b-tabs>   
-            </b-card>
+            <b-overlay :show="creatingServers"
+             style="min-height:100px;" 
+             spinner-variant="primary"
+             spinner-type="grow"
+             spinner-small
+             rounded="sm">
+                <b-card bg-variant="dark" class="mb-1"> 
+                    <b-tabs content-class="mt-3" justified align="center" @input="tabClick" 
+                            
+                            active-tab-class="border-dark"
+                            nav-item-class="text-light"
+                            active-nav-item-class="bg-dark border-dark text-uppercase text-light">
+                        <b-tab  v-for="(m,mi) in filteredMachines" :key="mi" :title="m.name">
+                            <center>
+                                <div ref="machines" class="w-100" style="position:relative;z-index:9999999999999999999;"></div> 
+                            </center>
+                        </b-tab>
+                    </b-tabs>   
+                </b-card>
+            </b-overlay>
         </b-col>
         
         <b-alert
@@ -97,55 +104,7 @@ export default {
 
            stompClient:null,
 
-           machines:{
-               vpc:"192.168.0.0/16",
-               machines:[
-                    {
-                        name:"GATEWAY",
-                        ami:"ami-05851a213ff558235",
-                        privateIp:"192.168.10.10/24",
-
-                        localIp:"192.168.10.10",
-
-                        hasPublicIp:true,
-                        instanceType:"t3.micro",
-                        machine:null,
-                    },
-
-                    {
-                        name:"WINDOWS",
-                        ami:"ami-0de317296da97dc7e",
-                        privateIp:"192.168.5.5/24",
-
-                        localIp:"192.168.5.5",
-                        hasPublicIp:false,
-                        instanceType:"t3.micro",
-                        machine:null,
-                        protocol:"RDP",
-                        userName:"Administrator",
-                        password:"Kazl4bs",
-                        guacKeyboard:null,
-                    },
-                    {
-                        name:"LINUX",
-                        ami:"ami-0c325ddeb20b684ad",
-                        privateIp:"192.168.7.7/24",
-                        localIp:"192.168.7.7",
-                        hasPublicIp:false,
-                        instanceType:"t3.micro",
-                        machine:null,
-                        protocol:"SSH",
-                        userName:"alanmarshall",
-                        password:"Awesomesauce123",
-                        guacKeyboard:null,
-                    }
-               ],
-               
-               tag:{
-                   "key":"somekey",
-                   "value":"someid"
-               }
-           },
+           machines:{},
            connection:null,
            guacdIp :null,
            guacInstance:null,
@@ -153,7 +112,8 @@ export default {
            moduleId:0,
            dbLabs:[],
            lObject:{},
-           wH:""
+           wH:"",
+           creatingServers:false
        }
    },
    computed:{
@@ -188,7 +148,8 @@ export default {
                 this.dbLabs=response.data;
                 //alert(JSON.stringify(this.dbLabs));
                 if(this.hasRole("STUDENT")){
-                        this.lObject=this.dbLabs[0];
+                    this.lObject=this.dbLabs[0];
+                    this.createCurrentLabServer(this.lObject.labId);
                 }
                 else{
                     EventBus.$emit("noLogin",2)    
@@ -202,6 +163,48 @@ export default {
                 })
                 EventBus.$emit("noLogin",2)
             }) 
+       },
+       createCurrentLabServer(labId){
+           this.creatingServers=true;
+            axios.post(apiDomain+'/server/createlabserver',{labId:Number(labId)},{headers:getHeader()})
+            .then(response=>{
+                
+            
+                let d = response.data;
+                let so = {vpc:"",machines:[]};
+                so.vpc=d.vpc;
+                d.machines.forEach(m=>{
+                    so.machines.push({
+                        name:m.serverName,
+                        ami:m.ami,
+                        privateIp:m.ipAddress+"/"+m.ipMask,
+                        localIp:m.ipAddress,
+                        hasPublicIp:Number(m.hasPublicIp)==1 ? true : false,
+                        instanceType:m.instanceType,
+                        machine:null,
+                        protocol:m.protocol,
+                        userName:m.userName,
+                        password:m.password,
+                        guacKeyboard:null,
+                        
+                    })
+                });
+                
+                so.tag={
+                   "key":"polygon",
+                   "value":this.loginedUser.email+"-"+labId,
+                }
+                this.machines=so;
+                this.turnOnMachines(so.tag);
+            })
+            .catch(error => {
+                //console.log(error.message)
+                this.$bvToast.toast(error.message, {
+                    title: 'error',
+                    autoHideDelay: 5000
+                })
+                //EventBus.$emit("noLogin",2)
+            })  
        },
         tabClick(index){
             
@@ -234,7 +237,8 @@ export default {
                 
         },
 
-        connect() {
+        connect(tag) {
+            this.creatingServers=true;
             let fun ;
             this.connection =new WebSocket(webSocket+'/vm/state');
             let cont = this;
@@ -245,28 +249,25 @@ export default {
                     cont.guacdIp = result.guacdIp;
                     clearInterval(fun);
                     cont.filteredMachines=cont.machines.machines.filter((f)=>!f.hasPublicIp);
-
-
-                    
-                    //cont.setupBanditMachine()
+                    cont.creatingServers=false;
                 }
             }
             let t = this;
             this.connection.onopen = function(event) {
                 fun = setInterval(()=>{
-                    let d = {"key":"somekey", "value":"someid"}; // random key and stop
+                    let d = tag;// random key and stop
                     t.connection.send(JSON.stringify(d));
                 },2000);
             }
         },
         
-        turnOnMachines(){
+        turnOnMachines(tag){
             axios.post(backendDomain+'/v1/vms/create',this.machines,{headers:getHeader()})
             .then(response=>{
                 
                 let r = response.data;
                 if(r.success){//eger barlikh machinalar koterilgen jagdaida
-                    this.connect();
+                    this.connect(tag);
                 }  
             })
             .catch((error) => {
@@ -293,7 +294,7 @@ export default {
         // },
         createInstance(){
             // server ip : 13.51.158.185:8080
-            var guac_tunnel = new Guacamole.WebSocketTunnel("ws://13.51.158.185:8080/vm/stream");
+            var guac_tunnel = new Guacamole.WebSocketTunnel(webSocket+"/vm/stream");
             var guac = new Guacamole.Client(guac_tunnel);
             this.guacTunnel = guac_tunnel;
             this.guacClient = guac;
@@ -336,20 +337,15 @@ export default {
             m.machine=guac.getDisplay().getElement();
         },
         setupBanditMachine(m){
-           
-                let BANDITguacdInstance = this.createInstance();
-                this.guacInstance = BANDITguacdInstance;
-
-
-                //alert(BANDITguacdInstance);
-                if(BANDITguacdInstance && this.guacdIp !=null){
-                    
-                    this.displayMachine(BANDITguacdInstance,m);
-                    //this.connectGuacd(BANDITguacdInstance,m);
+            let BANDITguacdInstance = this.createInstance();
+            this.guacInstance = BANDITguacdInstance;
+            //alert(BANDITguacdInstance);
+            if(BANDITguacdInstance && this.guacdIp !=null){
                 
-                }   
-           
+                this.displayMachine(BANDITguacdInstance,m);
+                //this.connectGuacd(BANDITguacdInstance,m);
             
+            }   
         }
    },
    created(){
@@ -358,7 +354,8 @@ export default {
         let h = document.body.clientHeight;
         this.wH=h+"px";
         console.log("all the refs",this.$refs.terminal);
-        this.turnOnMachines();
+
+        //this.turnOnMachines();
    },
    watch: {
         $route(to, from) {

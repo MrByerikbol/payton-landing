@@ -71,13 +71,22 @@
                                     class="mb-1"
                                 ></b-form-file>
                                 <b-row v-if="c.compType==2" > 
-                                    <b-col lg="5">
-                                        <VueEditor toolbar="toolbar" class="mb-1"   v-model="c.description"></VueEditor>
+                                    <b-col lg="5" style="z-index:99999999999999999999999999999999999;">
+                                        <!-- <VueEditor toolbar="toolbar" class="mb-1"   v-model="c.description"></VueEditor> -->
+
+                                         <quill-editor
+                                        v-model="c.description"
+                                        
+                                        :options="editorOption"
+                                            style="min-height:200px;"
+                                        />
+
+
                                     </b-col>
                                     <b-col lg="7" :style="{ 'position':'relative','overflow-y':'auto', 'height':'500px' }"> 
-                                        <div class="bg-dark ql-editor" style="color:white !important;" >
+                                        <div class="ql-container ql-editor ql-bubble bg-dark" style="color:white !important;" >
                                             <LabPreview :labId="labId" :courseId="courseId"></LabPreview>
-                                            <div class="w-100" v-html="c.description"></div>    
+                                            <div class="w-100 custom-pre" v-html="c.description"></div>    
                                         </div>
                                     </b-col>
                                 </b-row>
@@ -110,7 +119,15 @@
 import axios from 'axios';
 import {apiDomain,getHeader,getMultipartHeader} from "@/config/config";
 
-import { VueEditor } from 'vue2-quill-editor'
+import { quillEditor, Quill } from "vue-quill-editor";
+import ImageEdit from "quill-image-edit-module";
+
+import "quill/dist/quill.core.css";
+// import "quill/dist/quill.snow.css";
+import "quill/dist/quill.bubble.css";
+
+Quill.register("modules/imageEdit", ImageEdit);
+
 import  LabPreview  from '@/components/lms/LabPreview'
 
 import vue from "vue"
@@ -119,7 +136,8 @@ export default {
     props:["labId","courseId"],
 
     components:{
-        VueEditor,
+        // VueEditor,
+        quillEditor,
         LabPreview
     },
     data(){
@@ -131,15 +149,37 @@ export default {
             content: "",
             dbIndex:-1,
             desc:"",
-            toolbar: [
-                [{ header: [1, 2, 3, 4, 5, 6,  false] }],
-                ['bold', 'italic', 'underline','strike'],
-                ['image', 'code-block'],
-                ['link'],
-                [{ 'script': 'sub'}, { 'script': 'super' }],
-                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-                ['clean']
-            ]
+           editorOption: {
+               syntax: true,
+               theme:"bubble",
+        modules: {
+             clipboard: {
+            matchVisual: false
+        },
+          toolbar:[
+  ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+  ['blockquote', 'code-block','image',,"video"],
+
+  [{ 'header': 1 }, { 'header': 2 }],               // custom button values
+  [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+  [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
+  [{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
+  [{ 'direction': 'rtl' }],                         // text direction
+
+  [{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
+  [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+
+  [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
+  [{ 'font': [] }],
+  [{ 'align': [] }],
+
+  ['clean']                                         // remove formatting button
+],
+          imageEdit: {
+            modules: ["Resize", "DisplaySize","Toolbar", "Delete"],
+          },
+        },
+      },
            
         }
     },
@@ -240,7 +280,13 @@ export default {
     }
 }
 </script>
-<style scoped>
+<style >
+    custom-pre pre{
+         color: #abb2bf;
+  background: #282c34 !important;
+  overflow: visible;
+  font-size: 1rem;
+    }
     .editor-div p{
         margin-bottom:0.5rem !important;
     }
