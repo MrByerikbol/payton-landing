@@ -27,6 +27,7 @@ import AssignedCourse from '@/components/lmslanding/AssignedCourse';
 import Course from '@/components/lmslanding/Course';
 import ContentView from '@/components/lmslanding/ContentView';
 import Lab from '@/components/lmslanding/Lab';
+import LabIntro from '@/components/lmslanding/LabIntro';
 import LectureView from '@/components/lmslanding/LectureView';
 
 Vue.use(Router);
@@ -87,7 +88,11 @@ export default new Router({
                         
                     // ]
                 },
-                
+                {
+                    path:'/labintro/:moduleId',
+                    name:'LabIntro',
+                    component: LabIntro
+                },
                 {
                     path:'/lectureview/:lectureId',
                     name:"LectureView",

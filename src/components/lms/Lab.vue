@@ -15,7 +15,7 @@
       <lab-list :buildLab="buildLab" :purpose="purpose" ref="labList"></lab-list>
       <!-- end of the lab grid -->
       <LabForm :reload="sysChange" ref="labForm"></LabForm>
-      <b-modal id="builderModal" :title="$t('lms.labList.createLab')" class="my-modal" hide-footer size="huge" @hidden="sysChange">
+      <b-modal id="builderModal" :title="$t('lms.labList.createLab')" class="my-modal" hide-footer size="xl" @hidden="sysChange">
           <LabBuilder :labId="labId" :courseId="courseId"></LabBuilder>
       </b-modal>
 

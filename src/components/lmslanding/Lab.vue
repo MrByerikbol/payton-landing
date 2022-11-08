@@ -1,16 +1,25 @@
 <template>
     <b-row class="pt-5 pb-4 text-light" id="labContainer">
-        <b-col lg="4" >
+        <b-col lg="4">
             <b-card bg-variant="dark" class="mb-1" :style="{ 'position':'relative','overflow-y':'auto', 'height':'85vh' }">    
                 <b-list-group>
-                    <b-list-group-item  class="flex-column align-items-start" style="background:#282c34 !important;">
+                    <b-list-group-item  
+                        id="labTextContainer"
+                        class="flex-column align-items-start" style="background:#282c34 !important;">
+                         <b-button size="sm" variant="outline-danger mb-1"
+                            block
+                            class="ml-auto" 
+                            @click="stopLab()">
+                            STOP  LAB
+                        </b-button>
+                        <hr>
                         <div class="d-flex w-100 justify-content-between mb-1">
                             <h4 class="mb-1 mr-auto" >{{lObject.labName}}</h4>
                         </div>
                         <p class="mb-4">
                             {{lObject.labText}}
                         </p>
-                        <div class="w-100 mb-1" v-for="(l,li) in lObject.details" :key="li">
+                        <div class="w-100 mb-1"  v-for="(l,li) in lObject.details" :key="li">
                            
 
                             <div v-html="l.description" class="ql-container ql-editor ql-bubble" style="color:white !important;" v-if="l.compType==2"></div>
@@ -39,6 +48,7 @@
         </b-col>
         
         <b-col lg="8" id="terminal">
+           
             <b-overlay :show="creatingServers"
              style="min-height:100px;" 
              spinner-variant="primary"
@@ -46,18 +56,26 @@
              spinner-small
              rounded="sm">
                 <b-card bg-variant="dark" class="mb-1"> 
-                    <b-tabs content-class="mt-3" justified align="center" @input="tabClick" 
+                    <b-tabs content-class="mt-3"
+                        no-key-nav
+                     justified align="center" @input="tabClick" 
                             
                             active-tab-class="border-dark"
                             nav-item-class="text-light"
                             active-nav-item-class="bg-dark border-dark text-uppercase text-light">
                         <b-tab  v-for="(m,mi) in filteredMachines" :key="mi" :title="m.name">
                             <center>
-                                <div ref="machines" class="w-100" style="position:relative;z-index:9999999999999999999;"></div> 
+                                <div ref="machines" class="w-100" style="position:relative;z-index:1039;"></div> 
                             </center>
                         </b-tab>
                     </b-tabs>   
                 </b-card>
+                 <template #overlay>
+                    <div class="text-center">
+                        <b-icon icon="stopwatch" variant="primary" font-scale="3" animation="cylon"></b-icon>
+                        <p id="cancel-label" class="text-primary">Please, wait. Your Interactive Range is loading...</p>
+                    </div>
+                </template>
             </b-overlay>
         </b-col>
         
@@ -70,6 +88,18 @@
         >
             {{$t("lms.mustLoginError")}}
         </b-alert>
+        <b-modal id="imgModal" title="Photo Viewer" 
+             :header-bg-variant="bgVariant"
+             header-text-variant="light"
+             :body-bg-variant="bgVariant"
+             :body-text-variant="bgVariant"
+             :footer-bg-variant="bgVariant"
+             :footer-text-variant="bgVariant"
+             hide-footer size="xl">
+            <center>
+                <img :src="selectedImg" style="width:100%;"/>
+            </center>
+        </b-modal>
     </b-row>
 </template>
 <script crossorigin="*.*">
@@ -81,7 +111,7 @@ import axios from 'axios';
 import vue from 'vue';
 import {EventBus} from '@/EventBus.js';
 import {apiDomain,backendDomain,loginUrl,webSocket,getHeader} from "@/config/config";
-import {mapState} from 'vuex';
+import {mapState,mapActions} from 'vuex';
 export default {
    
    components: {
@@ -94,12 +124,8 @@ export default {
        return {
            showBottom:false,
            code:`sudo docker cp /cal/dt/.  main:/opt/t`,
-
            //BANDITguacdClass:null,
            BANDITguacdInstance:null,
-           guacTunnel : null,
-           guacClient : null,
-           guacKeyboard:null,
            machine:null,
 
            stompClient:null,
@@ -107,13 +133,15 @@ export default {
            machines:{},
            connection:null,
            guacdIp :null,
-           guacInstance:null,
            filteredMachines:[],
            moduleId:0,
            dbLabs:[],
            lObject:{},
            wH:"",
-           creatingServers:false
+           creatingServers:false,
+           selectedImg:null,
+           bgVariant:"dark",
+           currentIndex:-1
        }
    },
    computed:{
@@ -122,6 +150,60 @@ export default {
         ]),
    },
    methods:{
+       ...mapActions([
+        'logoutSystem'
+       ]),
+       stopLab(){
+            let warn = confirm("Are you sure ?")
+            if(warn){
+                axios.post(backendDomain+'/v1/vms/delete',{
+                    "key": "polygon",
+                    "value": this.loginedUser.email+"-*",
+                },
+                {headers:getHeader()})
+                .then(()=>{
+                    this.$bvToast.toast("The shutting down requeset is successfully sent .", {
+                        title: 'Info',
+                        variant:"success",
+                        autoHideDelay: 5000
+                    })
+                })
+                .catch(error => {
+                    //console.log(error.message)
+                    this.$bvToast.toast(error.message, {
+                        title: 'error',
+                        autoHideDelay: 5000
+                    })
+                    //EventBus.$emit("noLogin",2)
+                }) 
+            }
+        },
+        stopLabNoConf(){
+           
+            axios.post(backendDomain+'/v1/vms/delete',{
+                "key": "polygon",
+                "value": this.loginedUser.email+"-*",
+            },
+            {headers:getHeader()})
+            .then(()=>{
+                
+                window.localStorage.removeItem("authUser");
+                window.localStorage.removeItem("loginedUser");
+                window.localStorage.clear();
+                this.logoutSystem();
+                EventBus.$emit("needReload") ;
+                location.reload();
+            })
+            .catch(error => {
+                //console.log(error.message)
+                this.$bvToast.toast(error.message, {
+                    title: 'error',
+                    autoHideDelay: 5000
+                })
+                //EventBus.$emit("noLogin",2)
+            }) 
+            
+       },
        hasRole(roleName){
             if(this.loginedUser.userRoles){
                 let roleNames = this.loginedUser.userRoles;
@@ -143,32 +225,48 @@ export default {
            return apiDomain
        },
        listLabs(moduleId){
-            axios.post(apiDomain+'/landing/module/labs',{moduleId:Number(moduleId)},{headers:getHeader()})
+            // moduleId endi bul labId keledi 
+            axios.post(apiDomain+'/landing/lab/currentlab',{labId:Number(moduleId)},{headers:getHeader()})
             .then(response=>{
-                this.dbLabs=response.data;
-                //alert(JSON.stringify(this.dbLabs));
+                //this.dbLabs=response.data;
                 if(this.hasRole("STUDENT")){
-                    this.lObject=this.dbLabs[0];
+                    this.lObject=response.data;
                     this.createCurrentLabServer(this.lObject.labId);
+                    
                 }
                 else{
                     EventBus.$emit("noLogin",2)    
                 }
             })
-            .catch(error => {
-                //console.log(error.message)
+            .catch((error) => {
+                // //console.log(error.message)
                 this.$bvToast.toast(error.message, {
-                    title: 'error',
+                    title: 'error3',
                     autoHideDelay: 5000
                 })
-                EventBus.$emit("noLogin",2)
+                // EventBus.$emit("noLogin",2)
+                window.localStorage.removeItem("authUser");
+                window.localStorage.removeItem("loginedUser");
+                window.localStorage.clear();
+                this.logoutSystem();
+                EventBus.$emit("needReload")
+                this.$router.push({name:'Intro'});
             }) 
        },
        createCurrentLabServer(labId){
+            
            this.creatingServers=true;
             axios.post(apiDomain+'/server/createlabserver',{labId:Number(labId)},{headers:getHeader()})
             .then(response=>{
-                
+                let cl = this;
+                let imgs = document.querySelectorAll('#labTextContainer img');
+                imgs.forEach(img => {
+                    img.style.cursor="pointer";
+                    img.addEventListener('click', (e) => {
+                        cl.selectedImg=e.target.src;
+                        cl.$bvModal.show("imgModal")
+                    });
+                });    
             
                 let d = response.data;
                 let so = {vpc:"",machines:[]};
@@ -185,7 +283,7 @@ export default {
                         protocol:m.protocol,
                         userName:m.userName,
                         password:m.password,
-                        guacKeyboard:null,
+                        guacKeyboard:{},
                         
                     })
                 });
@@ -205,37 +303,32 @@ export default {
                 })
                 //EventBus.$emit("noLogin",2)
             })  
-       },
-        tabClick(index){
-            
-            if(this.$refs.machines[index].innerHTML.length==0){
-                this.setupBanditMachine(this.filteredMachines[index]);
-                if(this.guacInstance!=null){
-
-                    this.connectGuacd(this.guacInstance,this.filteredMachines[index]);
-                    
-                    this.$refs.machines[index].innerHTML="";
-
-                    this.$refs.machines[index].append(this.filteredMachines[index].machine);
-
-                    this.setKeyboard(this.filteredMachines[index].guacKeyboard, this.guacClient);
-                }
-            }
-           
-            
-
         },
-        setKeyboard(guacKeyboard,guacInstance){
+       
         
-            guacKeyboard.onkeydown = function (keysym) {
-                guacInstance.sendKeyEvent(1, keysym);
-            };
-            
-            guacKeyboard.onkeyup = function (keysym) {
-                guacInstance.sendKeyEvent(0, keysym);
-            };
+       
+        
+		
+        
+        turnOnMachines(tag){
+            axios.post(backendDomain+'/v1/vms/create',this.machines,{headers:getHeader()})
+            .then(response=>{
                 
+                let r = response.data;
+                if(r.success){//eger barlikh machinalar koterilgen jagdaida
+                    this.connect(tag);
+                }  
+            })
+            .catch((error) => {
+                let errorMsg = vue.i18n.translate("lms.machineTurnOnError");
+                //console.log(error.message)
+                this.$bvToast.toast(error.message, {
+                    title: 'алдаа',
+                    autoHideDelay: 5000
+                })
+            })     
         },
+       
 
         connect(tag) {
             this.creatingServers=true;
@@ -260,102 +353,200 @@ export default {
                 },2000);
             }
         },
-        
-        turnOnMachines(tag){
-            axios.post(backendDomain+'/v1/vms/create',this.machines,{headers:getHeader()})
-            .then(response=>{
-                
-                let r = response.data;
-                if(r.success){//eger barlikh machinalar koterilgen jagdaida
-                    this.connect(tag);
-                }  
-            })
-            .catch((error) => {
-                let errorMsg = vue.i18n.translate("lms.machineTurnOnError");
-                //console.log(error.message)
-                this.$bvToast.toast(error.message, {
-                    title: 'алдаа',
-                    autoHideDelay: 5000
-                })
-            })     
-        },
-     
-
-
-        // testRef(){
-        //     // this.$refs.machines[0].append("<h1>zaya</h1>")
-        //     this.machines.machines.filter((f)=>!f.hasPublicIp).forEach((m,i)=>{
-        //         // alert(i);
-        //         // alert(m.machine)
-        //         //m.machine
-                
-        //         this.$refs.machines[i].append(m.machine);
-        //     });
-        // },
-        createInstance(){
-            // server ip : 13.51.158.185:8080
-            var guac_tunnel = new Guacamole.WebSocketTunnel(webSocket+"/vm/stream");
-            var guac = new Guacamole.Client(guac_tunnel);
-            this.guacTunnel = guac_tunnel;
-            this.guacClient = guac;
-            
-            return guac;
-        },
 		
-		connectGuacd(guac,m){
-            
-            guac.onerror = function(error) {
+        connectGuacd(m){
+           
+
+
+            m.guacInstance.onerror = function(error) {
                 //alert(error);
             };
             //subnet alu kerek //mashinani kotergen kezdegi zatti mindetti turde engizu
             let el = document.querySelector("#terminal");
             let w = el.clientWidth-70;  
             let h = document.body.clientHeight-220;
-           
-           
-            guac.connect("PUBLIC_IP="+this.guacdIp+""+"&LOCAL_IP="+m.localIp+"&HEIGHT="+h+"&WIDTH="+w+"&PROTOCOL="+m.protocol+"&USERNAME="+m.userName+"&PASSWORD="+m.password+"");
+            m.guacInstance.connect("PUBLIC_IP="+this.guacdIp+""+"&LOCAL_IP="+m.localIp+"&HEIGHT="+h+"&WIDTH="+w+"&PROTOCOL="+m.protocol+"&USERNAME="+m.userName+"&PASSWORD="+m.password+"");
+
 
             window.onunload = function() {
-                guac.disconnect();
+                m.guacInstance.disconnect();
             }
-            var mouse = new Guacamole.Mouse(guac.getDisplay().getElement());
+            var mouse = new Guacamole.Mouse(m.guacInstance.getDisplay().getElement());
             mouse.onmousedown = 
             mouse.onmouseup   =
             mouse.onmousemove = function(mouseState) {
-                guac.sendMouseState(mouseState);
+                m.guacInstance.sendMouseState(mouseState);
             };
+
             
-            // Keyboard
-            let keyboard = new Guacamole.Keyboard(document);
-            //keyboard.listenTo(document);
-            m.guacKeyboard = keyboard;
         },
+        tabClick(index){
+            
+            if(this.$refs.machines[index].innerHTML.length==0){
+                let dm = this.setupBanditMachine(this.filteredMachines[index]);
+                if(dm.guacInstance!=null){
+                    this.connectGuacd(dm);
+                    this.$refs.machines[index].innerHTML="";
+                    this.$refs.machines[index].append(dm.machine);
+                }
+            }
+            this.currentIndex = index;
+            let ddd = this;
+
+            ddd.filteredMachines.forEach((d,di)=>{
+                if(di!=index){
+                    d.hasKeyBoard=false;
+                    d.guacKeyboard.onkeydown = function (keysym) {
+                        //console.log("already setted ")
+                        return true;
+                    };    
+                    d.guacKeyboard.onkeyup = function (keysym) {
+                        //console.log("already setted ")
+                        return true;
+                    };
+                }
+                
+            })
+
+            if(!ddd.filteredMachines[index].hasKeyBoard){
+                ddd.filteredMachines[index].hasKeyBoard=true;
+                ddd.filteredMachines[index].guacKeyboard = new Guacamole.Keyboard(document);
+                ddd.filteredMachines[index].guacKeyboard.onkeydown = function (keysym) {
+                    ddd.filteredMachines[index].guacInstance.sendKeyEvent(1, keysym);
+                };
+                ddd.filteredMachines[index].guacKeyboard.onkeyup = function (keysym) {
+                    ddd.filteredMachines[index].guacInstance.sendKeyEvent(0, keysym);
+                };
+                ddd.filteredMachines[index].guacInstance.setClipboard = function(data) {
+
+                    
+
+                    // Open stream
+                    var stream = ddd.filteredMachines[index].guacInstance.createClipboardStream("text/plain");
+                    var writer = new Guacamole.StringWriter(stream);
+
+                    // Send text chunks
+                    for (var i=0; i<data.length; i += 4096)
+                        writer.sendText(data.substring(i, i+4096));
+
+                    // Close stream
+                    writer.sendEnd();
+
+                };
+            }
+            
+            
+
+
+
+            
+        },
+    
+      
+        setupBanditMachine(m){
+            let guac_tunnel = new Guacamole.WebSocketTunnel(webSocket+"/vm/stream");
+            m.guacInstance = new Guacamole.Client(guac_tunnel);
+            //alert(BANDITguacdInstance);
+            if(m.guacInstance && this.guacdIp !=null){
+                m.machine=m.guacInstance.getDisplay().getElement();
+                return m;
+            }
+            return null;
+               
+        },
+        outSideMachineClick(){
+            let ddd = this;
+            ddd.filteredMachines.forEach((d,di)=>{
+                if(di!=index){
+                    d.hasKeyBoard=false;
+                    d.guacKeyboard.onkeydown = function (keysym) {
+                        //console.log("on key down ")
+                    };    
+                    d.guacKeyboard.onkeyup = function (keysym) {
+                        //console.log("on key up ")
+                    };
+                }
+                
+            })
+        },
+        pasteGuac(data){
+            var stream = this.filteredMachines[this.currentIndex].guacInstance.createClipboardStream("text/plain");
+            var writer = new Guacamole.StringWriter(stream);
+
+            // Send text chunks
+            for (var i = 0; i < data.length; i += 4096)
+            writer.sendText(data.substring(i, i + 4096));
+
+            // Close stream
+            writer.sendEnd();
+        }
         
+        
+   },
+   mounted(){
+        let d = this;
+        window.document.addEventListener("keydown", async function(event) {
+            if (event.ctrlKey && event.key === "v") {
+                const data = await navigator.clipboard.readText();
+                await d.pasteGuac(data);
+                //alert(data);
+                // const stream = d.filteredMachines[d.currentIndex].guacInstance.createClipboardStream("str", "stream");
+                // stream.sendBlob(d.utf8_to_b64(data)); // copied text shoulbe encoded to vase64
+                // stream.sendEnd();
+
+                
+                
+            }
+            
+        });
+        window.document.addEventListener('paste', async function(e) {
+            const data = await navigator.clipboard.readText();
+            await d.pasteGuac(data);
+        });
+        document.addEventListener("keydown", async function(e) {
+            if (e.ctrlKey && e.key === "c") {
+                if (window.getSelection){ // all modern browsers and IE9+
+                    let selectedText = window.getSelection().toString();
+                    d.pasteGuac(selectedText);
+                    e.preventDefault();
+                }
+            }
+            e.preventDefault();
+        });
+        document.addEventListener('copy', function(e) {
+            if (window.getSelection){ // all modern browsers and IE9+
+                let selectedText = window.getSelection().toString();
+                d.pasteGuac(selectedText);
+                e.preventDefault();
+            }
+            
+            e.preventDefault();
+        });
 
        
-        displayMachine(guac,m){  
-            m.machine=guac.getDisplay().getElement();
-        },
-        setupBanditMachine(m){
-            let BANDITguacdInstance = this.createInstance();
-            this.guacInstance = BANDITguacdInstance;
-            //alert(BANDITguacdInstance);
-            if(BANDITguacdInstance && this.guacdIp !=null){
-                
-                this.displayMachine(BANDITguacdInstance,m);
-                //this.connectGuacd(BANDITguacdInstance,m);
-            
-            }   
-        }
-   },
-   created(){
+
         this.moduleId = this.$route.params.moduleId;
         this.listLabs(this.moduleId);
         let h = document.body.clientHeight;
         this.wH=h+"px";
         console.log("all the refs",this.$refs.terminal);
 
-        //this.turnOnMachines();
+
+        let t = this;
+        EventBus.$on("logout",()=>{
+            t.stopLabNoConf();
+           
+        })
+        
+       
+   },
+   destroyed(){
+       this.filteredMachines.forEach(d=>{
+           d.guacKeyboard=null;
+           if(d.guacInstance){
+               d.guacInstance.disconnect();    
+           }
+       })
    },
    watch: {
         $route(to, from) {

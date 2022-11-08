@@ -71,24 +71,21 @@
                                     class="mb-1"
                                 ></b-form-file>
                                 <b-row v-if="c.compType==2" > 
-                                    <b-col lg="5" style="z-index:99999999999999999999999999999999999;">
+                                    <b-col lg="12" style="z-index:99999999999999999999999999999999999;" >
                                         <!-- <VueEditor toolbar="toolbar" class="mb-1"   v-model="c.description"></VueEditor> -->
-
-                                         <quill-editor
-                                        v-model="c.description"
                                         
-                                        :options="editorOption"
-                                            style="min-height:200px;"
+                                         <quill-editor
+                                            v-model="c.description"
+                                            :options="editorOption"
+                                            
                                         />
-
-
                                     </b-col>
-                                    <b-col lg="7" :style="{ 'position':'relative','overflow-y':'auto', 'height':'500px' }"> 
+                                    <!-- <b-col lg="7" :style="{ 'position':'relative','overflow-y':'auto', 'height':'500px' }"> 
                                         <div class="ql-container ql-editor ql-bubble bg-dark" style="color:white !important;" >
                                             <LabPreview :labId="labId" :courseId="courseId"></LabPreview>
                                             <div class="w-100 custom-pre" v-html="c.description"></div>    
                                         </div>
-                                    </b-col>
+                                    </b-col> -->
                                 </b-row>
                                 <textarea class="mb-1 form-control" v-if="c.compType==5"  v-model="c.description"></textarea>
                                 <input class="mb-1 form-control" 
@@ -149,47 +146,57 @@ export default {
             content: "",
             dbIndex:-1,
             desc:"",
-           editorOption: {
-               syntax: true,
-               theme:"bubble",
-        modules: {
-             clipboard: {
-            matchVisual: false
-        },
-          toolbar:[
-  ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
-  ['blockquote', 'code-block','image',,"video"],
+            editorOption: {
+                syntax: true,
+                theme:"bubble",
+                scrollingContainer: "#scrolling-container",
+                modules: {
+                    clipboard: {
+                        matchVisual: false
+                    },
+                    toolbar:[
+                        ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+                        ['blockquote', 'code-block','image',,"video"],
 
-  [{ 'header': 1 }, { 'header': 2 }],               // custom button values
-  [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-  [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
-  [{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
-  [{ 'direction': 'rtl' }],                         // text direction
+                        [{ 'header': 1 }, { 'header': 2 }],               // custom button values
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
+                        [{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
+                        [{ 'direction': 'rtl' }],                         // text direction
 
-  [{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
-  [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                        [{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
+                        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
 
-  [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
-  [{ 'font': [] }],
-  [{ 'align': [] }],
+                        [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
+                        [{ 'font': [] }],
+                        [{ 'align': [] }],
 
-  ['clean']                                         // remove formatting button
-],
-          imageEdit: {
-            modules: ["Resize", "DisplaySize","Toolbar", "Delete"],
-          },
-        },
-      },
+                        ['clean']                                         // remove formatting button
+                    ],
+                    imageEdit: {
+                        modules: ["Resize", "DisplaySize","Toolbar", "Delete"],
+                    },
+                },
+            },
            
         }
     },
     methods:{
         updateComp(index){
-            
             this.labComps=[];
             this.labComps.push(this.dbComps[index]);
-            
-            alert(JSON.stringify(this.labComps));
+            //alert("me");
+            const selection = window.getSelection();
+            //alert()
+
+
+    //         document.querySelectorAll(".ql-picker-item").forEach(tool => {
+    //   tool.addEventListener("click", function(event) {
+    //       alert("hj");
+    //     event.preventDefault();
+    //     event.stopPropagation();
+    //   });
+    // });
         },
         clearForm(){
             this.labComps = [];
@@ -209,7 +216,6 @@ export default {
            
             if(this.labComps.length>0){
                 let comp = this.labComps[0];
-               
                 let formData = new FormData();
                 formData.append("labId",this.labId);
                 formData.append("courseId",this.courseId);
@@ -221,6 +227,12 @@ export default {
                     formData.append("scorm",this.$refs.scorm.files[0])
                 }
                 formData.append("description",comp.description);
+                if(comp.compId){
+                    formData.append("compId",comp.compId);
+                }else{
+                    formData.append("compId",0);
+                }
+                
                 axios.post(apiDomain+'/lab/createdetailfile',formData,{headers:getMultipartHeader()})
                 .then(response=>{
                     if(response.data=='success'){
@@ -277,6 +289,12 @@ export default {
 
     created: function(){
        this.listComps(this.labId,this.courseId);
+       document.querySelectorAll(".ql-picker-item").forEach(tool => {
+            tool.addEventListener("click", function(event) {
+                event.preventDefault();
+                event.stopPropagation();
+            });
+        });
     }
 }
 </script>

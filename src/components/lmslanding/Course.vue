@@ -43,60 +43,45 @@
 
                     <b-card bg-variant="dark" class="mb-1" v-for="(cm , cmi) in course.modules" :key="cmi">
                         <h5 class="text-uppercase mb-3" style="font-family:cubano,sans-serif !">{{cm.moduleName}}</h5>
-                        <b-row class="pb-1" v-for="(l,li) in cm.videos" :key="li+8">
+                        
+
+                        <b-row class="pb-1" v-for="(l,li) in cm.mixedComponents" :key="li+8">
                             <b-col lg="2" class="align-self-center text-right">
                                 <div style="font-size: 3rem;" class="pl-3">
-                                    <b-icon icon="camera-video" variant="light"  class=" p-2  mt-1"></b-icon>
+                                    <b-icon icon="camera-video"
+                                    v-if="l.compType==3"
+                                     variant="light"  class=" p-2  mt-1"></b-icon>
+                                   
+                                    <b-icon icon="book"
+                                    v-if="l.compType==1"
+                                     variant="light"  class=" p-2  mt-1"></b-icon>
+                                    <b-icon  icon="diagram-3"
+                                    v-if="l.compType==0"
+                                     variant="light"  class=" p-2  mt-1"></b-icon>
                                 </div>
                             </b-col>
                             <b-col lg="10">
                                 <b-list-group>
-                                    <b-list-group-item style="background:#282c34 !important;"  :href="'/#/course/'+courseId+'/contentview/1/'+l.videoId"  class="flex-column align-items-start shadow-lg">
+                                    <b-list-group-item style="background:#282c34 !important;" v-if="l.compType==3" :href="'/#/course/'+courseId+'/contentview/1/'+l.compId"  class="flex-column align-items-start shadow-lg">
                                         <div class="d-flex w-100 justify-content-between">
-                                            <h5 class="mb-1 mr-auto" style="color:#f8f9fa !important;">{{l.name}}</h5>
+                                            <h5 class="mb-1 mr-auto" style="color:#f8f9fa !important;">{{l.compName}}</h5>
                                         </div>
                                         <small class="mb-1" style="color:#f8f9fa !important;">
                                             {{l.description}}
                                         </small>
                                     </b-list-group-item>
-                                </b-list-group>
-                            </b-col>
-                        </b-row>
-
-                        <b-row class="pb-1" v-for="(l,li) in cm.lectures" :key="li">
-                            <b-col lg="2" class="align-self-center text-right">
-                                <div style="font-size: 3rem;" class="pl-3">
-                                    <b-icon icon="book" variant="light"  class=" p-2  mt-1"></b-icon>
-                                </div>
-                            </b-col>
-                            <b-col lg="10">
-                                <b-list-group>
-                                    <b-list-group-item variant="dark" style="background:#282c34 !important;"  :href="'/#/course/'+courseId+'/contentview/2/'+l.labId"  
+                                    <b-list-group-item variant="dark" style="background:#282c34 !important;" v-if="l.compType==1"  :href="'/#/course/'+courseId+'/contentview/2/'+l.compId"  
                                         class="flex-column align-items-start">
                                         <div class="d-flex w-100 justify-content-between">
-                                            <h5 class="mb-1 mr-auto" style="color:#f8f9fa !important;">{{l.labName}}</h5>
+                                            <h5 class="mb-1 mr-auto" style="color:#f8f9fa !important;">{{l.compName}}</h5>
                                         </div>
                                         <small class="mb-1" style="color:#f8f9fa !important;">  
-                                            {{l.labText}}
+                                            {{l.description}}
                                         </small>
                                     </b-list-group-item>
-                                </b-list-group>
-                            </b-col>
-                        </b-row>
-                
-                        <b-row class="pb-1" v-for="(l,li) in cm.labs" :key="li">
-                             
-
-                            <b-col lg="2" class="align-self-center text-right">
-                                <div style="font-size: 3rem;" class="pl-3">
-                                    <b-icon icon="diagram-3" variant="light"  class=" p-2  mt-1"></b-icon>
-                                </div>
-                            </b-col>
-                            <b-col lg="10">
-                                <b-list-group>
-                                    <b-list-group-item  style="background:#282c34 !important;"  :href="'/#/lab/'+cm.moduleId"  class="flex-column align-items-start shadow-lg">
+                                    <b-list-group-item  style="background:#282c34 !important;"  v-if="l.compType==0"  :href="'/#/labintro/'+l.compId"  class="flex-column align-items-start shadow-lg">
                                         <div class="d-flex w-100 justify-content-between">
-                                            <h5 class="mb-1 mr-auto text-center" style="color:#f8f9fa !important;">{{l.labName}}</h5>
+                                            <h5 class="mb-1 mr-auto text-center" style="color:#f8f9fa !important;">{{l.compName}}</h5>
                                         </div>
                                         <small class="mb-1" style="color:#f8f9fa !important;">
                                             нажмите здесь, чтобы начать лабораторию
@@ -105,6 +90,9 @@
                                 </b-list-group>
                             </b-col>
                         </b-row>
+
+
+                        
                     </b-card>
                 </b-col>
             </b-row>

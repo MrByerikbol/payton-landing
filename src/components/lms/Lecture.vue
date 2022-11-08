@@ -14,7 +14,7 @@
       <LectureForm ref="lecForm" :reload="sysChange"></LectureForm>
       <b-modal id="builderModal" :title="$t('lms.labList.createLab')" hide-footer 
       class="my-modal" 
-      size="huge" @hidden="sysChange">
+      size="xl" @hidden="sysChange">
           <LabBuilder :labId="labId" :courseId="0"></LabBuilder>
       </b-modal>
 

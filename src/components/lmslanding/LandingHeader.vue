@@ -68,7 +68,7 @@ import {mapActions,mapState} from 'vuex';
 import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
 import ClientLogin from '@/components/lmslanding/ClientLogin';
-
+import {EventBus} from '@/EventBus.js';
 export default {
   name: 'LandingHeader',
   components:{
@@ -104,11 +104,14 @@ export default {
     
     logOut : function(){
       //alert("Server taliin token arilgahaa martavaa Bek chuhal shvv!!! ");
+      EventBus.$emit("logout")
+      
       window.localStorage.removeItem("authUser");
       window.localStorage.removeItem("loginedUser");
       window.localStorage.clear();
       this.logoutSystem();
       this.$router.push({name:'Intro'});
+      
       // axios.get(apiDomain+'/admin/logout',{headers:getHeader()})
       // .then(()=>{
       //     window.localStorage.removeItem("authUser");
@@ -119,6 +122,8 @@ export default {
       // .catch(error => {
       //     alert(error.message);    
       // })
+
+      
        
     },
     ...mapActions([

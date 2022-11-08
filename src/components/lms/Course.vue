@@ -217,6 +217,17 @@ export default {
              axios.post(apiDomain+'/course/currentcourse',{"courseId":courseId},{headers:getHeader()})
             .then(response=>{
                 this.courseForm = response.data;
+
+                if(this.courseForm.cats==null){
+                    this.courseForm.cats=[];
+                }
+                if(this.courseForm.cats){    
+                    if(this.courseForm.cats.length==0){
+                        this.courseForm.cats=[];
+                    }
+                }else{
+                    this.courseForm.cats=[];
+                }
                 this.filePreview = response.data.imagePath.length> 0 ?  ""+this.fileServer()+"/server/image?imagePath="+response.data.imagePath+"" : null;
             })
             .catch(error => {

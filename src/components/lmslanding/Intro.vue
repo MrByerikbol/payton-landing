@@ -85,6 +85,7 @@
 
 import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
+import {EventBus} from '@/EventBus.js';
 export default {
    name:"Intro",
    data(){
@@ -108,7 +109,11 @@ export default {
         })
         .catch(error => {
             console.log(error)
-        })        
+        })
+
+        EventBus.$on("needReload",()=>{
+            document.reload();
+        })     
    }
 }
 </script>

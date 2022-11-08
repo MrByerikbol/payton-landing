@@ -68,7 +68,6 @@ export default {
     },
     methods:{
         upOrDownComp(orderIndex,isInc){
-            alert(isInc);
             axios.post(apiDomain+'/ordermanagement/sortcomps',{moduleId:this.moduleId,orderIndex:orderIndex,isInc:isInc},{headers:getHeader()})
             .then(()=>{
                 this.moduleMixedComps(this.moduleId);
