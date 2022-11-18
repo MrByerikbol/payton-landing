@@ -148,28 +148,28 @@ export default {
     },
     methods: {
         keyBoard(){
-            const listener = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            };
-            
-            //alert("reseting . . .");
-            localStorage.clear() 
-            // $("textarea").on('keyup keydown keypress', function(e) {
+            // const listener = function (e) {
+            //     e.preventDefault();
             //     e.stopPropagation();
-            // });
+            // };
+            
+            // //alert("reseting . . .");
+            // localStorage.clear() 
+            // // $("textarea").on('keyup keydown keypress', function(e) {
+            // //     e.stopPropagation();
+            // // });
             
 
   
 
-            document.querySelector("#userEmail1").addEventListener("keydown", (event) => {
-                console.log("sorry")
-                return true ;
-            });
-            document.querySelector("#userEmail1").addEventListener("keyup", (event) => {
-                //alert("dd")
-                return true ;
-            });
+            // document.querySelector("#userEmail1").addEventListener("keydown", (event) => {
+            //     console.log("sorry")
+            //     return true ;
+            // });
+            // document.querySelector("#userEmail1").addEventListener("keyup", (event) => {
+            //     //alert("dd")
+            //     return true ;
+            // });
         },
         login(){
             axios.post(loginUrl,{
@@ -192,11 +192,19 @@ export default {
             }
           })
           .catch(error => {
-              this.$bvToast.toast(vue.i18n.translate("lms.userForm.wrongLogin"), {
+            let d =error.response.data;
+            if(d.trim()=='blocked'){
+                this.$bvToast.toast(vue.i18n.translate("lms.userForm.blockedUser"), {
                     title:vue.i18n.translate("system.errorTitle"),
-                   
+                    variant:"danger",
                     autoHideDelay: 5000
                 })
+                return 
+            }
+            this.$bvToast.toast(vue.i18n.translate("lms.userForm.wrongLogin"), {
+                title:vue.i18n.translate("system.errorTitle"),
+                autoHideDelay: 5000
+            })
           });
         },
         submitUser(evt){

@@ -62,7 +62,11 @@
                             </b-col>
                             <b-col lg="10">
                                 <b-list-group>
-                                    <b-list-group-item style="background:#282c34 !important;" v-if="l.compType==3" :href="'/#/course/'+courseId+'/contentview/1/'+l.compId"  class="flex-column align-items-start shadow-lg">
+                                    <b-list-group-item style="background:#282c34 !important;" 
+                                        href="javascript:void(0)"
+                                        @click="viewContent(courseId,l.compType,l.compId)"
+                                        v-if="l.compType==3" 
+                                          class="flex-column align-items-start shadow-lg">
                                         <div class="d-flex w-100 justify-content-between">
                                             <h5 class="mb-1 mr-auto" style="color:#f8f9fa !important;">{{l.compName}}</h5>
                                         </div>
@@ -70,7 +74,10 @@
                                             {{l.description}}
                                         </small>
                                     </b-list-group-item>
-                                    <b-list-group-item variant="dark" style="background:#282c34 !important;" v-if="l.compType==1"  :href="'/#/course/'+courseId+'/contentview/2/'+l.compId"  
+                                    <b-list-group-item variant="dark" style="background:#282c34 !important;" 
+                                        href="javascript:void(0)"
+                                        v-if="l.compType==1"  
+                                        @click="viewContent(courseId,l.compType,l.compId)"
                                         class="flex-column align-items-start">
                                         <div class="d-flex w-100 justify-content-between">
                                             <h5 class="mb-1 mr-auto" style="color:#f8f9fa !important;">{{l.compName}}</h5>
@@ -79,7 +86,12 @@
                                             {{l.description}}
                                         </small>
                                     </b-list-group-item>
-                                    <b-list-group-item  style="background:#282c34 !important;"  v-if="l.compType==0"  :href="'/#/labintro/'+l.compId"  class="flex-column align-items-start shadow-lg">
+
+                                    <b-list-group-item  style="background:#282c34 !important;"  
+                                        href="javascript:void(0)"
+                                        @click="viewContent(courseId,l.compType,l.compId)"
+                                        v-if="l.compType==0"    
+                                        class="flex-column align-items-start shadow-lg">
                                         <div class="d-flex w-100 justify-content-between">
                                             <h5 class="mb-1 mr-auto text-center" style="color:#f8f9fa !important;">{{l.compName}}</h5>
                                         </div>
@@ -89,10 +101,7 @@
                                     </b-list-group-item>
                                 </b-list-group>
                             </b-col>
-                        </b-row>
-
-
-                        
+                        </b-row>                        
                     </b-card>
                 </b-col>
             </b-row>
@@ -135,8 +144,21 @@
             dismissible
             variant="secondary"
             style="z-index: 20000;"
-        >
-            {{$t("lms.mustLoginError")}}
+        >   
+            <center>
+                <p class="text-center text-primary text-uppercase font-weight-bold">{{$t("lms.mustLoginError")}}</p>
+            </center>
+        </b-alert>
+        <b-alert
+            v-model="showPriceAlert"
+            class="position-fixed fixed-bottom m-0 rounded-0"
+            dismissible
+            variant="secondary"
+            style="z-index: 20000;"
+        >   
+            <center>
+                <p class="text-center text-primary text-uppercase font-weight-bold">This is not free course you have to be assigned by system administrator !!!</p>
+            </center>
         </b-alert>
     </b-row>
 </template>
@@ -146,6 +168,7 @@
 import axios from 'axios';
 import {apiDomain,getHeader} from "@/config/config";
 import {EventBus} from "@/EventBus.js"
+import {mapState} from 'vuex';
 import vue from 'vue'
 export default {
     name:"Course",
@@ -156,11 +179,42 @@ export default {
                courseId:0
            },
            first:1,
-           showBottom:false
+           showBottom:false,
+           showPriceAlert:false,
        }
        
     },
     methods: {
+        viewContent(courseId,type,compId){
+            if(this.hasRole("STUDENT")){
+                axios.post(apiDomain+'/landing/hasright',{courseId:Number(courseId)},{headers:getHeader()})
+                .then(response=>{
+                    let h=response.data;
+                    if(h=="hasright"){
+                        let url = null;
+                        if(type==3) url="/#/course/"+courseId+"/contentview/1/"+compId
+                        if(type==1) url="/#/course/"+courseId+"/contentview/2/"+compId
+                        if(type==0) url="/#/labintro/"+compId
+                        if(url!=null) window.location.href = url;
+                        return;
+                    }
+                    this.showPriceAlert=true;
+                    this.showBottom=false;
+                    return 
+                })
+                .catch(error => {
+                    //console.log(error.message)
+                    this.$bvToast.toast(error.message, {
+                        title: 'error',
+                        autoHideDelay: 5000
+                    })
+                })    
+                return
+            }else{
+                this.showBottom=true;
+                this.showPriceAlert=false;
+            }
+        },
         fileServer(){
             return apiDomain;
         },
@@ -179,6 +233,23 @@ export default {
                     autoHideDelay: 5000
                 })
             }) 
+        },
+        hasRole(roleName){
+            if(this.loginedUser.userRoles){
+                let roleNames = this.loginedUser.userRoles;
+                if(roleNames.length>0){
+                //alert(JSON.stringify(roleNames));
+                for(let r=0;r<roleNames.length;r++){
+                    if(roleNames[r].name===roleName){
+                        return true;
+                    }
+                }
+                }
+                else{
+                    return false;
+                }
+            }
+            return false;
         }
     },
     created(){
@@ -193,13 +264,18 @@ export default {
             this.currentCourse(this.courseId);        
         }
     },
+    computed:{
+        ...mapState([
+            'loginedUser'
+        ]),
+    },
     mounted(){
         let t = this;
         EventBus.$on("contentView",(d)=>{
             t.first=d;
         })
         EventBus.$on("noLogin",(d)=>{
-            this.showBottom=true;
+            //this.showBottom=true;
             window.location.href = "/#/course/"+t.courseId;
             // this.$bvToast.toast(vue.i18n.translate("lms.mustLoginError"), {
             //     title:vue.i18n.translate("system.errorTitle"),

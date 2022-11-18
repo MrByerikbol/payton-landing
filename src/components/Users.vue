@@ -288,8 +288,9 @@ export default {
       let warn = confirm("Сіз сенімдісіз бе ?");
       if(warn){
         if(this.selectedRows.length>0){
-          axios.post(apiDomain+'/admin/deleterecord/',this.selectedRows,{headers:getHeader()})
+          axios.post(apiDomain+'/user/delete',this.selectedRows,{headers:getHeader()})
             .then(response=>{
+              //alert(response.data);
               this.$refs.userTable.refresh();  
             })
             .catch(error => {

@@ -313,18 +313,24 @@ export default {
         turnOnMachines(tag){
             axios.post(backendDomain+'/v1/vms/create',this.machines,{headers:getHeader()})
             .then(response=>{
-                
                 let r = response.data;
                 if(r.success){//eger barlikh machinalar koterilgen jagdaida
                     this.connect(tag);
+                }else{
+                    this.$bvToast.toast(r.message, {
+                        title: 'error',
+                        variant:"danger",
+                        autoHideDelay: 5000
+                    })
                 }  
             })
             .catch((error) => {
                 let errorMsg = vue.i18n.translate("lms.machineTurnOnError");
                 //console.log(error.message)
                 this.$bvToast.toast(error.message, {
-                    title: 'алдаа',
-                    autoHideDelay: 5000
+                    title: 'error',
+                    variant:"danger",
+                    autoHideDelay: 10000
                 })
             })     
         },
