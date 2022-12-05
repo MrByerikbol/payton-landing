@@ -6,13 +6,7 @@
                     <b-list-group-item  
                         id="labTextContainer"
                         class="flex-column align-items-start" style="background:#282c34 !important;">
-                         <b-button size="sm" variant="outline-danger mb-1"
-                            block
-                            class="ml-auto" 
-                            @click="stopLab()">
-                            STOP  LAB
-                        </b-button>
-                        <hr>
+                        
                         <div class="d-flex w-100 justify-content-between mb-1">
                             <h4 class="mb-1 mr-auto" >{{lObject.labName}}</h4>
                         </div>
@@ -50,20 +44,39 @@
         <b-col lg="8" id="terminal">
            
             <b-overlay :show="creatingServers"
-             style="min-height:100px;" 
+             style="min-height:150px;" 
              spinner-variant="primary"
              spinner-type="grow"
              spinner-small
              rounded="sm">
                 <b-card bg-variant="dark" class="mb-1"> 
-                    <b-tabs content-class="mt-3"
+                    <b-dropdown
                         no-key-nav
-                     justified align="center" @input="tabClick" 
+                        v-if="filteredMachines[currentTab]"
+                        variant="danger"
+                        size="sm"
+                        
+                        style="z-index:999999999999999 "
+                        :text="filteredMachines[currentTab].name">
+                        <b-dropdown-item 
+                         v-for="(m,mi) in filteredMachines" @click="currentTab = mi" :key="mi" >
+                            {{ m.name }}
+                        </b-dropdown-item>
+                    </b-dropdown>
+                    <b-button size="sm" variant="outline-success"
+                        class="float-right px-5" 
+                        @click="stopLab()">
+                        STOP  LAB
+                    </b-button>
+                        
+                    <b-tabs content-class="mt-3"
+                        v-model="currentTab"
+                        no-key-nav
+                        nav-class="d-none"
+                        @input="tabClick" 
                             
-                            active-tab-class="border-dark"
-                            nav-item-class="text-light"
-                            active-nav-item-class="bg-dark border-dark text-uppercase text-light">
-                        <b-tab  v-for="(m,mi) in filteredMachines" :key="mi" :title="m.name">
+                    >
+                        <b-tab  v-for="(m,mi) in filteredMachines" :key="mi" >
                             <center>
                                 <div ref="machines" class="w-100" style="position:relative;z-index:1039;"></div> 
                             </center>
@@ -74,6 +87,11 @@
                     <div class="text-center">
                         <b-icon icon="stopwatch" variant="primary" font-scale="3" animation="cylon"></b-icon>
                         <p id="cancel-label" class="text-primary">Please, wait. Your Interactive Range is loading...</p>
+                        <b-progress :max="progMaxVal" height="2rem" variant="primary" animated>
+                            <b-progress-bar :value="progVal">
+                                <span><strong>{{progVal}}%</strong></span>
+                            </b-progress-bar>
+                        </b-progress>
                     </div>
                 </template>
             </b-overlay>
@@ -122,6 +140,7 @@ export default {
    name:"Lab",
    data(){
        return {
+           currentTab:0,
            showBottom:false,
            code:`sudo docker cp /cal/dt/.  main:/opt/t`,
            //BANDITguacdClass:null,
@@ -141,7 +160,11 @@ export default {
            creatingServers:false,
            selectedImg:null,
            bgVariant:"dark",
-           currentIndex:-1
+           currentIndex:-1,
+           progVal:0,
+           progMaxVal:100,
+           progWaitVal:99,
+           progInterval:null
        }
    },
    computed:{
@@ -316,6 +339,7 @@ export default {
                 let r = response.data;
                 if(r.success){//eger barlikh machinalar koterilgen jagdaida
                     this.connect(tag);
+                    this.progressBar();
                 }else{
                     this.$bvToast.toast(r.message, {
                         title: 'error',
@@ -335,12 +359,20 @@ export default {
             })     
         },
        
-
+        progressBar(){
+            let cont = this;
+            this.progInterval = 
+            window.setInterval(function(){
+                // call your function here
+                if(cont.progVal<99)
+                    cont.progVal++
+            }, (240/99)*1000)
+        },
         connect(tag) {
             this.creatingServers=true;
+            let cont = this;
             let fun ;
             this.connection =new WebSocket(webSocket+'/vm/state');
-            let cont = this;
             this.connection.onmessage = function(data) {
                 console.log(data.data)
                 let result = JSON.parse(data.data);
@@ -349,6 +381,9 @@ export default {
                     clearInterval(fun);
                     cont.filteredMachines=cont.machines.machines.filter((f)=>!f.hasPublicIp);
                     cont.creatingServers=false;
+                    cont.progVal=100;
+                    clearInterval(cont.progInterval);
+
                 }
             }
             let t = this;
@@ -387,7 +422,6 @@ export default {
             
         },
         tabClick(index){
-            
             if(this.$refs.machines[index].innerHTML.length==0){
                 let dm = this.setupBanditMachine(this.filteredMachines[index]);
                 if(dm.guacInstance!=null){
@@ -413,7 +447,6 @@ export default {
                 }
                 
             })
-
             if(!ddd.filteredMachines[index].hasKeyBoard){
                 ddd.filteredMachines[index].hasKeyBoard=true;
                 ddd.filteredMachines[index].guacKeyboard = new Guacamole.Keyboard(document);
@@ -424,28 +457,17 @@ export default {
                     ddd.filteredMachines[index].guacInstance.sendKeyEvent(0, keysym);
                 };
                 ddd.filteredMachines[index].guacInstance.setClipboard = function(data) {
-
-                    
-
                     // Open stream
                     var stream = ddd.filteredMachines[index].guacInstance.createClipboardStream("text/plain");
                     var writer = new Guacamole.StringWriter(stream);
-
                     // Send text chunks
                     for (var i=0; i<data.length; i += 4096)
                         writer.sendText(data.substring(i, i+4096));
-
                     // Close stream
                     writer.sendEnd();
 
                 };
             }
-            
-            
-
-
-
-            
         },
     
       

@@ -125,7 +125,7 @@
           
       ></b-pagination>
 
-      <b-modal id="userModal" :title="$t('lms.userForm.modalTitle')" hide-footer>
+      <b-modal id="userModal" :title="$t('lms.userForm.modalTitle')" hide-footer @hidden="modalHidden">
           <b-form v-on:submit.prevent="submitUser">
                 <b-form-row class="mb-3">
                     <b-col sm="auto" md="12">
@@ -277,6 +277,19 @@ export default {
     }
   },
   methods:{
+    modalHidden(){
+      this.userForm={
+            id:0,
+            thirdName:"",
+            firstName:"",
+            lastName:"",
+            phoneNumber:"",
+            email:"",       
+            password:"",
+            roleId:0,
+            userRole:[]
+      }
+    },
     chooseCourse(userId){
       this.selectedUserId=userId;
       this.$bvModal.show("selectCourseModal")
@@ -306,11 +319,13 @@ export default {
     },
     updateRecord(){
       if(this.selectedRows.length==1){
-        let Id = this.selectedRows[0].Id;
+       
+        let Id = this.selectedRows[0].id;
         if(Id>0){
-          axios.get(apiDomain+'/admin/getuser/'+Id,{headers:getHeader()})
+          axios.post(apiDomain+'/user/current',{id:Id},{headers:getHeader()})
           .then(response=>{
             this.userForm=response.data;
+
             this.$bvModal.show('userModal')    
           })
           .catch(error => {
