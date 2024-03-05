@@ -1,9 +1,51 @@
 export default {
-	logoName:'IRANGE',
+	logoName:'CONTRACTS',
 	comboChooseText:'--Таңдау--',
 	save :"Сақтау",
 	reset:"Қалпына келтіру",
 	logOut:'Жүйеден шығу',
+	oyu:{
+		qGroup:{
+			qGroup:"Сұрақтар тобы",
+			groupNameKz:"Топтың аты kz",
+			groupNameRu:"Топтың аты Ru",
+			groupNameEn:"Топтың аты En",
+		},
+		question:{
+			question:"Сұрақ",
+			questionRu:"Сұрақ Ru",
+			questionEn:"Сұрақ En",
+			answers:"Жауаптар",
+			createQuestion:"Сұрақ құру"
+		},
+		oyuCat:{
+			catName:"Санат",
+			catNameRu:"Санат ru",
+			catNameEn:"Санат en",			
+			catIcon:"ICON",			
+			productCount:"Оюулар саны",	
+			createOyuCat:"Санат құру"		
+		},
+		oyuProduct:{
+			productName:"Аты Kz",
+			productNameRu:"Аты Ru",
+			productNameEn:"Аты En",
+			image:"Сурет",
+			catNames:"Санаттар",
+			description:"Сипаттама",
+			createOyuProduct:"Жазба қосу",
+			addToAnswer:"Жауапқа Оюулар қосу"
+		},
+		interval:{
+			intervalName:"Интервал атауы",
+			beginPoint:"Басталуы",
+			endPoint:"Аяқталу",
+			addProduct:"Элементті қосу",
+			isActive:"Белсенді",
+			productCount:"Оюу саны",
+			addProduct:"Оюу қосу"
+		}
+	},
 	system:{
 		errorTitle:'Қате',
 		successTitle:'Жетістік',
@@ -23,20 +65,66 @@ export default {
 		update:'жаңарту',
 		failMsg:"Белгісіз қате анықталды. Қайталап көріңіз.",
 		delete:"Жою",
-		update:"Жаңарту"
+		update:"Жаңарту",
+		actions:"Әрекеттер"
 	},
 
 	mainMenu: {
-		
-		currentLang:'КАЗ',
-		users: 'Қолданушылар',
-		courseAndModule :"Курс && Модуль",
-		lecture:"Лекция",
-		lab:"Лаборатория",
-		server :"Серверді басқару",
-		test:"Тест",
-		video:"Видео"
+		currentLang:'KAZ',
+		projects:'келісім-шарттар',
+
+		project:{
+			add:"жоба қосу",
+			list:"барлық жобалар"
+		},
+		settings: 'анықтамалық деректер',
+		setting:{
+			companies:"компаниялар",
+			users:"пайдаланушылар",
+
+			
+			cats:"санаттар",
+			departments:"бөлімдер",
+			locations:"",
+			level:"жоба деңгейлері",
+			budgets:"бюджеттер",
+			status:"күй түрлері",
+			types:"жоба түрлері",
+			roles:"рөлдер"
+		},
+		graphs :'Графикалық ақпарат',
 	},
+
+	//begining of Dag
+	pForm:{
+		createNew: "Жаңа жоба құру",
+		pKm: "Километр",
+		pPrice: "Келісім-шарт құны, тенге",
+		pAddress: "Мекен-жайы",
+		organizations: "Мердігерлік ұйым",
+		pNumber: "Келісім-шарт номері",
+		pName: "Жоба атауы",
+		pDate: "Жобаны құру күні",
+		endDate: "Жобаның аяқталатын күні",
+		pTopCover: "(Ж,Ж,Қ. км) жабынның жоғарғы қабаты",
+		pBottomCover: "(Ж.Т.Қ. км) жабынның төменгі қабаты",
+		pMainCover: "тегістеу қабаты / негізі",
+	},
+	//end of Dag
+	prject: {
+		levelName: "Жоба түрі",
+		locationName: "Обласы",
+		pNumber: "Келісім-шарт номері",
+		pPrice: "Келісім-шарт құны, тенге",
+		pKm: "Километр",
+		pDate: "Келісім-шарт құру күні",
+		pAddress: "Адрес",
+		ortNames: "Мердігерлік ұйым",
+		bActions: "Есеп",
+		Actions: "Әрекеттер",
+	},
+
+
 	lMenu:{
 		courses:"курстар",
 		freeCourses:"тегін курстар",

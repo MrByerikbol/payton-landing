@@ -1,5 +1,5 @@
 export default {
-	logoName:'LMS',
+	logoName:'CONTRACTS',
 	logOut:'Выйти',
 	save :"Сохранять",
 	reset:"Перезагрузить",
@@ -25,16 +25,71 @@ export default {
 		update:"Обновлять"
 	},
 	comboChooseText:'--выберите--',
+	// mainMenu: {
+	// 	currentLang:'РУС',
+	// 	users: 'Пользователи',
+	// 	projects:'келісім-шарттар',
+	// 	settings: 'анықтамалық деректер',
+	// 	graphs :'жобалардың графиктері',
+	// },
+
 	mainMenu: {
 		currentLang:'РУС',
-		users: 'Пользователи',
-		courseAndModule :"Курс && Модуль",
-		lecture:"Лекция",
-		lab:"Лаборатория",
-		server :"Управление сервером",
-		test:"Тест",
-		video:"ВИДЕО"
+		projects:'Договора',
+
+		project:{
+			add:"Добавить проект",
+			list:"Все проекты"
+		},
+		settings: 'справочные данные',
+		setting:{
+			companies:"Компании",
+			users:"Пользователи",
+
+			
+			cats:"Категории",
+			departments:"Отделы",
+			locations:"",
+			level:"Уровни проекта",
+			budgets:"Бюджеты",
+			status:"Статусы",
+			types:"Виды проекта",
+			roles:"Роли"
+		},
+		graphs :'Графическая информация',
 	},
+
+//begining of Dag
+	pForm:{
+		createNew: "Создание проекта",
+		pKm: "Километр",
+		pPrice: "Стоимость Договора, тенге",
+		pAddress: "Адрес",
+		organizations: "Подрядная организацию",
+		pNumber: "Номер договора",
+		pName: "Наименование проекта",
+		pDate: "Дата создание проекта",
+		endDate: "Дата окончание проекта",
+		pTopCover: "(В,С,П. км) верхний слой покрытия",
+		pBottomCover: "(Н.С.П. км) нижний слой покрытия",
+		pMainCover: "выравнивающий слой/основание",
+
+	},
+//end of Dag
+	prject: {
+		levelName: "Вид работ",
+		locationName: "Область",
+		pNumber: "Номер договора",
+		pPrice: "Стоимость Договора, тенге",
+		pKm: "Километр",
+		pDate: "Дата заключение договора",
+		pAddress: "Адрес",
+		ortNames: "Подрядная организацию",
+		bActions: "Бюджет",
+		Actions: "Действии",
+	},
+
+
 	deliveryList:{
 		deliveryListTitle:"Список заказов",
 		newDelivery: "Новый",

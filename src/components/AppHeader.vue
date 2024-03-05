@@ -5,33 +5,16 @@
     <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
     <b-collapse id="nav-collapse" is-nav>
       <b-navbar-nav class="text-uppercase">
-        <b-nav-item  href="/#/users">
-          {{$t('mainMenu.users')}}
+        <b-nav-item  href="javascrpit:void(0)" @click="changeRoute(1)">
+          <span class="text-warning">{{$t('mainMenu.projects').toLowerCase()}}</span>
         </b-nav-item>
-        
-        <b-nav-item  href="/#/acourse">
-          {{$t('mainMenu.courseAndModule')}}
+        <b-nav-item   href="javascrpit:void(0)" @click="changeRoute(2)">
+          <span class="text-light">{{$t("mainMenu.settings").toLowerCase()}}</span>
         </b-nav-item>
-        
-        <b-nav-item  href="/#/lectures">
-          <span class="text-warning font-weight-bold">{{$t('mainMenu.lecture')}}</span>
-        </b-nav-item>
-        <b-nav-item  href="/#/labs">
-          <span >{{$t('mainMenu.lab')}}</span>
-        </b-nav-item>
-         <b-nav-item  href="/#/video">
-          <span class="text-warning font-weight-bold">{{$t('mainMenu.video')}}</span>
-        </b-nav-item>
-        <b-nav-item  href="/#/servers">
-          {{$t('mainMenu.server')}}
-        </b-nav-item>
-
-        <!-- <b-nav-item  href="/#/labs">
-          <span class="text-warning font-weight-bold">{{$t('mainMenu.test')}}</span>
-        </b-nav-item> -->
+        <!-- <b-nav-item  href="/#/oyucat">
+          <span class="text-light">{{$t("mainMenu.graphs")}}</span>
+        </b-nav-item>  -->
       </b-navbar-nav>
-
-      <!-- Right aligned nav items -->
       <b-navbar-nav class="ml-auto">
         <b-nav-item-dropdown right :text="$t('mainMenu.currentLang')">
           <b-dropdown-item href="javascript:void(0)"  v-for="locale in $i18n.locales()" :key="'i81n-' + locale"
@@ -39,7 +22,7 @@
           </b-dropdown-item>
         </b-nav-item-dropdown>
         <b-nav-item-dropdown right>
-          <!-- Using 'button-content' slot -->
+          
           <b-dropdown-item href="javascript:void(0)">
             {{$t('mainMenu.password')}}
           </b-dropdown-item>
@@ -50,6 +33,29 @@
       </b-navbar-nav>
     </b-collapse>
   </b-navbar>
+  
+  <div class="mt-5">
+    <b-card-header header-tag="nav" >
+      <b-nav class="pl-5" v-if="mainMenu==1">
+        <b-nav-item href="/#/addproject" class="ml-5 pl-4">{{$t("mainMenu.project.add")}}</b-nav-item>
+        <b-nav-item href="/#/projectlist">{{$t("mainMenu.project.list")}}</b-nav-item>
+        <b-nav-item href="/#/dpadlist1">{{$t("mainMenu.project.dpad1")}}</b-nav-item>
+        <b-nav-item href="/#/dpadlist2">{{$t("mainMenu.project.dpad2")}}</b-nav-item>
+      </b-nav>
+      <b-nav class="pl-5" v-if="mainMenu==2">
+        <b-nav-item class="ml-5 pl-4">{{$t("mainMenu.setting.companies")}}</b-nav-item>
+        <b-nav-item href="/#/users">{{$t("mainMenu.setting.users")}}</b-nav-item>
+        <b-nav-item>{{$t("mainMenu.setting.cats")}}</b-nav-item>
+        <b-nav-item>{{$t("mainMenu.setting.departments")}}</b-nav-item>
+        <b-nav-item>{{$t("mainMenu.setting.level")}}</b-nav-item>
+        <b-nav-item>{{$t("mainMenu.setting.budgets")}}</b-nav-item>
+        <b-nav-item>{{$t("mainMenu.setting.status")}}</b-nav-item>
+        <b-nav-item>{{$t("mainMenu.setting.types")}}</b-nav-item>
+        <b-nav-item>{{$t("mainMenu.setting.roles")}}</b-nav-item>
+      </b-nav>
+    </b-card-header>
+
+  </div>
 </div>  
 </template>
 
@@ -57,22 +63,22 @@
 import {mapActions,mapState} from 'vuex';
 import axios from 'axios';
 import {apiDomain,getHeader} from "../config/config";
-import OrderLoan from "./OrderLoan.vue";
-import SalaryModal from "./SalaryModal.vue";
+
 export default {
   name: 'AppHeader',
   data(){
     return {
+      mainMenu:1,
       statisticData:null,
       showOrderLoanModal : false,
       salaryInfo:[],
     }
   },
-  components:{
-    OrderLoan,
-    SalaryModal
-  },
+  
   methods:{
+    changeRoute(p){
+      this.mainMenu = p;
+    },
     showLoanModal(){
       this.showOrderLoanModal=true;
       this.$bvModal.show("orderLoanModal");
@@ -140,22 +146,7 @@ export default {
 }
 </script>
 <style scoped>
-  .pulse {
-  
-  display: inline-block;
-  margin-top: 5px;
-
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #007bff;
-  cursor: pointer;
-  box-shadow: 0 0 0 rgba(204,169,44, 0.4);
-  animation: pulse 1s infinite;
-}
-.pulse:hover {
-  animation: none;
-}
+ 
 
 @-webkit-keyframes pulse {
   0% {

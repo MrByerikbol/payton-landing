@@ -1,7 +1,7 @@
 <template>
     <!-- -->
-    <div class="app" style="background:#12181b !important;"  >
-        <AppHeader/>
+    <div class="app">
+        <!-- <AppHeader/> -->
         <b-container class="pt-5 mt-2" fluid> 
             <router-view></router-view>
         </b-container>

@@ -104,11 +104,11 @@
             {{row.item.roleName}}
           </b>
         </template>
-         <template v-slot:cell(enroll)="row">
+         <!-- <template v-slot:cell(enroll)="row">
             <b-button variant="outline-primary" size="sm" @click="chooseCourse(row.item.id)">
               SELECT COURSES
             </b-button>
-         </template>
+         </template> -->
          <template v-slot:cell(isActive)="row">
           <b-button variant="outline-danger" size="sm" @click="changeBlock(row.item.id)">
             {{row.item.isActive==1 ? $t("lms.userList.blocking") : $t("lms.userList.unblocking")}}
@@ -196,7 +196,7 @@
                 <b-button type="reset" variant="danger">{{$t('lms.userForm.clear')}}</b-button>
             </b-form>    
       </b-modal>
-      <SelectCourse :selectedUserId="selectedUserId"></SelectCourse>
+     
     </b-row>
 
 </template>
@@ -204,12 +204,10 @@
 <script>
 import axios from 'axios';
 import {apiDomain,getHeader} from "../config/config";
-import SelectCourse from '@/components/lms/SelectCourse.vue'
+
 import vue from 'vue';
 export default {
-  components:{
-    SelectCourse
-  },
+  
   name: 'Users',
   data(){
     return {
@@ -240,10 +238,10 @@ export default {
             label: 'lms.userList.role',
           },
           
-           {
-            key: 'enroll',
-            label: 'lms.userList.enroll',
-          },
+          //  {
+          //   key: 'enroll',
+          //   label: 'lms.userList.enroll',
+          // },
           {
             key: 'isActive',
             label: 'lms.userList.blocking',

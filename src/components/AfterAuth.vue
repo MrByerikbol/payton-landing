@@ -12,14 +12,14 @@
                 'setLoginedUser'
             ]),
             getLoginedUser(result){
-                //alert(JSON.stringify(result));
+                    //alert(JSON.stringify(result));
                     window.localStorage.setItem("loginedUser",JSON.stringify(result));
                     //alert("mina hota "+ window.localStorage.getItem("loginedUser"));
                     this.setLoginedUser();
                     result.userRoles.forEach(r => {
                     if(r.name=='ADMIN'){
                         //this.$router.push({name:'Deliveries'});
-                        window.location.href = "/#/users";         
+                        window.location.href = "/#/projectlist";         
                         return;
                     }
                     if(r.name=='STUDENT'){

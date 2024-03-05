@@ -10,6 +10,7 @@
   "dependencies": {
     "@ckeditor/ckeditor5-build-classic": "^35.2.1",
     "@ckeditor/ckeditor5-vue2": "^3.0.1",
+    "@fortawesome/fontawesome-free": "^6.4.0",
     "@fortawesome/fontawesome-svg-core": "^1.2.35",
     "@fortawesome/free-brands-svg-icons": "^5.15.3",
     "@fortawesome/free-solid-svg-icons": "^5.15.3",
@@ -26,6 +27,7 @@
     "vue": "^2.6.12",
     "vue-html-to-paper": "^1.3.1",
     "vue-moment": "^4.1.0",
+    "vue-multiselect": "^2.1.8",
     "vue-quill-editor": "^3.0.6",
     "vue-router": "^3.5.1",
     "vue-search-select": "^2.9.3",
@@ -44,7 +46,7 @@
     "@vue/cli-plugin-eslint": "^4.5.13",
     "@vue/cli-service": "^4.5.12",
     "babel-eslint": "^10.1.0",
-    "eslint": "^7.32.0",
+    "eslint": "^5.16.0",
     "eslint-plugin-vue": "^5.0.0",
     "vue-template-compiler": "^2.6.12"
   },
