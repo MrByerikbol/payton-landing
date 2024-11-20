@@ -1,8 +1,40 @@
 export default {
-	logoName:'CONTRACTS',
+	logoName:'Учет догооворов и управление закупками',
 	logOut:'Выйти',
 	save :"Сохранять",
 	reset:"Перезагрузить",
+	regForm:{
+		country:"Страна",
+		fio:"ФИО",
+		iin:"ИИН",
+		orgBin:"БИН",
+		orgName:"Наименование организации",
+		email:"Электронная почта",
+		password:"Пароль",
+		passwordrepeat:"Повторите пароль",
+		createAccount:"Продолжать",
+		accountCreated:"Аккаунт создан",
+		login:"Войти",
+		loginText:"Авторизоваться",
+		forgotPassword:"Забыли пароль ?",
+		
+	},
+	ex:{
+		chooseOrgFile:"Выберите файл",
+		noFile:"Файл не выбран",
+		mainMenu:{
+			exchange:"Обмен",
+			login:"Войти",
+			reg:"Регистрация",
+		},
+		home:{
+			mainBanner:{
+				title:"Инвестируйте в криптовалюту",
+				description:"Торгуйте биткойнами, Ethereum, USDT и лучшими альткойнами на легендарной бирже криптоактивов.",
+				cryptoBtn:"Исследуйте криптовалюту"
+			}
+		}
+	},
 	system:{
 		errorTitle:'ошибка',
 		successTitle:"Успех",
@@ -17,12 +49,37 @@ export default {
 		endDate:"Дата окончания",
 		search:"Поиск",
 		loading:"Загрузка",
-		add:'добавлять',
+		add:'добавить',
 		delete:'удалять',
 		update:'Обновить',
 		failMsg: 'Обнаружена неизвестная ошибка. Пожалуйста, попробуйте еще раз .',
 		delete:"Удалить",
 		update:"Обновлять"
+	},
+
+	project:{
+		downloadFile:"Скачать файл",
+		delFile:"Удалить файл",
+		delFileConfirm:"Вы уверены, что хотите удалить этот файл?",
+		files:"Документы",
+		done:"Выполнено",
+		decline:"Отклонено",
+		budgetNotes:"Бюджетные заметки",
+		file:{
+			actions:"Действия",
+		},
+		dpad:{
+			depName:"Наименование департамента",
+			typeName:"Наименование вида проекта",
+			dName:"Наименование проекта",
+			tenderPrice:"Стоимость тендера",
+			bankPrice:"Стоимость банка",
+			tenderType:"Тип тендера",
+			beginDate:"Дата начала",
+			tenderNumber:"Номер тендера",
+			endDate:"Дата окончания",
+			description:"Описание",
+		}
 	},
 	comboChooseText:'--выберите--',
 	// mainMenu: {
@@ -32,6 +89,67 @@ export default {
 	// 	settings: 'анықтамалық деректер',
 	// 	graphs :'жобалардың графиктері',
 	// },
+	hForm:{
+		back:"Назад",
+		Used:"Использованный",
+		dateUsed:"Дата использования",
+		budgetUsed:"Использованный бюджет",
+		Planned:"Запланированный",
+		datePlanned:"Дата планирования",
+		budgetPlanned:"Запланированный бюджет",
+		Current:"Текущий",
+		currentUsed:"Использованный текущий бюджет",
+		Warning:"Предупреждение",
+		budgetLack:"Недостаток бюджета",
+		warning:"Предупреждение",
+		budgetDiff:"Разница бюджета",
+		addHistory:"Добавить бюджет",
+		
+	},
+	fForm:{
+		fType:"Тип документа",
+		km:"Километр",
+		price:"Цена",
+		desc:"Описание",
+		fFile:"Выберите файл",
+		addFile:"Добавить файл",
+		endDate:"Дата окончания догоовора",
+		
+	},
+	dpad:{
+		
+		addDpad1:"Добавить проект для филиалов",
+		addDpad2:"Добавить проект для специалистов ГЗ",
+		dForm:{
+			endDate:"Дата окончания",
+			desc:"Описание",
+			tenderNumber:"Номер договора",
+			contractNumber:"Номер договора",
+			dName:"Наименование проекта",
+			beginDate:"Дата начала",
+			tenderPrice:"Стоимость тендера",
+			departments:"Отделы",
+			fType:"Вид проекта",
+			tenderType:"Тип тендера",
+			bankPrice:"Стоимость банка",
+			year:"Год",
+			month1:"январь",
+			month2:"февраль",
+			month3:"март",
+			month4:"апрель",
+			month5:"май",
+			month6:"июнь",
+			month7:"июль",
+			month8:"август",
+			month9:"сентябрь",
+			month10:"октябрь",
+			month11:"ноябрь",
+			month12:"декабрь",
+			addDpad1:"Добавить проект для филиалов",
+			addDpad2:"Добавить проект для специалистов ГЗ",
+
+		}
+	},
 
 	mainMenu: {
 		currentLang:'РУС',
@@ -39,7 +157,9 @@ export default {
 
 		project:{
 			add:"Добавить проект",
-			list:"Все проекты"
+			list:"Все проекты",
+			dpad1:"Договора для филиалов",
+			dpad2:"Договора ДПАД для специалистов ГЗ",
 		},
 		settings: 'справочные данные',
 		setting:{
@@ -248,8 +368,8 @@ export default {
 			createCat:"Создать категорию",
 			catName : "Создать имя"
 		},
-		add:"добавлять",
-		clear:"Чисто",
+		add:"добавить",
+		clear:"очистить",
 		chooseImage:"Выберите изображение",
 		detailSuccess:"Компонент успешно создан.",
 		image:"Компонент изображения",

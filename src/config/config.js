@@ -36,6 +36,15 @@ export const getMultipartHeader = function (){
   }
   return headers;
 }
+export const getMultipartHeaderOpen = function (){
+  const tokenData = JSON.parse(window.localStorage.getItem("authUser"));
+  
+  const headers= {
+    'Content-Type': 'multipart/form-data',
+    
+  }
+  return headers;
+}
 
 export const testFunction= function(){
   //alert("");

@@ -9,27 +9,20 @@
                 ></b-form-input>
         </b-col>
         <b-col lg="3">
-            
             <select
                 @change="sysChange()" 
-                
                 required id="levelId" class="form-control" v-model="levelId">
                 <option :value=0>{{ $t('comboChooseText') }}</option>
-
                 <option v-for="(l,li) in levels" :value=l.levelId :key="li">{{ $i18n.locale()=='kz' ? l.levelName : l.levelNameRu }}</option>
             </select>
-            
         </b-col>
         <b-col lg="3">
-            
             <select
                 @change="sysChange()" 
                 required id="statusId" class="form-control" v-model="statusId">
                 <option :value=0>{{ $t('comboChooseText') }}</option>
-
                 <option v-for="(l,li) in statuses" :value=l.statusId :key="li">{{ $i18n.locale()=='kz' ? l.statusName : l.statusNameRu }}</option>
             </select>
-            
         </b-col>
         <b-col lg="3" class="pt-3 text-right">
             <strong>
@@ -49,7 +42,6 @@
                 :filter="filter"
                 :select-mode="selectMode"
                 response
-                
                 @row-selected="onRecordSelected"
                 @row-dblclicked="handleRowDoubleClick"
                 >
@@ -116,13 +108,14 @@
                         {{$t("project.budgetNotes")}}
                     </b-button>
                     <!-- <b-button  
+                        @click="workPlanModal(row.item.pId)" 
+                        variant="outline-success" class="mr-1 mb-1" size="sm">
+                        {{$t("project.prjectWorkPlan")}}
+                    </b-button> -->
+                    <!-- <b-button  
                         variant="outline-success" class="mr-2 mb-1" size="sm">
                         {{$t("project.usedBudget")}}
                     </b-button> -->
-
-                   
-                    
-                   
                 </template>
                 <template v-slot:cell(actions)="row">
                     <b-button  
@@ -146,13 +139,11 @@
                 align="fill"
                 size="sm"
                 class="my-0"
-                
             ></b-pagination>
-
         </b-col>
         <BudgetNotes :pId="pId"></BudgetNotes>
         <ProjectFile :pId="pId"></ProjectFile>
-
+        <WorkPlanModal :pId="pId"></WorkPlanModal>
     </b-row>
 </template>
 <script>
@@ -161,11 +152,13 @@ import {apiDomain,getHeader} from "@/config/config";
 import vue from 'vue';
 import BudgetNotes from '@/components/dag/BudgetNotes';
 import ProjectFile from '@/components/dag/ProjectFile';
+import WorkPlanModal from '@/components/dag/WorkPlanModal';
 export default {
     name:"Projects",
     components:{
         BudgetNotes,
-        ProjectFile
+        ProjectFile,
+        WorkPlanModal
     },
     data(){
         return {        
@@ -238,6 +231,10 @@ export default {
         historyModal(pId){
             this.pId=pId;
             this.$bvModal.show("budgetNoteModal");
+        },
+        workPlanModal(pId){
+            this.pId=pId;
+            this.$bvModal.show("workPlanModal");
         },
         sysChange(){
             this.$refs.pTable.refresh();  

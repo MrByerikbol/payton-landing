@@ -158,7 +158,8 @@
                     </template>
                     <template v-slot:cell(actions)="row">
                         <div class="w-100 text-center">
-                            <b-icon variant="danger" icon="trash-fill" scale="1.5" class="border rounded"></b-icon>
+                            <b-icon variant="danger" icon="trash-fill" scale="1.5" class="border rounded mr-2"></b-icon>
+                            <b-icon variant="success" icon="pencil-fill" scale="1.5" class="border rounded"></b-icon>
                         </div>
                     </template>
                 </b-table>

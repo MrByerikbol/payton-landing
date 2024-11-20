@@ -16,8 +16,8 @@
                     <option value="">
                         {{ $i18n.locale()=='kz' ? 'Таңдаңыз...' : 'Выберите...' }}
                     </option>
-                    <option v-for="con in fTypes" :value="con">
-                        {{con}}
+                    <option v-for="con in fTypes" :value="con.key">
+                        {{con.value}}
                     </option>
                 </select>
             </b-col>
@@ -59,18 +59,7 @@
                         <strong>Жүктелуде...</strong>
                     </div>
                     </template>     
-                    <template #head(fType)="data">
-                        <div class="text-left text-info ">{{$t(data.label)}}</div>
-                    </template>
-                    <template #head(fDesc)="data">
-                        <div class="text-left text-info ">{{$t(data.label)}}</div>
-                    </template>
-                    <template #head(fKm)="data">
-                        <div class="text-left text-info ">{{$t(data.label)}}</div>
-                    </template>
-                    <template #head(endDate)="data">
-                        <div class="text-left text-info ">{{$t(data.label)}}</div>
-                    </template>
+              
                     
                 
                     <template v-slot:cell(actions)="row">
@@ -108,7 +97,23 @@
         data(){
             return {
                 fTypes:[
-                    'contract', 'exam', 'act','gurantee'
+                    // 'contract', 'exam', 'act','gurantee'
+                    {
+                        key:"contract",
+                        value:"Договор"
+                    },
+                    {
+                        key:"exam",
+                        value:"Заключение госэкспернтизы"
+                    },
+                    {
+                        key:"act",
+                        value:"Акт выполненных работ"
+                    },
+                    {
+                        key:"gurantee",
+                        value:"Гарантинное письмо"
+                    }
                 ],
                 fields: [
                     {
@@ -117,23 +122,23 @@
                     },
                     {
                         key:"fType",
-                        label: 'project.file.fType',
+                        label: vue.i18n.translate('fForm.fType')
                     },
                     {
                         key: 'fDesc',
-                        label: 'project.file.fDesc',
+                        label: vue.i18n.translate('fForm.desc')
                     },
                     {
                         key: 'fKm',
-                        label: 'project.file.fKm',
+                        label: vue.i18n.translate('fForm.km')
                     },
                     {
                         key:"endDate",
-                        label: 'project.file.endDate',
+                        label: vue.i18n.translate('dpad.dForm.endDate')
                     },
                     {
                         key:"actions",
-                        label: 'project.file.actions',
+                        label:  vue.i18n.translate('project.file.actions'),
                     }
                 
                 ],

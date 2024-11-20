@@ -2,7 +2,7 @@
     <b-modal id="dpad1Modal" 
         static
         size="huge"
-        :title="$t('project.dpad.dpad1Title')" 
+        :title="$t('dpad.addDpad1')" 
         hide-footer 
         @hidden="clearForm();">
         <b-overlay :show="showOverlay" rounded="sm">
@@ -119,7 +119,7 @@
                                 <b-button size="sm" block variant="primary" @click="closeModal()" class="mr-2" >{{$t("hForm.back")}}</b-button>
                             </b-col>
                             <b-col lg="6">
-                                <b-button size="sm" block variant="success" type="submit" >{{$t("dpad.dForm.addDpad2")}}</b-button>
+                                <b-button size="sm" block variant="success" type="submit" >{{$t("dpad.dForm.addDpad1")}}</b-button>
                             </b-col>
                         </b-row>
                     </b-col>

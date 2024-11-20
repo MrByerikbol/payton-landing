@@ -5,10 +5,10 @@
     <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
     <b-collapse id="nav-collapse" is-nav>
       <b-navbar-nav class="text-uppercase">
-        <b-nav-item  href="javascrpit:void(0)" @click="changeRoute(1)">
+        <b-nav-item  href="javascript:void(0)" @click="changeRoute(1)">
           <span class="text-warning">{{$t('mainMenu.projects').toLowerCase()}}</span>
         </b-nav-item>
-        <b-nav-item   href="javascrpit:void(0)" @click="changeRoute(2)">
+        <b-nav-item   href="javascript:void(0)" @click="changeRoute(2)">
           <span class="text-light">{{$t("mainMenu.settings").toLowerCase()}}</span>
         </b-nav-item>
         <!-- <b-nav-item  href="/#/oyucat">

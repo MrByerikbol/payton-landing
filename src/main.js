@@ -111,7 +111,7 @@ import translationsRu from './i18n/ru.js';
 Vue.i18n.add('kz', translationsKz);
 Vue.i18n.add('ru', translationsRu);
 // default locale is english
-Vue.i18n.set('kz');
+Vue.i18n.set('ru');
 // synchronize the router with vuex
 import {sync} from 'vuex-router-sync';
 sync(store, router);

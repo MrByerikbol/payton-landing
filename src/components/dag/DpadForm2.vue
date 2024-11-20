@@ -2,7 +2,7 @@
     <b-modal id="dpad2Modal" 
         static
         size="lg"
-        :title="$t('project.dpad.dpad2Title')" 
+        :title="$t('dpad.addDpad2')" 
         hide-footer 
         @hidden="clearForm();">
         <b-overlay :show="showOverlay" rounded="sm">
@@ -90,7 +90,7 @@
 
                 <b-form-row class="mb-3">
                     <b-col sm="auto" lg="12">
-                        <label for="desc">{{ $t('dpad.fForm.desc') }}</label>
+                        <label for="desc">{{ $t('dpad.dForm.desc') }}</label>
                         <textarea  required id="desc" 
                             class="form-control" 
                             v-model="dForm.description"></textarea>

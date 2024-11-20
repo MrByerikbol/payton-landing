@@ -17,10 +17,16 @@
                             <option value="">
                                 {{ $i18n.locale()=='kz' ? 'Таңдаңыз...' : 'Выберите...' }}
                             </option>
-                            <option v-for="con in fTypes" :value="con">
-                                {{con}}
+                            <option v-for="con in fTypes" :value="con.key">
+                                {{con.value}}
                             </option>
                         </select>
+                    </b-col>
+                    <b-col sm="auto" lg="4">
+                        <label for="fKm">{{ $t('fForm.km') }}</label>
+                        <input type="number" id="fkm" 
+                            class="form-control" 
+                            v-model.number="fForm.fKm" min="1">
                     </b-col>
                     <b-col sm="auto" lg="4">
                         <label for="fPrice">{{ $t('fForm.price') }}</label>
@@ -28,12 +34,7 @@
                             class="form-control" 
                             v-model.number="fForm.fPrice" min="0">
                     </b-col>
-                    <b-col sm="auto" lg="4">
-                        <label for="fKm">{{ $t('fForm.price') }}</label>
-                        <input type="number" id="fkm" 
-                            class="form-control" 
-                            v-model.number="fForm.fKm" min="1">
-                    </b-col>
+                    
                 </b-form-row>
                 <b-form-row class="mb-3" v-if="fForm.fType=='contract'">
                     <b-col sm="auto" lg="12">
@@ -56,8 +57,8 @@
                             id="fFile"
                             v-model="fForm.file1"
                             :state="Boolean(fForm.file1)"
-                            placeholder="Choose a file or drop it here..."
-                            drop-placeholder="Drop file here..."
+                            placeholder="Загрузите файл ..."
+                            drop-placeholder=""
                         ></b-form-file>
                     </b-col>
                 </b-form-row>
@@ -106,8 +107,25 @@
                     pId:this.pId,
 
                 },
+                // '', 'Заключение госЭкспернтизы', 'Акт','Гарантинное письмо'
                 fTypes:[
-                    'contract', 'exam', 'act','gurantee'
+                    {
+                        key:"contract",
+                        value:"Договор"
+                    },
+                    {
+                        key:"exam",
+                        value:"Заключение госэкспернтизы"
+                    },
+                    {
+                        key:"act",
+                        value:"Акт выполненных работ"
+                    },
+                    {
+                        key:"gurantee",
+                        value:"Гарантинное письмо"
+                    }
+                   
                 ],
                 showOverlay:false,
             }

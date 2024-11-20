@@ -8,7 +8,7 @@
         </b-container>
         <b-navbar toggleable="lg" type="dark" class="mt-5" variant="primary">
           <b-navbar-brand href="javascript:void(0)">
-            <i><u>CONTRACTS: 1.0</u></i> 
+            <i><u>{{$t('logoName')}}</u></i> 
           </b-navbar-brand>
         </b-navbar>
    </div>

@@ -1,8 +1,8 @@
 <template>
     <b-modal id="budgetNoteModal" 
-        :title="$t('project.budgetNoteTitle')" 
+        :title="$t('project.budgetNotes')" 
         hide-footer size="huge" 
-        @hidden="clearForm();sysChange()">
+        @hidden="clearForm();sysChange()" @shown="listBudgetNotes()">
         <b-form v-on:submit.prevent="createNote">
             <b-form-row class="mb-3">
                 <b-col lg="12">
@@ -23,9 +23,6 @@
                         v-model.number="hForm.budgetUsed">
                 </b-col>
             </b-form-row>
-
-
-
             <b-form-row class="mb-3">
                 <b-col lg="12">
                     <h4>
@@ -81,7 +78,7 @@
                         v-model="hForm.warning"></textarea>
                 </b-col>
             </b-form-row>
-            <b-form>
+            <b-form-row>
                 <b-col lg="12">
                     <b-row class="pt-2">
                         <b-col lg="6">
@@ -92,8 +89,20 @@
                         </b-col>
                     </b-row>
                 </b-col>
-            </b-form>
+            </b-form-row>
         </b-form>
+
+        <div class="w-100">
+            <b-table striped hover :items="notes" 
+                :fields="fields">
+
+                <template v-slot:cell(actions)="data">
+                    <b-button size="sm" variant="danger" 
+                    @click="deleteHistory(data.item.id)">{{$t("hForm.delete")}}</b-button>
+                </template>
+
+            </b-table>
+        </div>
     </b-modal>
 </template>
 <script>
@@ -113,13 +122,70 @@
                     currentUsed:0,
                     budgetLack:0,
                     warning:"",
+                    pId:0
                 },
-
                 years:[],
-                months:[]
+                months:[],
+                notes:[],
+                fields:[
+                    {
+                        key:"dateUsed",
+                        label: vue.i18n.translate('hForm.dateUsed'),
+                    },
+
+                    {
+                        key: 'budgetUsed',
+                        label: vue.i18n.translate('hForm.budgetUsed')
+                    },
+                    {
+                        key: 'datePlanned',
+                        label: vue.i18n.translate('hForm.datePlanned'),
+                    },
+                    {
+                        key:"budgetPlanned",
+                        label: vue.i18n.translate('hForm.budgetPlanned'),
+                    },
+                    {
+                        key:"currentUsed",
+                        label: vue.i18n.translate('hForm.currentUsed'),
+                    },
+                    {
+                        key:"budgetLack",
+                        label: vue.i18n.translate('hForm.budgetLack'),
+                    },
+                    {
+                        key:"warning",
+                        label: vue.i18n.translate('hForm.warning'),
+                    },
+                ]
             }
         },
         methods:{
+            createNote(){
+                alert("me is called i will do my job");
+                if(this.pId==0){
+                    alert("Project  not set");
+                    return;
+                }
+                this.hForm.pId=this.pId;
+                axios.post(apiDomain+"/p/budget/create",this.hForm,{headers:getHeader()})
+                .then(response=>{
+                    this.clearForm();
+                    this.listBudgetNotes();
+                    
+                }).catch(error=>{
+                    console.log(error);
+                });
+            },
+            listBudgetNotes(){
+                axios.post(apiDomain+"/p/budget/list",{pId:this.pId},{headers:getHeader()})
+                .then(response=>{
+                    //alert(JSON.stringify(this.notes));
+                    this.notes=response.data;
+                }).catch(error=>{
+                    console.log(error);
+                });
+            },
             createHistory(){
                 alert(JSON.stringify(this.hForm));
             },
@@ -139,21 +205,21 @@
             },
             clearForm(){
                 this.hForm={
-                    year:0,
-                    month:0,
-                    budgetKm:0,
-                    budgedUsed:0,
-                    budgetBalance:0,
-                    comment:"",
+                    dateUsed:"",
+                    budgetUsed:0,
+                    datePlanned:"",
+                    budgetPlanned:0,
+                    currentUsed:0,
+                    budgetLack:0,
+                    warning:"",
+                    pId:0
                 };
             },
-            sysChange(){
-
-            }
-
+            sysChange(){}
         },
         created(){
             this.setDates();
+            //this.listBudgetNotes()
         }
     }
 </script>

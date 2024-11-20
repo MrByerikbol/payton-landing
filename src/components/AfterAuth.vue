@@ -22,35 +22,13 @@
                         window.location.href = "/#/projectlist";         
                         return;
                     }
-                    if(r.name=='STUDENT'){
+                    if(r.name=='CLIENT'){
                         //alert("the user has caught");
-                        window.location.href = "/#/intro";         
+                        window.location.href = "/#/landing";         
                         return;
                     }
                 });
-                // axios.get(apiDomain+'/logineduser',{headers:getHeader()})
-                // .then(response=>{
-                //     alert(JSON.stringify(response.data));
-                //     //alert("gol yum maani hezee ireheer bna ");
-                //     //state.loginedUser=response.data;
-                //      window.localStorage.setItem("loginedUser",JSON.stringify(response.data));
-                //      //alert("mina hota "+ window.localStorage.getItem("loginedUser"));
-                //      this.setLoginedUser();
-                //      result.roles.forEach(r => {
-                //         if(r.roleName=='admin'){
-                //             //this.$router.push({name:'Deliveries'});
-                //             window.location.href = "/#/users";         
-                //             return;
-                //         }
-                //     });
-                // })
-                // .catch(error => {
-                //     //console.log(error.message)
-                //     this.$bvToast.toast(error.message, {
-                //         title: 'алдаа',
-                //         autoHideDelay: 5000
-                //     })
-                // })   
+               
             }
         },
         created(){
