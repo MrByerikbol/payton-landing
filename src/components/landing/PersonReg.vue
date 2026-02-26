@@ -27,6 +27,9 @@
                         <input type="text"  id="iin" 
                             class="reg-input w-100 p-2" 
                             required
+                            
+                            pattern="^[1-9]\d{11}$" title="Enter exactly 12 digits, starting from 1-9" 
+
                             v-model="form.iin">
                     </b-col>
                 </b-form-row>
@@ -70,13 +73,15 @@
             <div v-if="regStep==2">
                 <b-form-row  class="mt-3">
                     <h4 class="reg-step-title text-center w-100">Прикрепить документы</h4>
-                    <div class="reg-step-desc text-center w-100">Для подтверждения вашей личности мы сопоставим ваше селфи с предоставленной вами фотографией в документе.  (.jpg, .jpeg, .png, .gif)</div>
+                    <div class="reg-step-desc text-center w-100">Для подтверждения вашей личности мы сопоставим ваше селфи с предоставленной вами фотографией в документе.  (.jpg, .jpeg, .png, .gif,.pdf)</div>
                     <b-form-file
+                        ref="fileInput"
                         class="my-2"
                         v-model="form.userDoc"
                         :state="Boolean(form.userDoc)"
                         placeholder="Прикрепление документа.."
                         drop-placeholder=""
+                        accept=".pdf, .gif, .jpeg, .jpg, .png"
                     ></b-form-file>
                 </b-form-row>
             </div>
@@ -433,20 +438,46 @@
                 return isValid
             },
             regNext(){
-                if(this.regStep<3){
+                //alert(this.form.userDoc);
+                if(this.regStep==1){
                     if(this.validateForm()){
                         this.regStep++;
+                        return
                     }
                 }
+                if(this.regStep==2){
+                    
+                    if(this.form.userDoc!=null && this.form.userDoc!=''){
+                        this.regStep++;
+                    }
+                    else{
+                        this.$bvToast.toast(vue.i18n.translate("ex.noFile"), {
+                            toaster:'b-toaster-top-center',
+                            variant: "danger",
+                            autoHideDelay: 3000
+                        });
+                    }
+                    
+                    return ;
+                }
                 if(this.regStep==3){
-
                     if(this.validateForm()){
                         this.createAccount();
                     }
-                    
                 }
             },
             regBack(){
+                this.form.userDoc = '';
+                this.form.userDoc = null;  // Reset model
+                this.isCameraOpen = false;
+                this.isCameraOpen = false;
+                this.isPhotoTaken = false;
+                this.isShotPhoto = false;
+                //this.$refs.fileInput.reset(); // Reset file input
+                if(this.regStep>2){
+                    this.stopCameraStream();
+                }
+                
                 if(this.regStep>1){
                     this.regStep--;
                 }
@@ -465,30 +496,42 @@
                 
             createCameraElement() {
                 this.isLoading = true;
-                const constraints = (window.constraints = {
+
+                const constraints = {
                     audio: false,
                     video: true
-                });
+                };
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    alert("Your browser does not support getUserMedia.");
+                    this.isLoading = false;
+                    return;
+                }
 
-
-                navigator.mediaDevices
-                .getUserMedia(constraints)
+                navigator.mediaDevices.getUserMedia(constraints)
                 .then(stream => {
                     this.isLoading = false;
-                    this.$refs.camera.srcObject = stream;
+                    if (this.$refs.camera) {
+                        this.$refs.camera.srcObject = stream;
+                    } else {
+                        alert("Camera element is not found.");
+                    }
                 })
                 .catch(error => {
                     this.isLoading = false;
-                    alert("May the browser didn't support or there is some errors.");
+                    console.error("Error accessing the camera:", error);
+                    alert("Camera access failed: " + error.message);
                 });
             },
+
                 
             stopCameraStream() {
-                let tracks = this.$refs.camera.srcObject.getTracks();
+                if(this.$refs.camera && this.$refs.camera.srcObject){
+                    let tracks = this.$refs.camera.srcObject.getTracks();
 
                         tracks.forEach(track => {
                             track.stop();
                         });
+                    }
                 },
                 
                 takePhoto() {
@@ -513,7 +556,6 @@
                     // const canvas = document.getElementById("photoTaken").toDataURL("image/jpeg")
                     // .replace("image/jpeg", "image/octet-stream");
                     const base64ImageData = document.getElementById("photoTaken").toDataURL("image/jpeg");
-                    console.log("base64ImageData > ",base64ImageData);
                     this.form.takenPhoto = base64ImageData;
                     //download.setAttribute("href", canvas);
                 },
@@ -532,9 +574,8 @@
                 }
             },  
             createAccount(){
-                
-                console.log("createAccount");
-                
+                //console.log("this.form.takenPhoto==> ",this.form.takenPhoto);   
+                //console.log("this.form.userDoc==> ",this.form.userDoc);
                 if(this.form.userDoc!=null && this.form.takenPhoto!="" ){
                     
                     this.showOverlay=true;
@@ -547,18 +588,33 @@
                         this.$bvToast.toast(vue.i18n.translate("system.successMsg"), {
                             toaster:'b-toaster-top-center',
                             variant: "success",
-                            autoHideDelay: 3000
+                            autoHideDelay: 6000,
                         });
                         this.clearForm();
+                        setTimeout(() => {
+                            window.location.href = "/#/landing";
+                        }, 3000);
                     })
                     .catch(error => {
-                        alert(error.message);
+                        
+                        if (error.response && error.response.data) {
+                            if(error.response.data=='user_dublication_data' || error.response.status==400){
+                                this.$bvToast.toast(vue.i18n.translate("ex.userDub"), {
+                                    toaster:'b-toaster-top-center',
+                                    variant: "danger",
+                                    autoHideDelay: 6000
+                                });
+                            }
+                        } else {
+                            alert("An unexpected error occurred."); // Fallback message
+                        }
+                        this.stopCameraStream();
                         this.showOverlay=false
                     })
                     
                 }else{
                     this.showOverlay=false
-                    this.$bvToast.toast(vue.i18n.translate("ex.noFile"), {
+                    this.$bvToast.toast(vue.i18n.translate("ex.takeSelfie"), {
                         toaster:'b-toaster-top-center',
                         variant: "danger",
                         autoHideDelay: 3000
@@ -566,6 +622,30 @@
                     return 
                 }
             }
+        },
+        created(){
+            alert("is this the page ?");
         }
     }
 </script>
+<style scoped>
+     .terms-text {
+            color: #a5b4fc; /* нежный фиолетово-серый */
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 18px;
+            max-width: 360px;
+            margin: 18px auto 0;
+        }
+
+        .terms-link {
+            color: #4c6fff;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .terms-link:hover {
+            text-decoration: underline;
+        }
+</style>

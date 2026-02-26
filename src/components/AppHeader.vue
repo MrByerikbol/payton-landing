@@ -72,6 +72,7 @@ export default {
       statisticData:null,
       showOrderLoanModal : false,
       salaryInfo:[],
+      
     }
   },
   
@@ -107,9 +108,9 @@ export default {
         'logoutSystem',
     ]),
    
-  
+   
     hasRole(roleName){
-      if(this.loginedUser.userRoles){
+      if(this.loginedUser && this.loginedUser.userRoles){
         let roleNames = this.loginedUser.userRoles;
         if(roleNames.length>0){
           //alert(JSON.stringify(roleNames));

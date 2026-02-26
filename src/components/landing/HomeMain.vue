@@ -10,15 +10,23 @@
                     <div class="w-100 banner-desc pt-3">
                         {{ $t('ex.home.mainBanner.description') }}
                     </div>
-                    <div class="w-100 pt-3">
+                    <div class="w-100 pt-3"  v-if="!hasRole('CLIENT')">
                         <div class="py-2 px-3 reg-btn d-inline-block mr-3">
                             <span style="cursor:pointer" @click="changeRoute('reg/person')" class="login-btn-text">{{$t('ex.mainMenu.reg')}}</span>
                         </div>
-                        <div class="py-2 px-3 crypto-btn d-inline-block">
+                        <div class="py-2 px-3 crypto-btn d-inline-block" style="cursor:pointer" @click="scrollToService()">
                             <span class="crypto-btn-text mr-2">{{$t('ex.home.mainBanner.cryptoBtn')}}</span>
                             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path fill-rule="evenodd" clip-rule="evenodd" d="M10.4892 9.39394C10.7389 9.66449 10.7221 10.0863 10.4515 10.336L8.11823 12.4898C7.86286 12.7256 7.46923 12.7256 7.21385 12.4899L4.88049 10.336C4.60995 10.0863 4.59307 9.6645 4.84281 9.39395C5.09254 9.1234 5.51431 9.10653 5.78486 9.35626L6.99937 10.4773L6.99937 3.99998C6.99937 3.63179 7.29785 3.33331 7.66604 3.33331C8.03423 3.33331 8.3327 3.63179 8.3327 3.99998L8.3327 10.4773L9.54716 9.35627C9.8177 9.10653 10.2395 9.1234 10.4892 9.39394Z" fill="#FCFCFD"/>
                             </svg>
+                        </div>
+                    </div>
+                    <div class="w-100 pt-3"  v-if="hasRole('CLIENT')">
+                        <div class="py-2 px-3 reg-btn d-inline-block mr-3 text-danger"  @click="changeRoute1('BUY')" >
+                            <span style="cursor:pointer" class="login-btn-text">{{$t('ex.mainMenu.buy')}}</span>
+                        </div>
+                        <div class="py-2 px-3 crypto-btn d-inline-block">
+                            <span style="cursor:pointer" @click="changeRoute1('SELL')" class="login-btn-text">{{$t('ex.mainMenu.sell')}}</span>
                         </div>
                     </div>
                 </b-col>
@@ -37,6 +45,7 @@
                 <b-col lg="12" class="banner-crypto-container">
                     <b-row>
                         <b-col lg="3" class="py-3 px-5" v-for="(c,ci) in coinData" :key="ci">
+                            
                             <div class="crypto-item  p-3" @click="changeRoute('login')">
                                 <div class="crypto-icon text-left">
                                     <img :src="c.image" height="30">
@@ -45,8 +54,7 @@
                                     </svg>
                                 </div>
                                 <div class="crypto-name py-4">
-                                   
-                                    <span>BTC/USDT</span><span class="crypto-percentage py-2 px-3 ml-3">{{ c.ath_change_percentage }}</span>
+                                    <span>{{c.symbol}}</span><span class="d-inline-block crypto-percentage py-2 px-3 ml-3">{{ c.ath_change_percentage }}</span>
                                 </div>
                                 <div class="crypto-cost-current">{{ c.atl }}</div>
                                 <div class="crypto-cost-prev">{{ c.atl }}</div>
@@ -57,363 +65,14 @@
                 </b-col>
             </b-row>
         </b-col>
-        <!-- end of the top banner -->
-        <!-- <b-col lg="12" class="p-0 m-0 main-sep my-5"></b-col> -->
-        <!-- begining of the crypto list -->
-        <!-- <b-col lg="12" class="p-0 m-0 px-5">
-            <b-row class="p-0 m-0 px-5">
-                <b-col lg="6">
-                    <h5 class="clist-title">В Тренде</h5>
-                </b-col>
-                <b-col lg="6" class="text-right">
-                    <div class="more-btn-container d-inline-block px-3 py-2">
-                        <span class="more-btn-text">
-                            Больше
-                        </span>
-                    </div>
-                </b-col>
-                <b-col lg="12" class="m-0 p-0 pt-3">
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">Все</span>
-                    </div>
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">DeFi</span>
-                    </div>
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">Инновации</span>
-                    </div>
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">POS</span>
-                    </div>
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">NFT</span>
-                    </div>
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">POW</span>
-                    </div>
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">Storage</span>
-                    </div>
-                </b-col>
-                <b-col lg="12" class="m-0 p-0 pt-4">
-                    <b-row class="m-0 p-0">
-                        <b-col lg="1"><span class="list-header-text">#</span></b-col>
-                        <b-col lg="4"><span class="list-header-text">Имя</span></b-col>
-                        <b-col lg="2"><span class="list-header-text">Цена</span></b-col>
-                        <b-col lg="2"><span class="list-header-text">24ч смена</span></b-col>
-                        <b-col lg="2"><span class="list-header-text">Диаграмма</span></b-col>
-                        <b-col lg="1"><span class="list-header-text">Трейд</span></b-col>
-                    </b-row>
-                    <b-row class="m-0 p-0">
-                        <b-col lg="12" class="m-0 p-0">
-                            <div class="list-sep my-4"></div>
-                        </b-col>
-                    </b-row>
-                    <b-row class="m-0 p-0 mb-4">
-                        <b-col lg="1"><span class="list-text-number">1</span></b-col>
-                        <b-col lg="4">
-                            <div class="d-inline-block mr-4">
-                                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32Z" fill="#F7931A"/>
-                                    <path d="M23.032 14.02C23.346 11.924 21.749 10.797 19.567 10.045L20.275 7.205L18.547 6.775L17.857 9.54C17.403 9.426 16.937 9.32 16.472 9.214L17.167 6.431L15.439 6L14.731 8.839C14.355 8.753 13.985 8.669 13.627 8.579L13.629 8.57L11.245 7.975L10.785 9.821C10.785 9.821 12.068 10.115 12.041 10.133C12.741 10.308 12.867 10.771 12.846 11.139L12.04 14.374C12.088 14.386 12.15 14.404 12.22 14.431L12.037 14.386L10.907 18.918C10.821 19.13 10.604 19.449 10.114 19.328C10.132 19.353 8.858 19.015 8.858 19.015L8 20.993L10.25 21.554C10.668 21.659 11.078 21.769 11.481 21.872L10.766 24.744L12.493 25.174L13.201 22.334C13.673 22.461 14.131 22.579 14.579 22.691L13.873 25.519L15.601 25.949L16.316 23.083C19.264 23.641 21.48 23.416 22.413 20.75C23.165 18.604 22.376 17.365 20.825 16.558C21.955 16.298 22.805 15.555 23.032 14.02ZM19.082 19.558C18.549 21.705 14.934 20.544 13.762 20.253L14.712 16.448C15.884 16.741 19.641 17.32 19.082 19.558ZM19.617 13.989C19.13 15.942 16.122 14.949 15.147 14.706L16.007 11.256C16.982 11.499 20.125 11.952 19.617 13.989Z" fill="#FCFCFD"/>
-                                </svg>
-                            </div>
-                            <div class="d-inline-block">
-                                <span class="list-text-crypto mr-2">Bitcoin</span>
-                                <span class="list-text-code">BTC</span>
-                            </div>
-                        </b-col>
-                        <b-col lg="2"><span class="list-text-price">$36,201.34</span></b-col>
-                        <b-col lg="2"><span class="list-text-percentage">+1.71%</span></b-col>
-                        <b-col lg="2">
-                            <svg width="138" height="42" viewBox="0 0 138 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M14.0787 21.8297L6.32128 39.7929C6.00488 40.5256 5.28322 41 4.48518 41H135C136.105 41 137 40.1046 137 39V36.2075C137 35.103 136.105 34.2075 135 34.2075H134.313C133.516 34.2075 132.795 33.7344 132.478 33.0032L126.212 18.5532C125.953 17.9577 125.422 17.5246 124.787 17.3914L119.412 16.2645C118.892 16.1556 118.437 15.8444 118.147 15.3997L114.101 9.19742C113.258 7.90503 111.331 8.0137 110.639 9.39268L105.444 19.7382C105.164 20.2956 104.64 20.6905 104.028 20.8061L97.6374 22.0118C97.2231 22.09 96.7947 22.0352 96.4133 21.8554L84.8449 16.3985C84.4278 16.2018 84.0916 15.867 83.893 15.4507L77.8573 2.79736C77.3832 1.80345 76.1949 1.37976 75.199 1.84955L69.7201 4.43391C69.2577 4.65204 68.8964 5.03898 68.7104 5.51523L63.7082 18.3239C63.5112 18.8284 63.118 19.2314 62.6186 19.4408L56.4313 22.0351C56.2777 22.0995 56.1328 22.1828 55.9998 22.2832L49.3667 27.2893C48.6718 27.8137 47.7175 27.8284 47.0067 27.3255L43.1366 24.5872C42.3592 24.0372 41.3017 24.1116 40.609 24.7651L36.5264 28.6166C35.8632 29.2422 34.8609 29.3402 34.0892 28.8548L21.4881 20.9296C21.1692 20.7291 20.8001 20.6226 20.4234 20.6226H15.9148C15.1168 20.6226 14.3951 21.0971 14.0787 21.8297Z" fill="url(#paint0_linear_350_7206)"/>
-                            <path d="M1 41H4.48518C5.28322 41 6.00488 40.5256 6.32128 39.7929L14.0787 21.8297C14.3951 21.0971 15.1168 20.6226 15.9148 20.6226H20.4234C20.8001 20.6226 21.1692 20.7291 21.4881 20.9296L34.0892 28.8548C34.8609 29.3402 35.8632 29.2422 36.5264 28.6166L40.609 24.7651C41.3017 24.1116 42.3592 24.0372 43.1366 24.5872L47.0067 27.3255C47.7175 27.8284 48.6718 27.8137 49.3667 27.2893L55.9998 22.2832C56.1328 22.1828 56.2777 22.0995 56.4313 22.0351L62.6186 19.4408C63.118 19.2314 63.5112 18.8284 63.7082 18.3239L68.7104 5.51523C68.8964 5.03898 69.2577 4.65204 69.7201 4.43391L75.199 1.84955C76.1949 1.37976 77.3832 1.80345 77.8573 2.79736L83.893 15.4507C84.0915 15.867 84.4278 16.2018 84.8449 16.3985L96.4133 21.8554C96.7947 22.0352 97.2231 22.09 97.6374 22.0118L104.028 20.8061C104.64 20.6905 105.164 20.2956 105.444 19.7382L110.639 9.39268C111.331 8.0137 113.258 7.90503 114.101 9.19742L118.147 15.3997C118.437 15.8445 118.892 16.1556 119.412 16.2645L124.787 17.3914C125.422 17.5246 125.953 17.9577 126.212 18.5532L132.478 33.0032C132.795 33.7344 133.516 34.2075 134.313 34.2075H137" stroke="#58BD7D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <defs>
-                            <linearGradient id="paint0_linear_350_7206" x1="69.8" y1="-72.2076" x2="69.088" y2="41.0006" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#45B36B"/>
-                            <stop offset="1" stop-color="#45B36B" stop-opacity="0"/>
-                            </linearGradient>
-                            </defs>
-                            </svg>
+      
 
-                        </b-col>
-                        <b-col lg="1"><div class="d-inline-block trade-btn px-3 py-2"><span class="trade-btn-text">Трэйд</span></div></b-col>
-                    </b-row>
-                    <b-row class="m-0 p-0 mb-4">
-                        <b-col lg="1"><span class="list-text-number">2</span></b-col>
-                        <b-col lg="4">
-                            <div class="d-inline-block mr-4">
-                                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32Z" fill="#627EEA"/>
-                                <path d="M16 4V12.87L23.497 16.22L16 4Z" fill="white" fill-opacity="0.602"/>
-                                <path d="M16.498 4L9 16.22L16.498 12.87V4Z" fill="#FCFCFD"/>
-                                <path d="M16 22.352V28.379L23.502 18L16 22.352Z" fill="white" fill-opacity="0.602"/>
-                                <path d="M16.498 28.379V22.351L9 18L16.498 28.379Z" fill="#FCFCFD"/>
-                                <path d="M16 20.701L23.497 16.348L16 13V20.701Z" fill="white" fill-opacity="0.2"/>
-                                <path d="M9 16.348L16.498 20.701V13L9 16.348Z" fill="white" fill-opacity="0.602"/>
-                                </svg>
-
-                            </div>
-                            <div class="d-inline-block">
-                                <span class="list-text-crypto mr-2">Ethereum</span>
-                                <span class="list-text-code">ETH</span>
-                            </div>
-                        </b-col>
-                        <b-col lg="2"><span class="list-text-price">$2,605.95</span></b-col>
-                        <b-col lg="2"><span class="list-text-percentage">+2.04%</span></b-col>
-                        <b-col lg="2">
-                            <svg width="138" height="42" viewBox="0 0 138 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M14.0787 21.8297L6.32128 39.7929C6.00488 40.5256 5.28322 41 4.48518 41H135C136.105 41 137 40.1046 137 39V36.2075C137 35.103 136.105 34.2075 135 34.2075H134.313C133.516 34.2075 132.795 33.7344 132.478 33.0032L126.212 18.5532C125.953 17.9577 125.422 17.5246 124.787 17.3914L119.412 16.2645C118.892 16.1556 118.437 15.8444 118.147 15.3997L114.101 9.19742C113.258 7.90503 111.331 8.0137 110.639 9.39268L105.444 19.7382C105.164 20.2956 104.64 20.6905 104.028 20.8061L97.6374 22.0118C97.2231 22.09 96.7947 22.0352 96.4133 21.8554L84.8449 16.3985C84.4278 16.2018 84.0916 15.867 83.893 15.4507L77.8573 2.79736C77.3832 1.80345 76.1949 1.37976 75.199 1.84955L69.7201 4.43391C69.2577 4.65204 68.8964 5.03898 68.7104 5.51523L63.7082 18.3239C63.5112 18.8284 63.118 19.2314 62.6186 19.4408L56.4313 22.0351C56.2777 22.0995 56.1328 22.1828 55.9998 22.2832L49.3667 27.2893C48.6718 27.8137 47.7175 27.8284 47.0067 27.3255L43.1366 24.5872C42.3592 24.0372 41.3017 24.1116 40.609 24.7651L36.5264 28.6166C35.8632 29.2422 34.8609 29.3402 34.0892 28.8548L21.4881 20.9296C21.1692 20.7291 20.8001 20.6226 20.4234 20.6226H15.9148C15.1168 20.6226 14.3951 21.0971 14.0787 21.8297Z" fill="url(#paint0_linear_350_7206)"/>
-                            <path d="M1 41H4.48518C5.28322 41 6.00488 40.5256 6.32128 39.7929L14.0787 21.8297C14.3951 21.0971 15.1168 20.6226 15.9148 20.6226H20.4234C20.8001 20.6226 21.1692 20.7291 21.4881 20.9296L34.0892 28.8548C34.8609 29.3402 35.8632 29.2422 36.5264 28.6166L40.609 24.7651C41.3017 24.1116 42.3592 24.0372 43.1366 24.5872L47.0067 27.3255C47.7175 27.8284 48.6718 27.8137 49.3667 27.2893L55.9998 22.2832C56.1328 22.1828 56.2777 22.0995 56.4313 22.0351L62.6186 19.4408C63.118 19.2314 63.5112 18.8284 63.7082 18.3239L68.7104 5.51523C68.8964 5.03898 69.2577 4.65204 69.7201 4.43391L75.199 1.84955C76.1949 1.37976 77.3832 1.80345 77.8573 2.79736L83.893 15.4507C84.0915 15.867 84.4278 16.2018 84.8449 16.3985L96.4133 21.8554C96.7947 22.0352 97.2231 22.09 97.6374 22.0118L104.028 20.8061C104.64 20.6905 105.164 20.2956 105.444 19.7382L110.639 9.39268C111.331 8.0137 113.258 7.90503 114.101 9.19742L118.147 15.3997C118.437 15.8445 118.892 16.1556 119.412 16.2645L124.787 17.3914C125.422 17.5246 125.953 17.9577 126.212 18.5532L132.478 33.0032C132.795 33.7344 133.516 34.2075 134.313 34.2075H137" stroke="#58BD7D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <defs>
-                            <linearGradient id="paint0_linear_350_7206" x1="69.8" y1="-72.2076" x2="69.088" y2="41.0006" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#45B36B"/>
-                            <stop offset="1" stop-color="#45B36B" stop-opacity="0"/>
-                            </linearGradient>
-                            </defs>
-                            </svg>
-
-                        </b-col>
-                        <b-col lg="1"><div class="d-inline-block trade-btn px-3 py-2"><span class="trade-btn-text">Трэйд</span></div></b-col>
-                    </b-row>
-
-                    <b-row class="m-0 p-0 mb-4">
-                        <b-col lg="1"><span class="list-text-number">3</span></b-col>
-                        <b-col lg="4">
-                            <div class="d-inline-block mr-4">
-                                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <g clip-path="url(#clip0_350_7246)">
-                                <path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32Z" fill="#8DC351"/>
-                                <path d="M21.23 10.523C20.454 8.551 18.508 8.373 16.242 8.813L15.435 6L13.723 6.491L14.509 9.231C14.059 9.359 13.601 9.501 13.146 9.641L12.356 6.883L10.645 7.373L11.45 10.186C11.082 10.3 10.72 10.412 10.365 10.514L10.362 10.504L8 11.181L8.525 13.011C8.525 13.011 9.783 12.623 9.768 12.653C10.462 12.454 10.803 12.792 10.968 13.121L11.888 16.325C11.935 16.312 11.998 16.296 12.072 16.285L11.891 16.337L13.178 20.827C13.21 21.054 13.182 21.439 12.698 21.579C12.725 21.592 11.452 21.935 11.452 21.935L11.699 24.078L13.927 23.438C14.342 23.321 14.752 23.211 15.153 23.098L15.97 25.943L17.68 25.453L16.873 22.638C17.3317 22.5163 17.7891 22.3896 18.245 22.258L19.047 25.061L20.76 24.57L19.946 21.73C22.777 20.739 24.584 19.436 24.059 16.66C23.637 14.426 22.335 13.748 20.588 13.824C21.436 13.034 21.801 11.966 21.23 10.524V10.523ZM20.58 17.293C21.19 19.42 17.48 20.222 16.32 20.556L15.239 16.786C16.399 16.453 19.943 15.076 20.579 17.294L20.58 17.293ZM18.258 12.203C18.812 14.138 15.711 14.783 14.744 15.06L13.764 11.641C14.73 11.364 17.679 10.186 18.258 12.204V12.203Z" fill="#FCFCFD"/>
-                                </g>
-                                <defs>
-                                <clipPath id="clip0_350_7246">
-                                <rect width="32" height="32" fill="white"/>
-                                </clipPath>
-                                </defs>
-                                </svg>
-                            </div>
-                            <div class="d-inline-block">
-                                <span class="list-text-crypto mr-2">Bitcoin Cash</span>
-                                <span class="list-text-code">BCH</span>
-                            </div>
-                        </b-col>
-                        <b-col lg="2"><span class="list-text-price">$939.20</span></b-col>
-                        <b-col lg="2"><span class="list-text-percentage">-0.74%</span></b-col>
-                        <b-col lg="2">
-                            <svg width="138" height="41" viewBox="0 0 138 41" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M137 40H133.096C132.526 40 131.983 39.757 131.604 39.332L124.071 30.8951C123.84 30.6362 123.546 30.4418 123.217 30.3313L116.64 28.1205C116.403 28.0409 116.153 28.0064 115.903 28.0188L104.136 28.603C103.23 28.648 102.408 28.0783 102.132 27.2148L98.3261 15.3179C97.7541 13.5298 95.2561 13.4439 94.5626 15.1885L90.497 25.4162C90.1057 26.4008 89.0145 26.9093 88.0089 26.5758L81.75 24.5L75.1014 21.6119C74.9305 21.5377 74.7708 21.4399 74.6269 21.3214L67.6021 15.5363C66.8695 14.933 65.8137 14.9276 65.075 15.5236L59.3875 20.1118C59.074 20.3647 58.6914 20.517 58.2899 20.5489L51.0507 21.1231C50.9766 21.129 50.9053 21.1544 50.8442 21.1967V21.1967C50.6206 21.3515 50.3112 21.2572 50.2121 21.004L47.1275 13.1241C46.8569 12.4328 46.2256 11.9482 45.4878 11.8656L25.0013 9.57017C24.5936 9.5245 24.1818 9.60527 23.8216 9.80153L14.547 14.8552C14.3708 14.9512 14.1813 15.0201 13.9846 15.0597L7.79269 16.3059C6.9167 16.4822 6.26393 17.2182 6.19352 18.109L5.14563 31.3652C5.06341 32.4054 4.1953 33.2075 3.15185 33.2075H1" stroke="#FF6838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M133.096 40H137L3.00735 40.4926C1.89992 40.4967 1 39.6001 1 38.4926V35.2075C1 34.103 1.89543 33.2075 3 33.2075H3.15186C4.1953 33.2075 5.0634 32.4054 5.14563 31.3652L6.19351 18.109C6.26393 17.2182 6.9167 16.4822 7.79269 16.3059L13.9846 15.0597C14.1813 15.0201 14.3708 14.9512 14.547 14.8552L23.8216 9.80153C24.1818 9.60527 24.5936 9.5245 25.0013 9.57017L45.5669 11.8744C46.2625 11.9524 46.8667 12.3883 47.1601 13.0238L48.8125 16.6038L50.3492 19.8785C50.7031 20.6326 51.4875 21.0885 52.3179 21.0226L58.2899 20.5489C58.6914 20.517 59.074 20.3647 59.3875 20.1118L65.075 15.5236C65.8137 14.9276 66.8695 14.933 67.6021 15.5363L74.6269 21.3214C74.7708 21.4399 74.9305 21.5377 75.1014 21.6119L81.75 24.5L87.9913 26.57C89.0041 26.9058 90.1021 26.3876 90.4866 25.3923L94.557 14.854C95.2397 13.0866 97.7686 13.1708 98.3321 14.9798L102.11 27.1054C102.394 28.0194 103.287 28.6035 104.238 28.4985L115.741 27.2294C116.095 27.1904 116.453 27.2465 116.777 27.392L123.329 30.3254C123.586 30.4405 123.816 30.6086 124.003 30.8188L131.604 39.332C131.983 39.757 132.526 40 133.096 40Z" fill="url(#paint0_linear_350_7258)"/>
-                            <defs>
-                            <linearGradient id="paint0_linear_350_7258" x1="68.2" y1="-47.2359" x2="68.6277" y2="40.5018" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#EF466F"/>
-                            <stop offset="1" stop-color="#EF466F" stop-opacity="0"/>
-                            </linearGradient>
-                            </defs>
-                            </svg>
-                        </b-col>
-                        <b-col lg="1"><div class="d-inline-block trade-btn px-3 py-2"><span class="trade-btn-text">Трэйд</span></div></b-col>
-                    </b-row>
-                    <b-row class="m-0 p-0 mb-4">
-                        <b-col lg="1"><span class="list-text-number">4</span></b-col>
-                        <b-col lg="4">
-                            <div class="d-inline-block mr-4">
-                                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <g clip-path="url(#clip0_350_7269)">
-                                <path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32Z" fill="#23292F"/>
-                                <path d="M23.07 8H25.96L19.945 13.957C18.8934 14.9931 17.4763 15.5739 16 15.5739C14.5237 15.5739 13.1066 14.9931 12.055 13.957L6.035 8H8.93L13.5 12.523C14.1655 13.1799 15.0629 13.5482 15.998 13.5482C16.9331 13.5482 17.8305 13.1799 18.496 12.523L23.07 8ZM8.895 24.563H6L12.055 18.57C13.1066 17.5339 14.5237 16.9531 16 16.9531C17.4763 16.9531 18.8934 17.5339 19.945 18.57L26 24.562H23.105L18.5 20C17.8345 19.3431 16.9371 18.9748 16.002 18.9748C15.0669 18.9748 14.1695 19.3431 13.504 20L8.894 24.563H8.895Z" fill="#FCFCFD"/>
-                                </g>
-                                <defs>
-                                <clipPath id="clip0_350_7269">
-                                <rect width="32" height="32" fill="white"/>
-                                </clipPath>
-                                </defs>
-                                </svg>
-                            </div>
-                            <div class="d-inline-block">
-                                <span class="list-text-crypto mr-2">Ripple</span>
-                                <span class="list-text-code">XRP</span>
-                            </div>
-                        </b-col>
-                        <b-col lg="2"><span class="list-text-price">$1.02</span></b-col>
-                        <b-col lg="2"><span class="list-text-percentage">+1.20%</span></b-col>
-                        <b-col lg="2">
-                            <svg width="138" height="45" viewBox="0 0 138 45" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16.1899 33.7142L6.38454 43.4213C6.01006 43.792 5.50441 44 4.97747 44H135C136.105 44 137 43.1046 137 42V39.2075C137 38.103 136.105 37.2075 135 37.2075H134.789C133.77 37.2075 132.914 36.4422 132.801 35.43L129.292 4.07267C129.067 2.06464 126.346 1.61851 125.491 3.44965L120.199 14.7949C119.598 16.0847 117.88 16.3511 116.916 15.3042L113.913 12.044C112.988 11.039 111.35 11.2371 110.69 12.4337L105.935 21.0663C105.275 22.2629 103.637 22.461 102.712 21.456L98.9656 17.388C98.248 16.6087 97.0472 16.5241 96.2275 17.1951L86.7917 24.9189C86.6193 25.06 86.4245 25.1714 86.2153 25.2483L82.8125 26.5L77.2836 28.3922C77.0751 28.4636 76.8563 28.5 76.636 28.5H63.6149C63.3131 28.5 63.0151 28.4317 62.7434 28.3001L57.3005 25.6649C56.6249 25.3378 55.8232 25.4165 55.2241 25.8686L49.3667 30.2893C48.6718 30.8137 47.7175 30.8284 47.0067 30.3255L43.1366 27.5872C42.3592 27.0372 41.3017 27.1116 40.609 27.7651L36.4814 31.659C35.8395 32.2647 34.8764 32.3779 34.1114 31.9377L22.9807 25.532C22.0003 24.9678 20.7475 25.3282 20.2169 26.3271L16.5491 33.2312C16.4544 33.4094 16.3333 33.5722 16.1899 33.7142Z" fill="url(#paint0_linear_350_7281)"/>
-                            <path d="M1 44H4.97747C5.50441 44 6.01006 43.792 6.38454 43.4213L16.1512 33.7525C16.3199 33.5855 16.4575 33.3898 16.5576 33.1746L20.0429 25.6805C20.5508 24.5885 21.9017 24.1897 22.9212 24.8309L34.0892 31.8548C34.8609 32.3402 35.8632 32.2422 36.5264 31.6166L40.609 27.7651C41.3017 27.1116 42.3592 27.0372 43.1366 27.5872L47.0067 30.3255C47.7175 30.8284 48.6718 30.8137 49.3667 30.2893L55.2241 25.8686C55.8232 25.4165 56.6249 25.3378 57.3005 25.6649L62.7434 28.3001C63.0151 28.4317 63.3131 28.5 63.6149 28.5H70.0625H76.6268C76.8531 28.5 77.0778 28.4616 77.2912 28.3864L86.1747 25.2576C86.4103 25.1747 86.6283 25.0483 86.8174 24.8851L96.2047 16.7802C97.0286 16.0689 98.2699 16.147 98.9982 16.9559L103.04 21.446C103.983 22.4925 105.682 22.2637 106.314 21.0053L110.639 12.3927C111.331 11.0137 113.258 10.905 114.101 12.1974L116.51 15.89C117.392 17.2427 119.431 17.0457 120.038 15.5491L125.066 3.15535C125.842 1.24276 128.654 1.61603 128.905 3.66479L132.785 35.4499C132.908 36.4533 133.76 37.2075 134.771 37.2075H137" stroke="#58BD7D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <defs>
-                            <linearGradient id="paint0_linear_350_7281" x1="69.8" y1="-89.0189" x2="68.817" y2="43.9986" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#45B36B"/>
-                            <stop offset="1" stop-color="#45B36B" stop-opacity="0"/>
-                            </linearGradient>
-                            </defs>
-                            </svg>
-                        </b-col>
-                        <b-col lg="1"><div class="d-inline-block trade-btn px-3 py-2"><span class="trade-btn-text">Трэйд</span></div></b-col>
-                    </b-row>
-                    <b-row class="m-0 p-0 mb-4">
-                        <b-col lg="1"><span class="list-text-number">5</span></b-col>
-                        <b-col lg="4">
-                            <div class="d-inline-block mr-4">
-                                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <g clip-path="url(#clip0_350_7292)">
-                                <path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32Z" fill="#2A5ADA"/>
-                                <path d="M15.5 6L13.701 7.055L8.8 9.945L7 11V21L8.799 22.055L13.746 24.945L15.545 26L17.344 24.945L22.201 22.055L24 21V11L22.201 9.945L17.299 7.055L15.5 6ZM10.598 18.89V13.11L15.5 10.22L20.402 13.11V18.89L15.5 21.78L10.598 18.89Z" fill="#FCFCFD"/>
-                                </g>
-                                <defs>
-                                <clipPath id="clip0_350_7292">
-                                <rect width="32" height="32" fill="white"/>
-                                </clipPath>
-                                </defs>
-                                </svg>
-                            </div>
-                            <div class="d-inline-block">
-                                <span class="list-text-crypto mr-2">Chainlink</span>
-                                <span class="list-text-code">LINK</span>
-                            </div>
-                        </b-col>
-                        <b-col lg="2"><span class="list-text-price">$30.56</span></b-col>
-                        <b-col lg="2"><span class="list-text-percentage">-3.84%</span></b-col>
-                        <b-col lg="2">
-                            <svg width="138" height="42" viewBox="0 0 138 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M123.921 21.8297L131.679 39.7929C131.995 40.5256 132.717 41 133.515 41H3C1.89543 41 1 40.1046 1 39V36.2075C1 35.103 1.89543 34.2075 3 34.2075H3.68733C4.48428 34.2075 5.20517 33.7344 5.52223 33.0032L11.7883 18.5532C12.0465 17.9577 12.5776 17.5246 13.2128 17.3914L18.5883 16.2645C19.108 16.1556 19.563 15.8444 19.8531 15.3997L23.8989 9.19742C24.7419 7.90503 26.669 8.0137 27.3614 9.39268L32.5559 19.7382C32.8358 20.2956 33.3596 20.6905 33.9725 20.8061L40.3626 22.0118C40.7769 22.09 41.2053 22.0352 41.5867 21.8554L53.1551 16.3985C53.5722 16.2018 53.9084 15.867 54.107 15.4507L60.1427 2.79736C60.6168 1.80345 61.8051 1.37976 62.801 1.84955L68.2799 4.43391C68.7423 4.65204 69.1036 5.03898 69.2896 5.51523L74.2918 18.3239C74.4888 18.8284 74.882 19.2314 75.3814 19.4408L81.5687 22.0351C81.7223 22.0995 81.8672 22.1828 82.0002 22.2832L88.6333 27.2893C89.3282 27.8137 90.2825 27.8284 90.9933 27.3255L94.8634 24.5872C95.6408 24.0372 96.6983 24.1116 97.391 24.7651L101.474 28.6166C102.137 29.2422 103.139 29.3402 103.911 28.8548L116.512 20.9296C116.831 20.7291 117.2 20.6226 117.577 20.6226H122.085C122.883 20.6226 123.605 21.0971 123.921 21.8297Z" fill="url(#paint0_linear_350_7304)"/>
-                                <path d="M137 41H133.515C132.717 41 131.995 40.5256 131.679 39.7929L123.921 21.8297C123.605 21.0971 122.883 20.6226 122.085 20.6226H117.577C117.2 20.6226 116.831 20.7291 116.512 20.9296L103.911 28.8548C103.139 29.3402 102.137 29.2422 101.474 28.6166L97.391 24.7651C96.6983 24.1116 95.6408 24.0372 94.8634 24.5872L90.9933 27.3255C90.2825 27.8284 89.3282 27.8137 88.6333 27.2893L82.0002 22.2832C81.8672 22.1828 81.7223 22.0995 81.5687 22.0351L75.3814 19.4408C74.882 19.2314 74.4888 18.8284 74.2918 18.3239L69.2896 5.51523C69.1036 5.03898 68.7423 4.65204 68.2799 4.43391L62.801 1.84955C61.8051 1.37976 60.6168 1.80345 60.1427 2.79736L54.107 15.4507C53.9085 15.867 53.5722 16.2018 53.1551 16.3985L41.5867 21.8554C41.2053 22.0352 40.7769 22.09 40.3626 22.0118L33.9725 20.8061C33.3596 20.6905 32.8358 20.2956 32.5559 19.7382L27.3614 9.39268C26.669 8.0137 24.7419 7.90503 23.8989 9.19742L19.8531 15.3997C19.563 15.8445 19.108 16.1556 18.5883 16.2645L13.2128 17.3914C12.5776 17.5246 12.0465 17.9577 11.7883 18.5532L5.52223 33.0032C5.20517 33.7344 4.48428 34.2075 3.68733 34.2075H0.999998" stroke="#FF6838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                <defs>
-                                <linearGradient id="paint0_linear_350_7304" x1="68.2" y1="-72.2076" x2="68.912" y2="41.0006" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#EF466F"/>
-                                <stop offset="1" stop-color="#EF466F" stop-opacity="0"/>
-                                </linearGradient>
-                                </defs>
-                            </svg>
-
-                        </b-col>
-                        <b-col lg="1"><div class="d-inline-block trade-btn px-3 py-2"><span class="trade-btn-text">Трэйд</span></div></b-col>
-                    </b-row>
-                </b-col>
-                
-            </b-row>
-        </b-col> -->
-
-        <!-- end of the crypto list -->
-        <b-col lg="12" class="p-0 m-0 main-sep my-5"></b-col>
-        <!-- begining of the news -->
-        <b-col lg="12" class="p-0 m-0 px-5">
-            <b-row class="p-0 m-0 px-5">
-                <b-col lg="6">
-                    <h5 class="clist-title">Новости</h5>
-                </b-col>
-                <b-col lg="6" class="text-right">
-                    <div class="more-btn-container d-inline-block px-3 py-2">
-                        <span class="more-btn-text">
-                            Больше
-                        </span>
-                    </div>
-                </b-col>
-                <b-col lg="12" class="m-0 p-0 pt-3">
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">Все</span>
-                    </div>
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">Биткойн</span>
-                    </div>
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">Блокчейн</span>
-                    </div>
-                    <div class="tab-btn d-inline-block px-4 py-2 mr-3">
-                        <span class="tab-btn-text">Инвест</span>
-                    </div>
-                    
-                </b-col>
-
-                <b-col class="m-0 p-0 pt-5" lg="4">
-                    <div class="main-news ml-3">
-                        <div class="main-news-img">
-                            <img src="@/assets/main_news.png" width="100%">
-                        </div>
-                        <h4 class="main-news-title mt-5">СМИ: ИИ-стартап Figure привлек $675 млн от Microsoft и Джеффа Безоса</h4>
-                        <div class="main-news-desc my-3">
-                            ИИ-компания Figure привлекла около $675 млн с предварительной оценкой в $2 млрд. Об этом сообщает Bloom
-                        </div>
-                        <div class="w-100">
-                            <div class="more-btn-container d-inline-block px-3 py-2">
-                                <span class="more-btn-text">
-                                    Узнать больше 
-                                </span>
-                                <span>
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M6.5286 5.19526C6.26825 5.45561 6.26825 5.87772 6.5286 6.13807L8.39052 8L6.5286 9.86193C6.26825 10.1223 6.26825 10.5444 6.5286 10.8047C6.78895 11.0651 7.21106 11.0651 7.4714 10.8047L9.80474 8.4714C10.0651 8.21106 10.0651 7.78895 9.80474 7.5286L7.4714 5.19526C7.21106 4.93491 6.78895 4.93491 6.5286 5.19526Z" fill="#777E91"/>
-                                    </svg>
-
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </b-col>
-                <b-col class="m-0 p-0" lg="8" >
-                    <b-row class="m-0 p-0" >
-                        <b-col lg="12" class="m-0 p-0 pt-5">
-                            <div class="float-right">
-                                <img src="@/assets/news_1.png">
-                            </div>
-                            <div class="float-right mr-5" style="max-width: 50%;">
-                                <h6 class="news-item-title p-0 m-0">
-                                    <a class="no-style" href="javascript:void(0)">Эксперты JPMorgan назвали основные факторы бычьего ралли биткоина</a>
-                                </h6>
-                                <div class="news-item-desc py-3">
-                                    Недавний рост цен криптовалют обусловлен преимущественно импульсив обусловлен преимущественно импульсивобусловлен преимущественно импульсив
-                                </div>
-                                <div class="news-item-desc">
-                                    Фев 25, 2024
-                                </div>
-                            </div>
-                        </b-col>
-                    </b-row>
-                    <b-row class="m-0 p-0" >
-                        <b-col lg="12" class="m-0 p-0 pt-5">
-                            <div class="float-right">
-                                <img src="@/assets/news_2.png">
-                            </div>
-                            <div class="float-right mr-5" style="max-width: 50%;">
-                                <h6 class="news-item-title p-0 m-0">
-                                    <a class="no-style" href="javascript:void(0)">Пользователи KuCoin пожаловались на блокировку средств</a>
-                                </h6>
-                                <div class="news-item-desc py-3">
-                                    Недавний рост цен криптовалют обусловлен преимущественно импульсив обусловлен преимущественно импульсивобусловлен преимущественно импульсив
-                                </div>
-                                <div class="news-item-desc">
-                                    Фев 25, 2024
-                                </div>
-                            </div>
-                        </b-col>
-                    </b-row>
-                    <b-row class="m-0 p-0"  >
-                        <b-col lg="12" class="m-0 p-0 pt-5">
-                            <div class="float-right">
-                                <img src="@/assets/news_3.png">
-                            </div>
-                            <div class="float-right mr-5" style="max-width: 50%;">
-                                <h6 class="news-item-title p-0 m-0">
-                                    <a class="no-style" href="javascript:void(0)">Leveraged Tokens Now Available</a>
-                                </h6>
-                                <div class="news-item-desc py-3">
-                                    Недавний рост цен криптовалют обусловлен преимущественно импульсив обусловлен преимущественно импульсивобусловлен преимущественно импульсив
-                                </div>
-                                <div class="news-item-desc">
-                                    Фев 25, 2024
-                                </div>
-                            </div>
-                        </b-col>
-                    </b-row>
-                </b-col>
-            </b-row>
+     <!-- end of the crypto list -->
         
-            
-        </b-col>
-        <!-- end of the news -->
+       
         <b-col lg="12" class="p-0 m-0 main-sep my-5"></b-col>
         <!-- begining of the service -->
-        <b-col lg="12" class="p-0 m-0 px-5">
+        <b-col lg="12" class="p-0 m-0 px-5" id="serviceSection">
             <b-row class="p-0 m-0 px-5">
                 <b-col lg="12" class="pb-5">
                     <h5 class="clist-title text-center">Наши услуги</h5>
@@ -425,10 +84,10 @@
                             <img src="@/assets/service_1.png">
                         </div>
                         <div class="service-item-name">
-                            <a href="javascript:void(0)" class="no-style">Купить и Продать Криптовалюту</a>
+                            <a href="javascript:void(0)" class="no-style">Купить криптовалюту</a>
                         </div>
                         <div class="service-item-desc">
-                            Здесь будет написано понятное описание услуги номер-1.
+                            Покупайте криптовалюту быстро и безопасно по актуальному курсу.
                         </div>
                     </div>
                     <div class="d-inline-block service-item py-5 px-3 mr-3" style="max-width: 20%;" >
@@ -436,10 +95,10 @@
                             <img src="@/assets/service_2.png">
                         </div>
                         <div class="service-item-name">
-                            <a href="javascript:void(0)" class="no-style">Торговые Активы</a>
+                            <a href="javascript:void(0)" class="no-style">Продать криптовалюту</a>
                         </div>
                         <div class="service-item-desc">
-                            Здесь будет написано понятное описание услуги номер-2.
+                            Продайте криптовалюту и получите деньги удобным для вас способом.
                         </div>
                     </div>
                     <div class="d-inline-block service-item py-5 px-3" style="max-width: 20%;" >
@@ -447,10 +106,10 @@
                             <img src="@/assets/service_3.png">
                         </div>
                         <div class="service-item-name">
-                            <a href="javascript:void(0)" class="no-style">Сервис 3</a>
+                            <a href="javascript:void(0)" class="no-style">Обменять криптовалюту</a>
                         </div>
                         <div class="service-item-desc">
-                            Здесь будет написано понятное описание услуги номер-3.
+                            Обменивайте криптовалюту мгновенно с минимальной комиссией.
                         </div>
                     </div>
                 </b-col>
@@ -469,14 +128,14 @@
                 <b-col lg="12" class="pb-2">
                     <h5 class="clist-title text-center">Часто задаваемые вопросы</h5>
                 </b-col>
-                <b-col lg="12" class="m-0 p-0 text-center">
+                <!-- <b-col lg="12" class="m-0 p-0 text-center">
                     <div class="tab-btn d-inline-block px-4 py-2 mr-3">
                         <span class="tab-btn-text">Общий</span>
                     </div>
                     <div class="tab-btn d-inline-block px-4 py-2 mr-3">
                         <span class="tab-btn-text">Поддерживать</span>
                     </div>
-                </b-col>
+                </b-col> -->
                 <b-col lg="12" class="pt-5">
                     <div v-for="(item, index) in items" :key="index" class="accordion-item pb-3 mb-3">
                         <div @click="toggleAccordion(index)">
@@ -501,125 +160,14 @@
             </b-row>
         </b-col>
         <!-- end of the question answer -->
-        <b-col lg="12" class="p-0 m-0 main-sep mt-5"></b-col>
-        <!-- begining of the footer -->
-        <b-col lg="12" class="p-0 m-0 px-5">
-            <b-row class="p-0 m-0 px-5">
-                <b-col lg="12" class="m-0 p-0">
-                    <b-row class="m-0 p-0">
-                        <b-col lg="1" class="m-0 p-0 pt-5">
-                            <svg width="119" height="32" viewBox="0 0 119 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <g clip-path="url(#clip0_350_6798)">
-                            <path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32Z" fill="black"/>
-                            <path d="M26.7244 5.27686H5.27734V26.7239H26.7244V5.27686Z" fill="#EFB914"/>
-                            <path d="M16.0005 24.766C20.8418 24.766 24.7665 20.8413 24.7665 16C24.7665 11.1586 20.8418 7.23389 16.0005 7.23389C11.1591 7.23389 7.23438 11.1586 7.23438 16C7.23438 20.8413 11.1591 24.766 16.0005 24.766Z" fill="black"/>
-                            <path d="M18.9433 17.3057C18.8428 17.5515 18.5369 18.2075 17.8073 18.683C17.6588 18.7796 17.0227 19.1758 16.1171 19.1662C15.9737 19.1649 14.8211 19.1348 13.9526 18.2535C13.8572 18.1569 13.6038 17.8875 13.3971 17.4663C13.1833 17.0299 13.0758 16.5409 13.0758 15.9995C13.0758 15.403 13.2102 14.8635 13.4784 14.3803C13.6896 14.0001 13.9276 13.7614 13.9936 13.6961C14.8384 12.866 15.943 12.8353 16.1171 12.8327C16.2848 12.8308 17.0656 12.834 17.8163 13.307C18.1324 13.506 18.343 13.7255 18.4102 13.7979C18.6265 14.0308 18.8038 14.2996 18.9433 14.6036H20.9113C20.6489 13.4945 20.0825 12.6062 19.2121 11.938C18.7552 11.5873 18.2547 11.3294 17.712 11.163V9.79785H16.3219V10.9396C16.2598 10.9377 16.1977 10.9364 16.135 10.9364C15.9808 10.9364 15.8291 10.9428 15.68 10.9543V9.79785H14.2899V11.2455C13.6294 11.4855 13.0361 11.8644 12.5126 12.3854C11.5404 13.3511 11.0547 14.5531 11.0547 15.9899C11.0547 17.4267 11.5404 18.6311 12.5126 19.6033C13.038 20.1287 13.6307 20.5108 14.2899 20.7521V22.1998H15.68V21.0439C15.8233 21.0542 15.9686 21.0606 16.1171 21.0606C16.1856 21.0606 16.254 21.0593 16.3212 21.0567V22.1991H17.7113V20.827C18.2579 20.6561 18.7609 20.3918 19.2204 20.0321C20.0972 19.3467 20.672 18.4372 20.9465 17.3044H18.9433V17.3057Z" fill="#EFB914"/>
-                            </g>
-                            <path d="M101.188 26.4426C100.998 26.4426 100.808 26.4426 100.619 26.4426C100.562 26.4426 100.543 26.4603 100.545 26.5174C100.55 26.6192 100.556 26.72 100.559 26.8218C100.561 26.8935 100.559 26.9642 100.559 27.0442C100.451 26.8738 100.325 26.7315 100.164 26.6244C99.7891 26.374 99.3755 26.3304 98.9464 26.4198C98.4311 26.5268 98.082 26.8489 97.8565 27.3133C97.6945 27.6468 97.628 28.0032 97.6217 28.372C97.6155 28.7055 97.6539 29.0328 97.7713 29.3466C97.9106 29.7206 98.136 30.025 98.4903 30.2224C98.775 30.3804 99.0846 30.4365 99.4078 30.423C99.8867 30.4043 100.264 30.2006 100.535 29.8027C100.55 29.7819 100.563 29.7611 100.583 29.732C100.585 29.7549 100.587 29.7674 100.587 29.7788C100.587 29.9097 100.588 30.0406 100.587 30.1715C100.585 30.3534 100.569 30.5341 100.517 30.7097C100.411 31.0692 100.192 31.3196 99.8202 31.4162C99.5927 31.4755 99.362 31.4734 99.1345 31.4204C99.0368 31.3975 98.9381 31.3643 98.8498 31.3186C98.6171 31.1991 98.4903 30.9996 98.4477 30.744C98.4373 30.6848 98.4186 30.664 98.3667 30.663C98.1776 30.663 97.9875 30.663 97.7984 30.663C97.7485 30.663 97.7298 30.6848 97.7339 30.7357C97.7506 30.9414 97.8077 31.1347 97.9168 31.3103C98.0955 31.5981 98.3615 31.7705 98.6784 31.8682C99.1033 31.9991 99.5376 32.0095 99.9709 31.9233C100.57 31.8048 100.98 31.462 101.162 30.8687C101.237 30.6225 101.253 30.3679 101.252 30.1113C101.248 29.5097 101.249 28.9071 101.248 28.3055C101.248 28.1995 101.245 28.0936 101.246 27.9865C101.25 27.4941 101.256 27.0016 101.26 26.5091C101.26 26.4572 101.243 26.4405 101.191 26.4405L101.188 26.4426ZM100.443 29.2822C100.313 29.5949 100.097 29.8183 99.7569 29.8889C99.415 29.9596 99.0867 29.9253 98.801 29.704C98.6046 29.5513 98.4966 29.3403 98.429 29.1076C98.3667 28.8915 98.3449 28.6702 98.3428 28.4468C98.3407 28.1912 98.3625 27.9398 98.4384 27.6946C98.4955 27.5086 98.5807 27.3372 98.7148 27.1938C98.8966 26.9995 99.1251 26.907 99.388 26.8904C99.6602 26.8738 99.9117 26.9299 100.126 27.1107C100.294 27.253 100.4 27.4369 100.471 27.6426C100.548 27.8671 100.58 28.0998 100.585 28.3367C100.585 28.371 100.585 28.4042 100.585 28.4385C100.585 28.7284 100.557 29.0131 100.445 29.2842L100.443 29.2822Z" fill="#F4F5F6"/>
-                            <path d="M94.8487 26.4696C94.8529 27.2489 94.8612 27.8785 94.8861 28.4125C94.8924 28.5393 94.9017 28.8884 94.7448 29.2686C94.6129 29.5855 94.3947 29.811 94.0498 29.8827C93.7038 29.9544 93.3713 29.9201 93.0825 29.6957C92.884 29.5419 92.7739 29.3279 92.7053 29.091C92.6658 28.9569 92.6409 28.8364 92.618 28.4219C92.5931 27.9834 92.591 27.6478 92.591 27.5741C92.59 27.2644 92.589 26.8914 92.591 26.4665H91.9261C91.9053 27.0203 91.8897 27.6499 91.8887 28.3481C91.8887 28.5995 91.8939 28.9393 92.0393 29.3351C92.1796 29.7144 92.4082 30.0219 92.7677 30.2214C93.0565 30.3814 93.3692 30.4375 93.6965 30.425C94.1807 30.4053 94.5641 30.2006 94.8373 29.7975C94.8519 29.7767 94.8654 29.7559 94.8861 29.7258C94.8882 29.7497 94.8903 29.7611 94.8903 29.7736C94.8903 29.9066 94.8913 30.0385 94.8903 30.1715C94.8882 30.3554 94.8726 30.5383 94.8197 30.716C94.7126 31.0806 94.4903 31.3331 94.1142 31.4318C93.8835 31.4921 93.6508 31.49 93.4191 31.436C93.3204 31.4131 93.2207 31.3788 93.1303 31.3321C92.8944 31.2115 92.7666 31.0089 92.723 30.7502C92.7126 30.69 92.6939 30.6692 92.6409 30.6682C92.4487 30.6682 92.2575 30.6682 92.0653 30.6682C92.0144 30.6682 91.9957 30.69 91.9998 30.7419C92.0165 30.9497 92.0736 31.1451 92.1848 31.3238C92.3656 31.6147 92.6357 31.7892 92.9557 31.8879C93.3859 32.0209 93.8253 32.0303 94.2648 31.944C94.8716 31.8246 95.2862 31.4765 95.4701 30.876C95.5469 30.6266 95.5625 30.37 95.5615 30.1092C95.5573 29.5003 95.5584 28.8905 95.5573 28.2806C95.5573 28.16 95.5553 28.0738 95.5553 27.9585C95.5521 27.3112 95.5615 26.7969 95.5698 26.4634C95.3298 26.4655 95.0898 26.4675 94.8498 26.4696H94.8487Z" fill="#F4F5F6"/>
-                            <path d="M110.868 26.4418C110.68 26.4418 110.492 26.4418 110.304 26.4418C110.238 26.4418 110.222 26.4584 110.224 26.5238C110.229 26.6922 110.234 26.8605 110.24 27.0392C110.225 27.0194 110.218 27.007 110.208 26.9955C110.132 26.9041 110.062 26.8033 109.976 26.7223C109.715 26.4781 109.396 26.3773 109.044 26.3659C108.624 26.3514 108.251 26.4719 107.938 26.7576C107.701 26.9748 107.546 27.2449 107.443 27.5462C107.335 27.8621 107.295 28.1883 107.301 28.5218C107.307 28.8273 107.35 29.1255 107.453 29.4133C107.563 29.7229 107.732 29.9961 107.991 30.2039C108.283 30.4367 108.62 30.5302 108.99 30.525C109.476 30.5177 109.869 30.3286 110.161 29.938C110.188 29.9016 110.213 29.8642 110.245 29.8195C110.246 29.8424 110.248 29.8538 110.247 29.8652C110.243 30.0356 110.238 30.207 110.234 30.3774C110.233 30.4325 110.251 30.4491 110.305 30.4491C110.494 30.4491 110.684 30.4491 110.873 30.4491C110.927 30.4491 110.946 30.4304 110.945 30.3764C110.943 30.1707 110.939 29.9639 110.937 29.7582C110.933 29.246 110.924 28.7338 110.926 28.2205C110.929 27.6532 110.939 27.0849 110.945 26.5176C110.945 26.4584 110.929 26.4407 110.868 26.4407V26.4418ZM110.261 28.553C110.255 28.8107 110.222 29.0652 110.128 29.3083C110.03 29.565 109.877 29.7769 109.623 29.9005C109.272 30.0709 108.74 30.0512 108.427 29.7208C108.261 29.5463 108.167 29.3353 108.107 29.1057C108.047 28.8782 108.029 28.6455 108.026 28.4044C108.03 28.1156 108.059 27.8247 108.173 27.5483C108.301 27.2407 108.507 27.0111 108.839 26.928C109.161 26.847 109.473 26.8698 109.752 27.0714C109.956 27.2189 110.074 27.4267 110.152 27.6605C110.249 27.9504 110.27 28.2506 110.263 28.553H110.261Z" fill="#F4F5F6"/>
-                            <path d="M105.404 26.5114C105.404 26.4595 105.386 26.4418 105.334 26.4418C105.14 26.4418 104.946 26.4418 104.752 26.4418C104.702 26.4418 104.685 26.4595 104.685 26.5083C104.685 26.581 104.69 26.6527 104.691 26.7254C104.692 26.8231 104.691 26.9208 104.691 27.0278C104.678 27.0091 104.67 26.9966 104.661 26.9842C104.582 26.8657 104.488 26.7597 104.377 26.6704C104.123 26.4657 103.827 26.3774 103.504 26.366C103.121 26.3525 102.773 26.4512 102.472 26.6932C102.185 26.9249 102.005 27.2294 101.892 27.5753C101.772 27.9369 101.74 28.3089 101.766 28.6871C101.788 29.0185 101.859 29.3385 102.006 29.6377C102.167 29.965 102.4 30.2237 102.735 30.3816C103.028 30.5198 103.337 30.552 103.655 30.5115C103.993 30.4689 104.281 30.3235 104.51 30.071C104.579 29.9951 104.638 29.912 104.706 29.8268C104.706 29.8445 104.706 29.859 104.706 29.8736C104.701 30.0398 104.697 30.2061 104.693 30.3723C104.692 30.4294 104.708 30.4502 104.758 30.4502C104.953 30.4502 105.147 30.4502 105.34 30.4502C105.385 30.4502 105.404 30.4305 105.404 30.3848C105.404 30.3266 105.402 30.2684 105.401 30.2092C105.396 29.8829 105.391 29.5567 105.388 29.2304C105.385 28.8211 105.385 28.4117 105.385 28.0024C105.385 27.8704 105.386 27.7374 105.388 27.6055C105.393 27.2408 105.399 26.8761 105.403 26.5114H105.404ZM104.716 28.6684C104.701 28.9011 104.663 29.1297 104.573 29.3468C104.455 29.6273 104.272 29.8486 103.975 29.9422C103.604 30.0596 103.25 30.0305 102.94 29.7697C102.755 29.6138 102.654 29.4029 102.586 29.1764C102.511 28.9271 102.488 28.6704 102.485 28.4086C102.488 28.125 102.516 27.8424 102.622 27.5733C102.727 27.3062 102.889 27.0808 103.165 26.9758C103.574 26.82 103.967 26.8439 104.307 27.1525C104.482 27.3125 104.577 27.5234 104.638 27.7499C104.72 28.0512 104.735 28.3598 104.716 28.6694V28.6684Z" fill="#F4F5F6"/>
-                            <path d="M118.592 26.4414C118.404 26.4414 118.216 26.4414 118.027 26.4414C117.955 26.4414 117.939 26.4529 117.917 26.5204C117.64 27.3911 117.361 28.2628 117.084 29.1335C117.044 29.2602 117.003 29.388 116.959 29.5241C116.949 29.4961 116.941 29.4784 116.934 29.4597C116.563 28.4768 116.191 27.4939 115.82 26.51C115.801 26.4601 115.772 26.4404 115.72 26.4414C115.504 26.4425 115.289 26.4414 115.073 26.4414C115.009 26.4414 115 26.457 115.024 26.5173C115.207 26.9776 115.389 27.4368 115.573 27.8971C115.908 28.7376 116.244 29.5792 116.577 30.4208C116.585 30.4426 116.585 30.4717 116.578 30.4945C116.442 30.8925 116.304 31.2904 116.166 31.6883C116.143 31.7538 116.156 31.7714 116.226 31.7714C116.398 31.7714 116.571 31.7714 116.743 31.7714C116.805 31.7714 116.823 31.7579 116.842 31.7029C117.279 30.453 117.717 29.202 118.154 27.9521C118.32 27.4784 118.486 27.0035 118.652 26.5287C118.677 26.4581 118.665 26.4425 118.593 26.4425L118.592 26.4414Z" fill="#F4F5F6"/>
-                            <path d="M114.833 30.3709C114.42 29.7111 114.006 29.0513 113.591 28.3926C113.571 28.3594 113.57 28.3365 113.591 28.3033C113.962 27.7079 114.332 27.1126 114.702 26.5162C114.713 26.4996 114.716 26.4778 114.722 26.458C114.702 26.4528 114.682 26.4424 114.663 26.4424C114.478 26.4414 114.293 26.4424 114.108 26.4414C114.05 26.4414 114.012 26.4632 113.984 26.5121C113.807 26.8123 113.628 27.1126 113.449 27.4129C113.343 27.5916 113.237 27.7692 113.126 27.9552C113.113 27.9344 113.103 27.9209 113.095 27.9064C112.807 27.4388 112.518 26.9713 112.231 26.5027C112.208 26.4632 112.176 26.4414 112.131 26.4414C111.906 26.4414 111.681 26.4414 111.456 26.4414C111.41 26.4414 111.4 26.4611 111.424 26.5027C111.429 26.5121 111.436 26.5204 111.442 26.5297C111.823 27.1167 112.204 27.7038 112.587 28.2898C112.603 28.3147 112.605 28.3324 112.589 28.3594C112.463 28.5568 112.34 28.7552 112.215 28.9526C111.918 29.4264 111.619 29.9012 111.322 30.3761C111.312 30.3927 111.31 30.4145 111.305 30.4342C111.324 30.4394 111.344 30.4488 111.364 30.4488C111.558 30.4498 111.752 30.4488 111.946 30.4488C111.997 30.4488 112.032 30.4311 112.06 30.3864C112.289 30.0103 112.518 29.6353 112.748 29.2602C112.847 29.0991 112.945 28.9381 113.046 28.7729C113.056 28.7895 113.066 28.8009 113.073 28.8134C113.392 29.336 113.712 29.8576 114.03 30.3802C114.06 30.4301 114.099 30.4498 114.155 30.4488C114.295 30.4467 114.435 30.4488 114.575 30.4488C114.654 30.4488 114.732 30.4488 114.811 30.4488C114.855 30.4488 114.865 30.429 114.845 30.3896C114.84 30.3833 114.836 30.3771 114.832 30.3698L114.833 30.3709Z" fill="#F4F5F6"/>
-                            <path d="M106.782 26.2855C106.785 25.8855 106.788 25.4855 106.791 25.0855C106.791 25.0169 106.778 25.0034 106.711 25.0034C106.529 25.0034 106.347 25.0034 106.165 25.0034C106.09 25.0034 106.078 25.0138 106.079 25.0876C106.082 25.3826 106.085 25.6788 106.089 25.9738C106.092 26.3157 106.097 26.6575 106.097 26.9983C106.097 27.5739 106.094 28.1495 106.091 28.7251C106.087 29.2726 106.082 29.8212 106.078 30.3687C106.078 30.4352 106.093 30.4487 106.16 30.4487C106.343 30.4487 106.527 30.4487 106.71 30.4487C106.773 30.4487 106.79 30.4332 106.789 30.3708C106.787 30.2046 106.785 30.0383 106.783 29.8721C106.779 29.5147 106.775 29.1583 106.773 28.8009C106.772 28.4435 106.773 28.0871 106.773 27.7297C106.773 27.7297 106.771 27.7297 106.77 27.7297C106.77 27.5884 106.77 27.4471 106.77 27.3048C106.772 26.965 106.776 26.6242 106.779 26.2845L106.782 26.2855Z" fill="#F4F5F6"/>
-                            <path d="M89.9684 26.5633C89.317 26.5633 88.8484 26.8469 88.5897 27.2989H88.573V24.7585H87.8457V29.6543C87.8457 30.0054 87.8291 30.4148 87.8125 30.6901H88.4473L88.4806 30.0304H88.4972C88.8058 30.5571 89.2743 30.7826 89.8593 30.7826C90.7528 30.7826 91.6806 30.0636 91.6806 28.6184C91.6806 27.3986 90.97 26.5633 89.9674 26.5633H89.9684ZM89.7097 30.1976C89.1829 30.1976 88.7486 29.8548 88.6073 29.3374C88.5824 29.2542 88.5741 29.1618 88.5741 29.0703V28.3431C88.5741 28.2256 88.599 28.1342 88.6156 28.0417C88.7663 27.4817 89.2338 27.1399 89.7274 27.1399C90.5211 27.1399 90.9388 27.8329 90.9388 28.6444C90.9388 29.5722 90.4879 30.1987 89.7107 30.1987L89.7097 30.1976Z" fill="#F4F5F6"/>
-                            <path d="M49.2179 8.66467C48.2392 7.72127 47.0204 7.24854 45.5596 7.24854H40V21.7164H43.1419V17.1906H45.5596C47.0204 17.1906 48.2392 16.7189 49.2179 15.7745C50.1956 14.8311 50.6849 13.6456 50.6849 12.2201C50.6849 10.7946 50.1956 9.60911 49.2179 8.66571V8.66467ZM46.9342 13.7173C46.555 14.1027 46.0563 14.296 45.436 14.296H43.1419V10.1421H45.436C46.0563 10.1421 46.555 10.3385 46.9342 10.7312C47.3134 11.124 47.5025 11.6237 47.5025 12.2294C47.5025 12.8352 47.3134 13.3318 46.9342 13.7173Z" fill="#F4F5F6"/>
-                            <path d="M55.9144 7.24854L50.252 21.7164H53.5591L54.5513 18.9673H60.3177L61.3307 21.7164H64.7198L58.8714 7.24854H55.9155H55.9144ZM55.5414 16.2389L57.422 11.072L59.3234 16.2389H55.5414Z" fill="#F4F5F6"/>
-                            <path d="M70.2586 13.0357L66.9099 7.24854H63.582L68.6253 15.8462V21.7164H71.8493V15.8669L76.9341 7.24854H73.6062L70.2586 13.0357Z" fill="#F4F5F6"/>
-                            <path d="M77.6973 8.94312H82.0995V21.7164H83.9187V8.94312H88.3209V7.24854H77.6973V8.94312Z" fill="#F4F5F6"/>
-                            <path d="M96.6397 7C94.4558 7 92.6469 7.71274 91.2141 9.13927C89.7814 10.5658 89.0645 12.3497 89.0645 14.4921C89.0645 16.6345 89.7803 18.4154 91.2141 19.8346C92.6469 21.2539 94.4558 21.9635 96.6397 21.9635C98.8237 21.9635 100.631 21.2539 102.065 19.8346C103.498 18.4154 104.215 16.6314 104.215 14.4817C104.215 12.3321 103.498 10.5481 102.065 9.12888C100.631 7.70963 98.8237 7 96.6397 7ZM100.731 18.5639C99.6497 19.6455 98.2855 20.1868 96.6387 20.1868C94.9919 20.1868 93.6277 19.6424 92.5461 18.5546C91.4645 17.4668 90.9232 16.1088 90.9232 14.4828C90.9232 12.8568 91.4635 11.4999 92.5461 10.411C93.6277 9.32318 94.9919 8.77875 96.6387 8.77875C98.2855 8.77875 99.6486 9.32006 100.731 10.4016C101.813 11.4832 102.354 12.8443 102.354 14.4838C102.354 16.1233 101.813 17.4844 100.731 18.566V18.5639Z" fill="#F4F5F6"/>
-                            <path d="M116.946 7.24854V18.4093L108.824 7.24854H107.191V21.7164H108.947V10.431L117.195 21.7164H118.723V7.24854H116.946Z" fill="#F4F5F6"/>
-                            <defs>
-                            <clipPath id="clip0_350_6798">
-                            <rect width="32" height="32" fill="white"/>
-                            </clipPath>
-                            </defs>
-                            </svg>
-                        </b-col>
-                        <b-col lg="4" class="m-0 p-0 text-left pt-5" style="border-right:1px solid var(--Neutrals-2, #23262F);">
-                            <div class="d-inline-block pl-5 text-left">
-                                <div class="footer-link mb-3"><a href="javascript:void(0)" class="no-style">О компании</a></div>
-                                <div class="footer-link mb-3"><a href="javascript:void(0)" class="no-style">Политика конфиденциальности</a></div>
-                                <div class="footer-link mb-3"><a href="javascript:void(0)" class="no-style">Условия пользования</a></div>
-                                <div class="footer-link mb-3"><a href="javascript:void(0)" class="no-style">Лицензии</a></div>
-                                <div class="footer-link mb-3"><a href="javascript:void(0)" class="no-style">Служба поддержки</a></div>
-                            </div>
-                        </b-col>
-                        <b-col lg="3" class="m-0 p-0 text-center pt-5" style="border-right:1px solid var(--Neutrals-2, #23262F);">
-                            <div class="d-inline-block  text-left">
-                                <div class="footer-link mb-3"><a href="javascript:void(0)" class="no-style">Контакт</a></div>
-
-                                <div class="footer-addr mb-3">
-                                    010000 Kerei and <br>Janibyek ave <br><br>
-                                    EXPO-2017 <br><br>
-                                    Астана<br><br>
-                                    7 707 106 3546
-                                </div>
-                               
-                            </div>
-                        </b-col>
-                        <b-col lg="4" class="m-0 p-0 text-center pt-5" >
-                            <div class="d-inline-block pl-5 text-left">
-                                <div class="footer-link mb-3"><a href="javascript:void(0)" class="no-style">супер-рассылка</a></div>
-                                <div class="footer-addr mb-3">
-                                    Подпишитесь на нашу супер- <br>
-                                    рассылку. Получайте новостной  <br>
-                                    дайджест и лучшие статьи блога<br><br>
-
-                                    <div class="sub-container p-1 pb-2 pt-1">
-                                        <input type="email" class="no-style-input mt-1" placeholder="Электронной почты">
-                                        <div class="float-right" style="cursor: pointer;">
-                                            <svg width="32" height="33" viewBox="0 0 32 33" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <rect y="0.5" width="32" height="32" rx="8" fill="#EFB914"/>
-                                            <path fill-rule="evenodd" clip-rule="evenodd" d="M18.0909 11.7652C18.4968 11.3906 19.1294 11.4159 19.504 11.8217L22.7348 15.3217C23.0884 15.7047 23.0884 16.2952 22.7348 16.6782L19.504 20.1783C19.1294 20.5841 18.4968 20.6094 18.091 20.2348C17.6851 19.8602 17.6598 19.2276 18.0344 18.8217L19.716 17L10 17C9.44771 17 9 16.5523 9 16C9 15.4477 9.44771 15 10 15L19.716 15L18.0344 13.1783C17.6598 12.7725 17.6851 12.1398 18.0909 11.7652Z" fill="#FCFCFD"/>
-                                            </svg>
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </b-col>
-                    </b-row>
-                </b-col>
-            </b-row>
-        </b-col>
-        <!-- end of the footer -->
-        <b-col lg="12" class="p-0 m-0 main-bottom-top mb-3"></b-col>
-        <!-- begining of the bottom -->
-        <b-col lg="12" class="p-0 m-0 px-5 pb-3">
-            <b-row class="p-0 m-0 px-5">
-                <b-col lg="6" class="m-0 p-0">
-                    <span class="copyright">© 2024 Payton by galaxy. Все права защищены</span>
-                </b-col>
-                <b-col lg="6" class="m-0 p-0 text-right pr-5">
-                    <div class="d-inline-block mr-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M9.99935 16.6667C13.6813 16.6667 16.666 13.682 16.666 10.0001C16.666 6.31818 13.6813 3.33341 9.99935 3.33341C6.31745 3.33341 3.33268 6.31818 3.33268 10.0001C3.33268 13.682 6.31745 16.6667 9.99935 16.6667ZM9.99935 18.3334C14.6017 18.3334 18.3327 14.6024 18.3327 10.0001C18.3327 5.39771 14.6017 1.66675 9.99935 1.66675C5.39697 1.66675 1.66602 5.39771 1.66602 10.0001C1.66602 14.6024 5.39697 18.3334 9.99935 18.3334Z" fill="#777E91"/>
-                        <path d="M9.99935 8.33325C9.99935 7.87302 10.3724 7.49992 10.8327 7.49992H11.666C12.1263 7.49992 12.4993 7.12683 12.4993 6.66659C12.4993 6.20635 12.1263 5.83325 11.666 5.83325H10.8327C9.45193 5.83325 8.33268 6.95254 8.33268 8.33325V9.99992H7.49935C7.03912 9.99992 6.66602 10.373 6.66602 10.8333C6.66602 11.2935 7.03911 11.6666 7.49935 11.6666H8.33268V16.6666C8.33268 17.1268 8.70577 17.4999 9.16602 17.4999C9.62627 17.4999 9.99935 17.1268 9.99935 16.6666V11.6666H11.666C12.1263 11.6666 12.4993 11.2935 12.4993 10.8333C12.4993 10.373 12.1263 9.99992 11.666 9.99992H9.99935V8.33325Z" fill="#777E91"/>
-                        </svg>
-                    </div>
-                    <div class="d-inline-block mr-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M2.65115 11.6665C1.27305 11.6704 0.383457 13.2403 1.23245 14.4298C2.4483 16.133 4.6531 17.5 8.33395 17.5C14.0382 17.5 18.617 12.8514 17.976 7.35925L18.9151 5.48108C19.5664 4.17857 18.4347 2.69685 17.0067 2.98245L15.766 3.23057C15.4371 3.05702 15.0967 2.92606 14.8058 2.83117C14.2388 2.64627 13.5525 2.5 12.9173 2.5C11.7762 2.5 10.7914 2.79276 10.0087 3.37994C9.23495 3.96053 8.79911 4.72354 8.55995 5.42421C8.4497 5.74717 8.37628 6.07112 8.32917 6.38203C7.88645 6.24269 7.43502 6.05522 6.99307 5.82629C5.99041 5.30693 5.17961 4.64852 4.72224 4.07126C3.95488 3.10275 2.32868 3.17456 1.75803 4.43351C0.953746 6.20789 1.17437 8.31122 1.89732 10.0108C2.13964 10.5803 2.45485 11.1434 2.83994 11.6652C2.77401 11.666 2.71095 11.6663 2.65115 11.6665ZM8.33386 15.8333C5.11441 15.8333 3.44969 14.6672 2.5889 13.4614C2.55022 13.4072 2.58922 13.3333 2.65578 13.3332C3.53148 13.3307 5.32898 13.2892 6.51448 12.5954C6.57579 12.5595 6.5623 12.4691 6.49496 12.4465C3.73149 11.5173 2.16063 7.58216 3.27595 5.12158C3.30152 5.06517 3.37735 5.05772 3.41583 5.10628C4.68989 6.71432 7.47555 8.28933 9.8992 8.33242C9.95178 8.33333 9.99153 8.28558 9.98353 8.23361C9.88586 7.60044 9.51295 4.16667 12.9172 4.16667C13.7301 4.16667 14.9396 4.56319 15.3851 4.96942C15.4057 4.98819 15.4336 4.99672 15.4609 4.99125L17.3334 4.61675C17.4014 4.60315 17.4554 4.67371 17.4244 4.73573L16.2629 7.05849C16.2549 7.07462 16.2524 7.09312 16.2554 7.11088C17.0689 11.6833 13.3239 15.8333 8.33386 15.8333Z" fill="#777E91"/>
-                        </svg>
-                    </div>
-                    <div class="d-inline-block mr-5 pr-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M13.3327 3.33341H6.66602C4.82507 3.33341 3.33268 4.8258 3.33268 6.66675V13.3334C3.33268 15.1743 4.82507 16.6667 6.66602 16.6667H13.3327C15.1736 16.6667 16.666 15.1743 16.666 13.3334V6.66675C16.666 4.8258 15.1736 3.33341 13.3327 3.33341ZM6.66602 1.66675C3.90459 1.66675 1.66602 3.90532 1.66602 6.66675V13.3334C1.66602 16.0948 3.90459 18.3334 6.66602 18.3334H13.3327C16.0941 18.3334 18.3327 16.0948 18.3327 13.3334V6.66675C18.3327 3.90532 16.0941 1.66675 13.3327 1.66675H6.66602Z" fill="#777E91"/>
-                        <path d="M14.1673 6.66667C14.6276 6.66667 15.0007 6.29357 15.0007 5.83333C15.0007 5.3731 14.6276 5 14.1673 5C13.7071 5 13.334 5.3731 13.334 5.83333C13.334 6.29357 13.7071 6.66667 14.1673 6.66667Z" fill="#777E91"/>
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M14.1673 9.99992C14.1673 12.3011 12.3018 14.1666 10.0007 14.1666C7.69947 14.1666 5.83398 12.3011 5.83398 9.99992C5.83398 7.69874 7.69947 5.83325 10.0007 5.83325C12.3018 5.83325 14.1673 7.69874 14.1673 9.99992ZM12.5007 9.99992C12.5007 11.3807 11.3814 12.4999 10.0007 12.4999C8.6199 12.4999 7.50065 11.3807 7.50065 9.99992C7.50065 8.61917 8.6199 7.49992 10.0007 7.49992C11.3814 7.49992 12.5007 8.61917 12.5007 9.99992Z" fill="#777E91"/>
-                        </svg>
-                    </div>
-                </b-col>
-            </b-row>
-        </b-col>
-        <!-- end of the bottom -->
-
+      
     </b-row>
 </template>
 
 <script>
+    
     import axios from 'axios';
+    import {mapActions,mapState} from 'vuex';
     export default {
         name: "HomeMain",
         data(){
@@ -627,15 +175,98 @@
                 svgWidth: 150,
                 svgHeight: 30,
                 coinData: [],
-                items: [
-                    { title: "Как это работает?", content: "Здесь будет текстовое описание", active: false },
-                    { title: "Как я могу торговать криптовалютой?", content: "Здесь будет текстовое описание", active: false },
+                items:[
+                    {
+                        title: "Как это работает?",
+                        content:
+                        "Вы регистрируетесь и проходите KYC/KYB. Затем выбираете модель взаимодействия: агентская (исполнение на сторонних площадках) или principal (сделка с участием Digital Galaxy Ltd.). Пополняете счет (фиат/крипто), размещаете ордера (market/limit/stop), получаете отчеты и при необходимости выводите средства с соблюдением требований комплаенса.",
+                        active: false
+                    },
+                    {
+                        title: "Как я могу торговать криптовалютой?",
+                        content:
+                        "1) Пройдите верификацию и включите 2FA. 2) Пополните счет. 3) Выберите торговую пару и тип ордера (market/limit/stop-limit). 4) Определите модель исполнения: агент или principal. 5) Подтвердите заявку и отслеживайте исполнение в личном кабинете. 6) Управляйте позициями, фиксируйте P&L и при необходимости оформляйте вывод.",
+                        active: false
+                    },
+                    {
+                        title: "Какая лицензия и кто регулирует?",
+                        content:
+                        "Digital Galaxy Ltd. действует по лицензии AFSA-A-LA-2025-0001 (дата выдачи: 9 января 2025; срок до 8 января 2027), выданной Astana Financial Services Authority (AFSA). Юрисдикция — Международный финансовый центр «Астана» (AIFC), Республика Казахстан.",
+                        active: false
+                    },
+                    {
+                        title: "Какие услуги доступны?",
+                        content:
+                        "Три лицензированных направления: (1) Arranging Custody — организация хранения цифровых активов; (2) Dealing in Investments as Agent — сделки в качестве агента; (3) Dealing in Investments as Principal — сделки от собственного имени с обеспечением ликвидности.",
+                        active: false
+                    },
+                    {
+                        title: "Насколько безопасно хранение активов?",
+                        content:
+                        "Кастодиальные решения предоставляются сертифицированными провайдерами цифровых кошельков. Применяются многоуровневая аутентификация, шифрование, разграничение доступов и процедуры резервного восстановления. Соответствие требованиям AFSA и стандартам AML/CFT соблюдается.",
+                        active: false
+                    },
+                    {
+                        title: "Чем отличается агентская модель от principal?",
+                        content:
+                        "В агентской модели Digital Galaxy Ltd. исполняет ваше поручение на сторонней площадке от вашего имени. В principal-модели контрагентом сделки выступает сама компания (покупатель/продавец), что позволяет обеспечивать ликвидность и фиксировать условия непосредственно с Digital Galaxy Ltd.",
+                        active: false
+                    },
+                    {
+                        title: "Какие комиссии и издержки применяются?",
+                        content:
+                        "Структура зависит от модели и инструмента: комиссия за исполнение (агент), торговый спред (principal), а также возможные сборы контрагентов/кастоди. Актуальные ставки и расчет итоговой стоимости сделки отображаются до подтверждения ордера в личном кабинете.",
+                        active: false
+                    },
+                    {
+                        title: "Как проходит KYC/KYB и какие требования комплаенса?",
+                        content:
+                        "KYC/KYB включает проверку личности/компании, бенефициаров и источника средств. Применяются AML/CFT, Travel Rule и при необходимости мониторинг транзакций (KYT). Без успешной верификации доступ к операциям ограничен регуляторными требованиями AFSA.",
+                        active: false
+                    },
+                    {
+                        title: "Как пополнить и вывести средства?",
+                        content:
+                        "Пополнение возможно банковским переводом (фиат) или криптовводом на выделенный адрес. Вывод — по заявке в личном кабинете: фиат на привязанный расчетный счет, крипто — на подтвержденный адрес. Сроки зависят от сети/банка и прохождения проверок AML/Travel Rule.",
+                        active: false
+                    },
+                    {
+                        title: "Как проверить статус лицензии и где найти контакты?",
+                        content:
+                        "Актуальность лицензии проверяется на сайте регулятора AFSA (www.afsa.kz). Контакты компании: d_kabdushev@payton.kz; адрес: Республика Казахстан, г. Астана, ул. Туркестан, дом 8/2, н.п. 11, офис 1104.",
+                        active: false
+                    }
                 ]
+
             }
         },
         methods:{
+            scrollToService() {
+                const el = document.getElementById('serviceSection');
+                if (el) {
+                el.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+                }
+            },
             changeRoute(routeName){
-                this.$router.push('/'+routeName)
+                this.$router.push('/'+routeName);
+            },
+            changeRoute1(routeName){
+                this.$router.push(`/identification/${routeName}`).then(()=>{
+                    // this.$bvToast.toast(
+                    // 'Чтобы начать торговать, вам необходимо пройти идентификацию. Перейдите в раздел «Идентификация» и загрузите необходимые документы.',
+                    // {
+                    //     title: 'Требуется идентификация',
+                    //     toaster: 'b-toaster-top-right',
+                    //     solid: true,
+                    //     variant: 'warning',
+                    //     autoHideDelay: 7000,
+                    //     appendToast: true,
+                    //     noCloseButton: false
+                    // })
+                })
             },
             async fetchBitcoinPriceData(ids) {
                 const endpoint = 'https://api.coingecko.com/api/v3/coins/markets?x_cg_demo_api_key=CG-UhwnpGqWNHeMipRrQ8Wr5Yxr';
@@ -693,12 +324,37 @@
             },
             toggleAccordion(index) {
                 this.items[index].active = !this.items[index].active;
+            },
+            hasRole(roleName){
+                if(this.loginedUser && this.loginedUser.userRoles){
+                    let roleNames = this.loginedUser.userRoles;
+                    if(roleNames.length>0){
+                    //alert(JSON.stringify(roleNames));
+                    for(let r=0;r<roleNames.length;r++){
+                        
+                        if(roleNames[r].name===roleName){
+                        return true;
+                        }
+                    }
+                    }
+                    else{
+                    return false;
+                    }
+                }
+                return false;
+                
+                
             }
         },
         mounted(){
             this.fetchBitcoinPriceData( 'bitcoin,ethereum');
       
             this.fetchBitcoinPriceData( 'tether,binancecoin');
+        },
+        computed:{
+            ...mapState([
+                'loginedUser'
+            ]),
         }
         
     }   
@@ -797,6 +453,7 @@
         font-style: normal;
         font-weight: 400;
         line-height: 24px;
+        
     }
     .service-item-name{
         color: var(--Neutrals-8, #FCFCFD);
@@ -810,7 +467,9 @@
     .service-item{
         border-radius: 20px;
         background: var(--Neutrals-1, #141416);
+        vertical-align: top;   /* ✅ important */
     }
+
     .service-desc{
         color: var(--Neutrals-4, #777E90);
         text-align: center;

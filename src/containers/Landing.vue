@@ -1,8 +1,11 @@
 <template>
-    <div class="app" >
-      <b-navbar toggleable="lg"
-       class="custom-navbar  align-items-start m-0 p-0 py-2" style="background: var(--Primary-2, #000);" >
-        <b-navbar-brand href="/#/landing" class="pl-5 sep pr-4 mt-2">
+    <div class="app">
+      <b-navbar
+        toggleable="lg"
+        class="custom-navbar  align-items-start m-0 p-0 py-2"
+        style="background: var(--Primary-2, #000);"
+      >
+         <b-navbar-brand href="/#/landing" class="pl-5 sep pr-4 mt-2">
           <svg width="119" height="32" viewBox="0 0 119 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g clip-path="url(#clip0_350_1301)">
             <path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32Z" fill="black"/>
@@ -31,94 +34,513 @@
             </defs>
           </svg>
         </b-navbar-brand>
-        <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
-        <b-collapse id="nav-collapse" is-nav class="pr-5">
-          <b-navbar-nav class="mr-auto" >
-            <b-nav-item  href="javascript:void(0)">
-              <span class="main-menu">{{$t('ex.mainMenu.exchange')}}</span>
-            </b-nav-item>
-          </b-navbar-nav>
 
-          <b-navbar-nav class="ml-auto" v-if="!hasRole('CLIENT')">
-            <b-nav-item>
-              <div class="py-2 px-3 login-btn">
-                <span class="login-btn-text">
-                  <a href="/#/login" @click="changeRoute('login')" class="no-style">{{$t('ex.mainMenu.login')}}</a>
-                </span>
-              </div>
-            </b-nav-item>
-            <b-nav-item>
-              <div class="py-2 px-3 reg-btn">
-                <span class="login-btn-text">
-                  <a href="javascript:void(0)" @click="changeRoute('reg')" class="no-style">{{$t('ex.mainMenu.reg')}}</a>
-                </span>
-              </div>
-            </b-nav-item>
-          </b-navbar-nav>
+        <b-navbar-toggle target="nav-collapse" class="nav-toggle"></b-navbar-toggle>
 
-          <b-navbar-nav class="ml-auto" v-if="hasRole('CLIENT')">
-            <b-nav-item>
-              <b-dropdown id="dropdown-1" text="Useful docs">
-                <b-dropdown-item v-for="(d,di) in docs" :key="di">{{ d.docName }}</b-dropdown-item>
-              </b-dropdown>
-            </b-nav-item>
-            <b-nav-item>
-              <div class="py-2 px-3 reg-btn">
-                <span class="login-btn-text">
-                  <a href="javascript:void(0)" @click="changeRoute('createOrder')" class="no-style">Создать ордер</a>
+        <b-collapse id="nav-collapse" is-nav class="nav-collapse-modern">
+        <!-- NOT CLIENT (guest) -->
+        <b-navbar-nav class="ml-auto nav-right" v-if="!hasRole('CLIENT')">
+          <!-- Language changer (AS IS) -->
+          <b-nav-item class="pt-2 pr-3">
+            <b-dropdown
+              id="lang-dropdown"
+              right
+              size="sm"
+              variant="outline-light"
+              toggle-class="lang-toggle"
+              menu-class="dropdown-modern dropdown-high-z"
+              no-caret
+              boundary="viewport"
+            >
+              <template #button-content>
+                <b-icon icon="globe"></b-icon>
+                <span class="ml-2">
+                  {{ currentLangLabel }}
                 </span>
-              </div>
-            </b-nav-item>
-            <b-nav-item>
-              <div class="py-2 px-3 reg-btn">
-                <span class="login-btn-text">
-                  <a href="javascript:void(0)" @click="changeRoute('broker')" class="no-style">Broker book</a>
+              </template>
+
+              <b-dropdown-item
+                v-for="lang in languages"
+                :key="lang.code"
+                @click="setLanguage(lang.code)"
+                class="d-flex align-items-center justify-content-between"
+              >
+                <div class="w-100 d-flex align-items-center">
+                  <span class="mr-1">{{ lang.flag }}</span>
+                  <span>{{ lang.label }}</span>
+                  <b-icon
+                    class="mt-1 ml-auto"
+                    v-if="lang.code === currentLang"
+                    icon="check2"
+                    scale="0.9"
+                  ></b-icon>
+                </div>
+              </b-dropdown-item>
+            </b-dropdown>
+          </b-nav-item>
+
+          <!-- Login -->
+          <b-nav-item class="pl-lg-2 pt-2">
+            <b-button
+              size="sm"
+              variant="outline-light"
+              class="px-3 rounded-pill d-flex align-items-center btn-ghost"
+              @click="changeRoute('login')"
+            >
+              <b-icon icon="box-arrow-in-right" class="mr-2"></b-icon>
+              <span class="text-nowrap">
+                {{$t('ex.mainMenu.login')}}
+              </span>
+            </b-button>
+          </b-nav-item>
+
+          <!-- Register -->
+          <b-nav-item class="pl-2 pt-2">
+            <b-button
+              size="sm"
+              variant="warning"
+              class="px-3 rounded-pill d-flex align-items-center font-weight-semibold btn-gold"
+              @click="changeRoute('reg')"
+            >
+              <b-icon icon="person-plus-fill" class="mr-2"></b-icon>
+              <span class="text-nowrap">
+                {{$t('ex.mainMenu.reg')}}
+              </span>
+            </b-button>
+          </b-nav-item>
+        </b-navbar-nav>
+
+        <!-- CLIENT LOGGED-IN -->
+        <b-navbar-nav class="ml-auto nav-right" v-if="hasRole('CLIENT')">
+          <!-- Language changer (AS IS) -->
+          <b-nav-item class="pt-2 pr-3">
+            <b-dropdown
+              id="lang-dropdown"
+              right
+              size="sm"
+              variant="outline-light"
+              toggle-class="lang-toggle"
+              menu-class="dropdown-modern dropdown-high-z"
+              no-caret
+              boundary="viewport"
+            >
+              <template #button-content>
+                <b-icon icon="globe"></b-icon>
+                <span class="ml-2">
+                  {{ currentLangLabel }}
                 </span>
-              </div>
-            </b-nav-item>
-            <b-nav-item>
-              <b-dropdown id="dropdown-1" :text="loginedUser.displayName">
-                <b-dropdown-item @click="logOut()">Logout</b-dropdown-item>
-              </b-dropdown>
-            </b-nav-item>
-          </b-navbar-nav>
-        </b-collapse>
-      </b-navbar> 
+              </template>
+
+              <b-dropdown-item
+                v-for="lang in languages"
+                :key="lang.code"
+                @click="setLanguage(lang.code)"
+                class="d-flex align-items-center justify-content-between"
+              >
+                <div class="w-100 d-flex align-items-center">
+                  <span class="mr-1">{{ lang.flag }}</span>
+                  <span>{{ lang.label }}</span>
+                  <b-icon
+                    class="mt-1 ml-auto"
+                    v-if="lang.code === currentLang"
+                    icon="check2"
+                    scale="0.9"
+                  ></b-icon>
+                </div>
+              </b-dropdown-item>
+            </b-dropdown>
+          </b-nav-item>
+
+          <!-- KYC blocks (unchanged content, just nicer spacing) -->
+          <b-nav-item class="px-3 py-2 d-none d-md-block kyc-card">
+            <small class="text-uppercase text-muted d-block reg-label mb-1">
+              Классификация
+            </small>
+            <b-badge
+              variant="secondary"
+              pill
+              
+            >
+              {{ classificationStatus() }}
+            </b-badge>
+           
+          </b-nav-item>
+
+          <b-nav-item class="px-3 py-2 d-none d-md-block kyc-card">
+            <small class="text-uppercase text-muted d-block reg-label mb-1">
+              Идентификация
+            </small>
+
+            <b-badge
+              variant="secondary"
+              pill
+              
+            >
+              {{ status() }}
+            </b-badge>
+
+          
+          </b-nav-item>
+
+          <b-nav-item class="px-3 py-2 d-none d-md-block kyc-card">
+            <small class="text-uppercase text-muted d-block reg-label mb-1">
+              Лимит инвестирования
+            </small>
+            <span
+              class="text-val font-weight-bold"
+              :class="kycResult.status === 'verified' ? 'text-success' : 'text-danger'"
+            >
+              {{ status() === 'APPROVED' ? '1000$' : '0$' }}
+            </span>
+          </b-nav-item>
+
+          <!-- Actions -->
+          <b-nav-item class="px-2 py-2">
+            <b-button
+              size="sm"
+              variant="success"
+              class="px-3 rounded-pill d-flex align-items-center btn-trade"
+              @click="changeRoute('createOrder')"
+            >
+              <b-icon icon="file-earmark-plus" class="mr-2"></b-icon>
+              <span class="text-nowrap">Создать ордер</span>
+            </b-button>
+          </b-nav-item>
+
+          
+
+          <!-- User dropdown -->
+          <b-nav-item class="pl-3 mt-2">
+           <b-dropdown
+              id="dropdown-1"
+              right
+              variant="outline-light"
+              menu-class="user-menu-dropdown dropdown-modern dropdown-high-z"
+              toggle-class="rounded-pill px-3 py-1 d-flex align-items-center user-toggle"
+              boundary="viewport"
+            >
+              <template #button-content>
+                <b-icon icon="person-circle" class="mr-2"></b-icon>
+                <div class="d-flex flex-column text-left">
+                  <span class="text-truncate" style="max-width: 160px;">
+                    {{ loginedUser.displayName }}
+                  </span>
+                  <small class="text-muted d-none d-lg-block" style="font-size: 0.7rem;">
+                    Личный кабинет
+                  </small>
+                </div>
+              </template>
+
+              <b-dropdown-text class="px-3 pt-1 pb-1 user-menu-header">
+                <div class="d-flex align-items-center">
+                  <div
+                    class="rounded-circle d-inline-flex align-items-center justify-content-center mr-3"
+                    style="width:36px;height:36px;background:rgba(255,255,255,0.06);"
+                  >
+                    <b-icon icon="person-fill" scale="1"></b-icon>
+                  </div>
+                  <div class="text-left">
+                    <div class="font-weight-semibold text-white">
+                      {{ loginedUser.displayName }}
+                    </div>
+                    <small class="text-muted">Клиент Payton.kz</small>
+                  </div>
+                </div>
+              </b-dropdown-text>
+
+              <b-dropdown-divider></b-dropdown-divider>
+
+              <b-dropdown-item @click="changeRoute('profile')">
+                <b-icon icon="person-fill" class="mr-2 text-info"></b-icon>
+                Мой профиль
+              </b-dropdown-item>
+
+              <b-dropdown-item @click="changeRoute('settings')">
+                <b-icon icon="shield-lock-fill" class="mr-2 text-info"></b-icon>
+                Идентификация
+              </b-dropdown-item>
+
+              <!-- ✅ REMOVED: My Orders button from header dropdown -->
+              
+              <b-dropdown-item @click="changeRoute('orders')">
+                <b-icon icon="file-earmark-text" class="mr-2 text-info"></b-icon>
+                Мои ордеры
+              </b-dropdown-item>
+             
+
+              <b-dropdown-item @click="changeRoute('transactions')">
+                <b-icon icon="arrow-left-right" class="mr-2 text-info"></b-icon>
+                Мои транзакции
+              </b-dropdown-item>
+
+              <b-dropdown-item @click="changeRoute('documents')">
+                <b-icon icon="folder2-open" class="mr-2 text-info"></b-icon>
+                Документы
+              </b-dropdown-item>
+
+              <b-dropdown-item @click="changeRoute('bankinfo')">
+                <b-icon icon="bank2" class="mr-2 text-info"></b-icon>
+                Банковские реквизиты
+              </b-dropdown-item>
+
+              <b-dropdown-item @click="changeRoute('wallet')">
+                <b-icon icon="book" class="mr-2 text-info"></b-icon>
+                Мои Балансы
+              </b-dropdown-item>
+
+               <b-dropdown-item @click="changeRoute('digitalwallet')">
+                <b-icon icon="wallet2" class="mr-2 text-info"></b-icon>
+                Цифровой кошелек
+              </b-dropdown-item>
+
+              <b-dropdown-divider></b-dropdown-divider>
+
+              <b-dropdown-item @click="logOut()" class="text-danger font-weight-semibold">
+                <b-icon icon="box-arrow-right" class="mr-2"></b-icon>
+                Выйти
+              </b-dropdown-item>
+            </b-dropdown>
+
+          </b-nav-item>
+        </b-navbar-nav>
+      </b-collapse>
+
+      </b-navbar>
+
       <b-container fluid>
         <b-row class="p-0 m-0">
           <b-col class="p-0 m-0">
             <router-view></router-view>
+            <b-col lg="12" class="p-0 m-0 main-sep mt-5"></b-col>
+
+                  <!-- begining of the footer -->
+        <b-col lg="12" class="p-0 m-0">
+          <b-row class="p-0 m-0">
+            <b-col lg="12" class="m-0 p-0">
+              <b-row class="m-0 p-0">
+                <b-col lg="12" class="m-0 p-0">
+                  <b-row class="m-0 p-0">
+
+                    <b-col lg="1" class="m-0 p-0 pt-5">
+                      <svg width="119" height="32" viewBox="0 0 119 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g clip-path="url(#clip0_350_6798)">
+                          <path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32Z" fill="black"/>
+                          <path d="M26.7244 5.27686H5.27734V26.7239H26.7244V5.27686Z" fill="#EFB914"/>
+                          <path d="M16.0005 24.766C20.8418 24.766 24.7665 20.8413 24.7665 16C24.7665 11.1586 20.8418 7.23389 16.0005 7.23389C11.1591 7.23389 7.23438 11.1586 7.23438 16C7.23438 20.8413 11.1591 24.766 16.0005 24.766Z" fill="black"/>
+                          <path d="M18.9433 17.3057C18.8428 17.5515 18.5369 18.2075 17.8073 18.683C17.6588 18.7796 17.0227 19.1758 16.1171 19.1662C15.9737 19.1649 14.8211 19.1348 13.9526 18.2535C13.8572 18.1569 13.6038 17.8875 13.3971 17.4663C13.1833 17.0299 13.0758 16.5409 13.0758 15.9995C13.0758 15.403 13.2102 14.8635 13.4784 14.3803C13.6896 14.0001 13.9276 13.7614 13.9936 13.6961C14.8384 12.866 15.943 12.8353 16.1171 12.8327C16.2848 12.8308 17.0656 12.834 17.8163 13.307C18.1324 13.506 18.343 13.7255 18.4102 13.7979C18.6265 14.0308 18.8038 14.2996 18.9433 14.6036H20.9113C20.6489 13.4945 20.0825 12.6062 19.2121 11.938C18.7552 11.5873 18.2547 11.3294 17.712 11.163V9.79785H16.3219V10.9396C16.2598 10.9377 16.1977 10.9364 16.135 10.9364C15.9808 10.9364 15.8291 10.9428 15.68 10.9543V9.79785H14.2899V11.2455C13.6294 11.4855 13.0361 11.8644 12.5126 12.3854C11.5404 13.3511 11.0547 14.5531 11.0547 15.9899C11.0547 17.4267 11.5404 18.6311 12.5126 19.6033C13.038 20.1287 13.6307 20.5108 14.2899 20.7521V22.1998H15.68V21.0439C15.8233 21.0542 15.9686 21.0606 16.1171 21.0606C16.1856 21.0606 16.254 21.0593 16.3212 21.0567V22.1991H17.7113V20.827C18.2579 20.6561 18.7609 20.3918 19.2204 20.0321C20.0972 19.3467 20.672 18.4372 20.9465 17.3044H18.9433V17.3057Z" fill="#EFB914"/>
+                        </g>
+                        <defs>
+                          <clipPath id="clip0_350_6798">
+                            <rect width="32" height="32" fill="white"/>
+                          </clipPath>
+                        </defs>
+                      </svg>
+                    </b-col>
+
+                    <b-col lg="4" class="m-0 p-0 text-left pt-5" style="border-right:1px solid var(--Neutrals-2, #23262F);">
+                      <div class="d-inline-block pl-5 text-left">
+                        <div class="footer-link mb-3"><a href="javascript:void(0)" @click="changeRouteTop('About')" class="no-style">О компании</a></div>
+                        <div class="footer-link mb-3"><a href="javascript:void(0)" @click="changeRouteTop('ContentMore')" class="no-style">Условия пользования</a></div>
+                        <div class="footer-link mb-3"><a href="javascript:void(0)" @click="changeRouteTop('Commission')" class="no-style">Комиссии</a></div>
+                        <div class="footer-link mb-3"><a href="javascript:void(0)" @click="changeRouteTop('Risk')" class="no-style">Предупреждение о рисках</a></div>
+                        <div class="footer-link mb-3"><a href="javascript:void(0)" @click="changeRouteTop('DocList')" class="no-style">Лицензии и документы </a></div>
+                        <div class="footer-link mb-3"><a href="javascript:void(0)" @click="changeRouteTop('Policy')" class="no-style">Политика конфиденциальности</a></div>
+                      </div>
+                    </b-col>
+
+                    <b-col lg="3" class="m-0 p-0 text-center pt-5" style="border-right:1px solid var(--Neutrals-2, #23262F);">
+                      <div class="d-inline-block text-left">
+                        <div class="footer-addr mb-3">
+                          <div class="mx-auto px-4 rounded-3"
+                            style="background: rgba(0,0,0,0.75); max-width: 900px; text-align: justify; line-height: 1.2;">
+                            <div class="mb-2" style="text-align:left; line-height:1.1; font-weight:600;">Контакты</div>
+                            <p class="mb-2"><strong>Email:</strong> <a href="mailto:d_kabdushev@payton.kz" class="link-light" style="text-decoration:none;">d_kabdushev@payton.kz</a></p>
+                            <p class="mb-0"><strong>Адрес:</strong> Республика Казахстан, г. Астана, ул. Туркестан, дом 8/2, н.п. 11, офис 1104</p>
+                          </div>
+                        </div>
+                      </div>
+                    </b-col>
+
+                    <b-col lg="4" class="m-0 p-0 text-center pt-5">
+                      <div class="d-inline-block pl-5 text-left">
+                        <div class="footer-addr mb-3">
+                          <div class="mx-auto shadow-sm"
+                            style="background: rgba(0, 0, 0, 0.75); max-width: 900px; text-align: justify; line-height: 1.2;">
+                            <div class="d-flex justify-content-between align-items-center gap-3 mb-3" style="line-height:1.1;">
+                              <h5 class="mb-0" style="font-weight:600;">Digital Galaxy Ltd.</h5>
+                              <span class="badge bg-light text-dark">Лицензия № AFSA-A-LA-2025-0001 (от 09.01.2025)</span>
+                            </div>
+
+                            <p class="mb-2">
+                              Digital Galaxy Ltd. уполномочена в соответствии с лицензией № AFSA-A-LA-2025-0001 от 09.01.2025,
+                              выданной Комитетом МФЦА по регулированию финансовых услуг (AFSA) осуществлять деятельность по:
+                            </p>
+
+                            <ol type="a" class="ps-3 mb-2" style="margin-left:1.25rem;">
+                              <li>Заключению сделок с цифровыми активами от своего имени;</li>
+                              <li>Заключению сделок с цифровыми активами от имени клиентов;</li>
+                              <li>Организация кастодиальных услуг.</li>
+                            </ol>
+
+                            <div class="mb-0" style="font-size:0.95rem;">
+                              Статус лицензии и её действительность можно проверить на официальном сайте регулятора.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </b-col>
+
+                  </b-row>
+                </b-col>
+              </b-row>
+            </b-col>
+          </b-row>
+        </b-col>
+        <!-- end of the footer -->
+
+        <b-col lg="12" class="p-0 m-0 main-bottom-top mb-3"></b-col>
+
+        <!-- begining of the bottom -->
+        <b-col lg="12" class="p-0 m-0 px-5 pb-3">
+          <b-row class="p-0 m-0 px-5">
+            <b-col lg="6" class="m-0 p-0">
+              <span class="copyright">© 2024 Payton by galaxy. Все права защищены</span>
+            </b-col>
+            <b-col lg="6" class="m-0 p-0 text-right pr-5">
+              <div class="d-inline-block mr-3">
+                <!-- Facebook icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M9.99935 16.6667C13.6813 16.6667 16.666 13.682 16.666 10.0001C16.666 6.31818 13.6813 3.33341 9.99935 3.33341C6.31745 3.33341 3.33268 6.31818 3.33268 10.0001C3.33268 13.682 6.31745 16.6667 9.99935 16.6667ZM9.99935 18.3334C14.6017 18.3334 18.3327 14.6024 18.3327 10.0001C18.3327 5.39771 14.6017 1.66675 9.99935 1.66675C5.39697 1.66675 1.66602 5.39771 1.66602 10.0001C1.66602 14.6024 5.39697 18.3334 9.99935 18.3334Z" fill="#777E91"/>
+                  <path d="M9.99935 8.33325C9.99935 7.87302 10.3724 7.49992 10.8327 7.49992H11.666C12.1263 7.49992 12.4993 7.12683 12.4993 6.66659C12.4993 6.20635 12.1263 5.83325 11.666 5.83325H10.8327C9.45193 5.83325 8.33268 6.95254 8.33268 8.33325V9.99992H7.49935C7.03912 9.99992 6.66602 10.373 6.66602 10.8333C6.66602 11.2935 7.03911 11.6666 7.49935 11.6666H8.33268V16.6666C8.33268 17.1268 8.70577 17.4999 9.16602 17.4999C9.62627 17.4999 9.99935 17.1268 9.99935 16.6666V11.6666H11.666C12.1263 11.6666 12.4993 11.2935 12.4993 10.8333C12.4993 10.373 12.1263 9.99992 11.666 9.99992H9.99935V8.33325Z" fill="#777E91"/>
+                </svg>
+              </div>
+
+              <div class="d-inline-block mr-3">
+                <!-- Twitter icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M2.65115 11.6665C1.27305 11.6704 0.383457 13.2403 1.23245 14.4298C2.4483 16.133 4.6531 17.5 8.33395 17.5C14.0382 17.5 18.617 12.8514 17.976 7.35925L18.9151 5.48108C19.5664 4.17857 18.4347 2.69685 17.0067 2.98245L15.766 3.23057C15.4371 3.05702 15.0967 2.92606 14.8058 2.83117C14.2388 2.64627 13.5525 2.5 12.9173 2.5C11.7762 2.5 10.7914 2.79276 10.0087 3.37994C9.23495 3.96053 8.79911 4.72354 8.55995 5.42421C8.4497 5.74717 8.37628 6.07112 8.32917 6.38203C7.88645 6.24269 7.43502 6.05522 6.99307 5.82629C5.99041 5.30693 5.17961 4.64852 4.72224 4.07126C3.95488 3.10275 2.32868 3.17456 1.75803 4.43351C0.953746 6.20789 1.17437 8.31122 1.89732 10.0108C2.13964 10.5803 2.45485 11.1434 2.83994 11.6652C2.77401 11.666 2.71095 11.6663 2.65115 11.6665ZM8.33386 15.8333C5.11441 15.8333 3.44969 14.6672 2.5889 13.4614C2.55022 13.4072 2.58922 13.3333 2.65578 13.3332C3.53148 13.3307 5.32898 13.2892 6.51448 12.5954C6.57579 12.5595 6.5623 12.4691 6.49496 12.4465C3.73149 11.5173 2.16063 7.58216 3.27595 5.12158C3.30152 5.06517 3.37735 5.05772 3.41583 5.10628C4.68989 6.71432 7.47555 8.28933 9.8992 8.33242C9.95178 8.33333 9.99153 8.28558 9.98353 8.23361C9.88586 7.60044 9.51295 4.16667 12.9172 4.16667C13.7301 4.16667 14.9396 4.56319 15.3851 4.96942C15.4057 4.98819 15.4336 4.99672 15.4609 4.99125L17.3334 4.61675C17.4014 4.60315 17.4554 4.67371 17.4244 4.73573L16.2629 7.05849C16.2549 7.07462 16.2524 7.09312 16.2554 7.11088C17.0689 11.6833 13.3239 15.8333 8.33386 15.8333Z" fill="#777E91"/>
+                </svg>
+              </div>
+
+              <div class="d-inline-block mr-5 pr-3">
+                <!-- Instagram icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M13.3327 3.33341H6.66602C4.82507 3.33341 3.33268 4.8258 3.33268 6.66675V13.3334C3.33268 15.1743 4.82507 16.6667 6.66602 16.6667H13.3327C15.1736 16.6667 16.666 15.1743 16.666 13.3334V6.66675C16.666 4.8258 15.1736 3.33341 13.3327 3.33341ZM6.66602 1.66675C3.90459 1.66675 1.66602 3.90532 1.66602 6.66675V13.3334C1.66602 16.0948 3.90459 18.3334 6.66602 18.3334H13.3327C16.0941 18.3334 18.3327 16.0948 18.3327 13.3334V6.66675C18.3327 3.90532 16.0941 1.66675 13.3327 1.66675H6.66602Z" fill="#777E91"/>
+                  <path d="M14.1673 6.66667C14.6276 6.66667 15.0007 6.29357 15.0007 5.83333C15.0007 5.3731 14.6276 5 14.1673 5C13.7071 5 13.334 5.3731 13.334 5.83333C13.334 6.29357 13.7071 6.66667 14.1673 6.66667Z" fill="#777E91"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M14.1673 9.99992C14.1673 12.3011 12.3018 14.1666 10.0007 14.1666C7.69947 14.1666 5.83398 12.3011 5.83398 9.99992C5.83398 7.69874 7.69947 5.83325 10.0007 5.83325C12.3018 5.83325 14.1673 7.69874 14.1673 9.99992ZM12.5007 9.99992C12.5007 11.3807 11.3814 12.4999 10.0007 12.4999C8.6199 12.4999 7.50065 11.3807 7.50065 9.99992C7.50065 8.61917 8.6199 7.49992 10.0007 7.49992C11.3814 7.49992 12.5007 8.61917 12.5007 9.99992Z" fill="#777E91"/>
+                </svg>
+              </div>
+            </b-col>
+          </b-row>
+        </b-col>
+        <!-- end of the bottom -->
+
+
           </b-col>
         </b-row>
-      </b-container> 
+      </b-container>
    </div>
 </template>
+
 <script>
 import {mapActions,mapState} from 'vuex';
 import axios from 'axios';
 import { apiDomain,getHeader } from '@/config/config';
+import { EventBus } from '@/EventBus';
 export default {
-  name: 'Landing', 
+  name: 'Landing',
   data(){
     return{
-      docs:[]
+      // your existing data...
+      currentLang: 'ru',
+      languages: [
+        { code: 'ru', label: 'Русский', flag: '🇷🇺' },
+        { code: 'kk', label: 'Қазақ',   flag: '🇰🇿' },
+        { code: 'en', label: 'English', flag: '🇬🇧' }
+      ],
+      kycResult:{
+          status:"pending",
+          classification:"uknown"
+      },
+      docs:[],
+      loadedUserData:{},
     }
-    
+
   },
   methods: {
+    status() {
+      return this.loadedUserData.onboardingStatus || 'NOTIDENTIFIED'
+    },
+    classificationStatus() {
+      return this.status() === 'APPROVED'
+        ? 'TRADER'
+        : 'BASIC'
+    },
+    fetchUserDetails() {
+      axios
+        .get(
+          `${apiDomain}/exchange/userdetails/${this.loginedUser.id}`,
+          { headers: getHeader() }
+        )
+        .then(res => {
+          this.loadedUserData = res.data
+
+          if (this.loadedUserData.onboardingStatus === 'APPROVED') {
+            setTimeout(() => {
+              this.$router.replace('/buy/BUY')
+            }, 1200)
+          }
+        })
+        .catch(err => console.error(err))
+    },
+    changeRouteTop(name){
+
+      this.$router.push({ name }).then(() => {
+        window.scrollTo({
+          top: 0,
+          left: 0,
+          behavior: 'smooth'
+        });
+      });
+    },
+    setLanguage(code) {
+      this.currentLang = code;
+
+      if (this.$i18n) {
+        this.$i18n.locale = code;
+      }
+    },
     changeRoute(route){
       if (route === 'login') {
-        this.$router.push('/login')
-      } 
+        this.$router.push("/login")
+      }
+      if (route === 'wallet') {
+        this.$router.push('/userwallet')
+      }
+      if (route === 'settings') {
+        this.$router.push('/identification/SHOW')
+      }
+      if (route === 'profile') {
+        this.$router.push('/myprofile')
+      }
       else if(route ==='landing'){
         this.$router.push('/landing')
       }
       else if (route === 'reg') {
         this.$router.push('/reg/person')
       }
+      else if (route === 'bankinfo') {
+        this.$router.push('/bankinfo')
+      }
+      else if (route === 'digitalwallet') {
+        this.$router.push('/digitalwallet')
+      }
+      else if (route === 'transactions') {
+        this.$router.push('/usertransactions')
+      }
       else if (route === 'createOrder') {
-        this.$router.push('/buy')
-      }else if (route === 'broker') {
+        this.$router.push('/landing')
+      }else if (route === 'broker' || route==='orders') {
         this.$router.push('/book')
       }
     },
@@ -126,59 +548,201 @@ export default {
       window.localStorage.removeItem("authUser");
       window.localStorage.clear();
       this.logoutSystem();
-      this.changeRoute('landing');  
+      this.changeRoute('landing');
     },
     ...mapActions([
         'logoutSystem',
     ]),
     hasRole(roleName){
-      if(this.loginedUser.userRoles){
-        let roleNames = this.loginedUser.userRoles;
-        if(roleNames.length>0){
-          //alert(JSON.stringify(roleNames));
-          for(let r=0;r<roleNames.length;r++){
-            
-            if(roleNames[r].name===roleName){
-              return true;
+
+      if(this.loginedUser && this.loginedUser!=null && this.loginedUser.userRoles  && this.loginedUser.userRoles!=null){
+
+          let roleNames = this.loginedUser.userRoles;
+          if(roleNames.length>0){
+            for(let r=0;r<roleNames.length;r++){
+
+              if(roleNames[r].name===roleName){
+                return true;
+              }
             }
           }
-        }
-        else{
-          return false;
-        }
+          else{
+            return false;
+          }
+
       }
-      return false; 
+
+      return false;
     },
     docList(){
-      axios.post(apiDomain+'/exchange/ doc/useful',{},{headers:getHeader()})
+      axios.post(apiDomain+'/exchange/doc/useful',{},{headers:getHeader()})
       .then((response)=>{
           this.docs = response.data;
-          
+
       })
       .catch((error)=>{
           console.log(error);
       });
+    },
+    handleKycStatus(payload) {
+      this.kycResult = payload;
     }
   },
   computed:{
     ...mapState([
         'loginedUser'
     ]),
+    currentLangLabel() {
+      const found = this.languages.find(l => l.code === this.currentLang);
+      return found ? `${found.flag} ${found.label}` : this.currentLang;
+    }
   },
   created(){
-    
-    this.docList();
-  }
+      this.fetchUserDetails();
+      EventBus.$on('kyc-status', this.handleKycStatus);
+  },
+  beforeDestroy() {
+      EventBus.$off('kyc-status', this.handleKycStatus);
+  },
 }
 </script>
+
 <style>
-   .no-style {
-      color: inherit; /* Inherit color from parent */
-      text-decoration: none; /* Remove underline */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* ===== BEAUTIFUL NAVBAR (no layout breaking) ===== */
+  .custom-navbar{
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+    background: rgba(0,0,0,0.78) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    position: sticky;
+    top: 0;
+    z-index: 1035;
+  }
+
+  .brand-wrap{
+    display:flex;
+    align-items:center;
+    flex: 0 0 auto;
+    min-width: 150px;
+  }
+  .brand-wrap svg{
+    flex-shrink: 0;
+    display:block;
+  }
+
+  .nav-right{
+    gap: .35rem;
+    padding-right: 1rem;
+  }
+
+  .nav-toggle{
+    margin-right: 1rem;
+    border-radius: 12px !important;
+    border: 1px solid rgba(255,255,255,0.18) !important;
+    padding: .25rem .6rem !important;
+  }
+
+  .nav-collapse-modern{
+    padding-right: .75rem;
+  }
+
+  @media (max-width: 991px){
+    .nav-collapse-modern{
+      margin-top: .75rem;
+      padding: .75rem;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+  }
+
+  /* dropdown styling */
+  .dropdown-high-z{
+    z-index: 9999 !important;
+  }
+  .dropdown-modern{
+    background: rgba(15, 15, 18, 0.98) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 16px !important;
+    padding: 0.4rem !important;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65) !important;
+    min-width: 220px;
+  }
+  .dropdown-modern .dropdown-item{
+    border-radius: 12px !important;
+    padding: 0.6rem 0.75rem !important;
+    color: #fcfcfd !important;
+    font-weight: 600;
+  }
+  .dropdown-modern .dropdown-item:hover{
+    background: rgba(255,255,255,0.08) !important;
+  }
+
+  .lang-toggle {
+    border-radius: 999px !important;
+    padding: 0.28rem 0.85rem !important;
+    font-size: 0.85rem;
+    border: 1px solid rgba(255,255,255,0.20) !important;
+    background: rgba(255,255,255,0.04) !important;
+  }
+  .lang-toggle:hover{
+    background: rgba(255,255,255,0.08) !important;
+  }
+
+  #lang-dropdown .dropdown-menu {
+    min-width: 180px;
+  }
+
+  .btn-ghost{
+    border: 1px solid rgba(255,255,255,0.22) !important;
+    background: rgba(255,255,255,0.04) !important;
+  }
+  .btn-ghost:hover{
+    background: rgba(255,255,255,0.08) !important;
+    transform: translateY(-1px);
+  }
+
+  .btn-gold{
+    box-shadow: 0 14px 30px rgba(239,185,20,0.18);
+  }
+  .btn-gold:hover{
+    transform: translateY(-1px);
+  }
+
+  .btn-trade{
+    box-shadow: 0 16px 38px rgba(40,167,69,0.18);
+  }
+  .btn-trade:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 20px 48px rgba(40,167,69,0.24);
+  }
+
+  .btn-outline-soft{
+    border-color: rgba(23,162,184,0.55) !important;
+  }
+  .btn-outline-soft:hover{
+    background: rgba(23,162,184,0.12) !important;
+    transform: translateY(-1px);
+  }
+
+  .kyc-card{
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* keep your original styles */
+  .no-style {
+      color: inherit;
+      text-decoration: none;
   }
   .no-style:hover {
-      color: inherit; /* Inherit color from parent */
-      text-decoration: none; /* Remove underline */
+      color: inherit;
+      text-decoration: none;
   }
   .no-style-input{
       appearance: none;
@@ -198,16 +762,11 @@ export default {
   .main-menu{
     color: var(--Neutrals-4, #777E90);
     text-align: center;
-
-    /* Button 2 */
     font-family: Inter;
     font-size: 14px;
     font-style: normal;
     font-weight: 700;
-    line-height: 16px; /* 114.286% */
-  }
-  .custom-navbar{
-    border-bottom: 1px solid #B1B5C3;
+    line-height: 16px;
   }
   .reg-btn{
     border-radius: 8px;
@@ -220,12 +779,24 @@ export default {
   .login-btn-text{
     color: var(--Neutrals-8, #FCFCFD);
     text-align: center;
-
-    /* Button 2 */
     font-family: Inter;
     font-size: 14px;
     font-style: normal;
     font-weight: 700;
-    line-height: 16px; /* 114.286% */
+    line-height: 16px;
+  }
+  .user-toggle {
+    border-radius: 999px !important;
+    background-color: transparent !important;
+  }
+  .user-toggle:hover {
+    background-color: rgba(255,255,255,0.06) !important;
+  }
+  .navbar-nav .btn {
+    font-size: 0.85rem;
+  }
+  .reg-label {
+    font-size: 0.7rem;
+    letter-spacing: .06em;
   }
 </style>

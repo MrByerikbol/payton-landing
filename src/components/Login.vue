@@ -2,9 +2,9 @@
     <div class="app">
       <b-container fluid>
         <b-row class="p-0 m-0">
-          <b-col lg="4" class="m-0 p-0">
+          <b-col lg="4" class="m-0 p-0" @click="goHome()" style="cursor: pointer;">
             <div class="pt-5 pl-5">
-              <svg width="119" height="32" @click="goHome()" viewBox="0 0 119 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="119" height="32"  viewBox="0 0 119 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <g clip-path="url(#clip0_350_1301)">
                 <path d="M16 32C24.8366 32 32 24.8366 32 16C32 7.16344 24.8366 0 16 0C7.16344 0 0 7.16344 0 16C0 24.8366 7.16344 32 16 32Z" fill="black"/>
                 <path d="M26.7244 5.27686H5.27734V26.7239H26.7244V5.27686Z" fill="#EFB914"/>
@@ -42,42 +42,6 @@
         </b-row>
       </b-container> 
    </div>
-</template>
-
-  <!--<main class="auth auth-floated" style="width:50%;margin:auto;">
-    <form class="auth-form" v-on:submit.prevent="handleLoginFormSubmit">
-      <div class="mb-4 mt-5">
-        <div class="mb-3 text-center">
-            <img  src="@/assets/login-logo.png" alt=""  height="72">
-          <hr>
-        </div>
-        <h1 class="h3 text-center"> Учет договоров и управление закупок </h1>
-      </div>
-      <div class="form-group mb-4">
-        <label class="d-block text-left" for="inputUser">Электронная почта</label> 
-        <input 
-          type="text" 
-          id="inputUser" 
-          class="form-control form-control-lg" 
-          required="" 
-          v-model="login.username"
-          autofocus="">
-      </div>
-      <div class="form-group mb-4">
-        <label class="d-block text-left" for="inputPassword">Пароль</label>
-        <input 
-          type="password" 
-          id="inputPassword" 
-          class="form-control form-control-lg"
-          required=""
-          v-model="login.password"
-          >
-      </div>
-      <div class="form-group mb-4">
-        <button class="btn btn-lg btn-primary btn-block" type="submit">Вход</button>
-      </div>
-    </form>
-  </main> -->
 </template>
 <script>
 

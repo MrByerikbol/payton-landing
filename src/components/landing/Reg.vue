@@ -1,6 +1,8 @@
 <template>
 <div class="w-100 login-right pr-5 pt-5">
-    <div class="login-text text-right">
+    
+    <div class="d-block login-text text-right">
+        <span class="float-left pl-5"><a href="javascript:void(0)"  @click="goBack()" class="no-style">< назад</a></span>
         <span class="have-account mr-3">У вас нет аккаунт ?</span>
         <span class="login-text">
             <a href="/#/login" class="no-style">{{$t('regForm.login')}}</a>
@@ -32,6 +34,15 @@
         comments:{
             
         },
+        methods:{
+            goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                this.$router.push("/landing");
+            }
+            }
+        }
         
        
 

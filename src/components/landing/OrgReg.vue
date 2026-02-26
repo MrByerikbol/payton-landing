@@ -558,7 +558,7 @@
                     // const canvas = document.getElementById("photoTaken").toDataURL("image/jpeg")
                     // .replace("image/jpeg", "image/octet-stream");
                     const base64ImageData = document.getElementById("photoTaken").toDataURL("image/jpeg");
-                    console.log("base64ImageData > ",base64ImageData);
+                    //console.log("base64ImageData > ",base64ImageData);
                     this.form.takenPhoto = base64ImageData;
                     //download.setAttribute("href", canvas);
                 },
